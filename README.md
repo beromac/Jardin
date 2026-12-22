@@ -100,6 +100,6 @@ Les notifications des 60 prochains jours sont reprogrammées à chaque ouverture
 
 ## Mise à jour automatique
 
-À chaque compilation, GitHub Actions publie l'APK dans la release « apk-latest » avec un numéro de version (build). Au lancement (au plus toutes les 6 h), l'application compare ce numéro et affiche un bandeau « Nouvelle version disponible » avec un bouton Télécharger. Android demande ensuite de confirmer l'installation (une installation 100 % silencieuse n'est pas permise hors Google Play) ; les données sont conservées car toutes les versions sont signées avec la même clé (`android-overrides/app/potager.keystore`, clé de l'application, non secrète).
+À chaque compilation, GitHub Actions publie l'APK dans la release « apk-latest » avec un numéro de version (build). Au lancement (au plus toutes les 6 h), l'application compare ce numéro et affiche un bandeau « Nouvelle version disponible » avec un bouton Télécharger. Android demande ensuite de confirmer l'installation (une installation 100 % silencieuse n'est pas permise hors Google Play) ; les données sont conservées car toutes les versions sont signées avec la même clé (`android-overrides/potager.keystore.b64`, clé de l'application, non secrète).
 Si vous copiez le projet sous un autre nom de dépôt GitHub, modifiez `REPO` dans `www/js/update.js`.
 **Important** : si vous avez déjà installé une ancienne version signée avec une autre clé, désinstallez-la une fois avant d'installer la nouvelle (pensez à utiliser « Copier mes données » dans les réglages avant).
