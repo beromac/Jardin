@@ -1,0 +1,19 @@
+{
+  "name": "potager-familial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calendrier du potager et du verger, jardin virtuel, lune et alertes quotidiennes (Android, Capacitor)",
+  "scripts": {
+    "test": "node tests/run.js",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}

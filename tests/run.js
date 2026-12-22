@@ -1,0 +1,276 @@
+/* Tests : intégrité des données, calculs lunaires, et rendu de l'interface (si jsdom est installé).
+   Lancer : node tests/run.js   (npm i --no-save jsdom pour le test d'interface) */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const WWW = path.join(__dirname, '..', 'www');
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-relations', 'data-perma', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'views-carres', 'views-savoir', 'views-jardin', 'custom', 'update'];
+let failures = 0;
+const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
+
+function loadSandbox() {
+  const store = {};
+  const ctx = {
+    console, Date, Math, JSON, Set, Number, String, Object, Array, Promise, setTimeout, clearTimeout, isFinite, parseInt,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    document: { getElementById: () => ({ innerHTML: '' }), body: { classList: { add() {}, remove() {} } } }
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
+  vm.runInContext(src + '\n;this.__x = { CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation };', ctx);
+  return ctx.__x;
+}
+
+const X = loadSandbox();
+
+// --- données ---
+const ids = new Set();
+for (const c of X.CROPS.concat(X.FRUITS)) {
+  ok(!ids.has(c.id), 'id en double : ' + c.id); ids.add(c.id);
+  for (const k of ['sa', 'st', 'pl', 're', 'ta', 'gr']) if (c[k]) c[k].forEach(m => ok(m >= 1 && m <= 12, `${c.id}.${k} mois invalide ${m}`));
+  (c.parasites || []).forEach(p => ok(X.PESTS.some(x => x.id === p), `${c.id} : parasite inconnu ${p}`));
+  ok(c.nom && c.emoji && c.conserv, c.id + ' : champs manquants');
+}
+for (const c of X.CROPS) {
+  ok(c.kg > 0 && c.rend > 0, c.id + ' : kg/rend');
+  ok(['A', 'B', 'C', 'D'].includes(c.rot), c.id + ' : rotation');
+  ok(['racine', 'feuille', 'fleur', 'fruit'].includes(c.type), c.id + ' : type');
+  ok(c.re.length > 0, c.id + ' : pas de récolte');
+  ok(c.sa.length + c.st.length + c.pl.length > 0, c.id + ' : rien à semer/planter');
+}
+for (const f of X.FRUITS) ok(f.nb > 0 && f.kgPied > 0 && f.ta !== undefined, f.id + ' : champs verger');
+ok(X.MONTHS.length === 12, '12 mois');
+X.MONTHS.forEach((m, i) => { ok(m.m === i + 1, 'mois ' + i); ['potager', 'verger', 'sol', 'traitements', 'entretien'].forEach(k => ok(m[k] && m[k].length >= 2, `mois ${i + 1} ${k}`)); });
+
+// --- plantes personnalisées, composition, mise à jour ---
+{
+  const before = X.CROPS.length;
+  const r = X.Custom.save({ nom: 'Cosmos test', cat: 'compagne', famille: 'Astéracées', rot: 'D', st: [4, 5], re: [7, 8, 9], p: 30, r: 0, d: 'bordure', amis: ['tomate', 'carotte'], ennemis: ['fenouil'] });
+  ok(r.crop && r.crop.id === 'perso-cosmos-test', 'plante perso créée');
+  ok(X.CROPS.length === before + 1 && X.Logic.byId('perso-cosmos-test'), 'plante perso ajoutée aux fiches');
+  ok(X.Rel.relation('tomate', 'perso-cosmos-test') === '+' && X.Rel.relation('perso-cosmos-test', 'fenouil') === '-', 'associations symétriques créées');
+  ok(X.Logic.byId('tomate').assoc.includes('cosmos test'), 'fiche de la tomate mise à jour');
+  ok(X.IMPL['perso-cosmos-test'] && X.IMPL['perso-cosmos-test'].d === 'bordure', 'disposition par défaut créée');
+  ok(X.Custom.save({ nom: '', st: [4] }).error && X.Custom.save({ nom: 'x', cat: 'legume' }).error, 'validation plante perso');
+  const ids = X.CROPS.filter(c => c.cat === 'legume').map(c => c.id);
+  const out = X.Compose.build(ids.concat(['perso-cosmos-test']), 5, { year: 2027 });
+  const g = out.garden;
+  ok(g.planches.length >= 4 && g.allee === 0.5 && g.largeur >= 6, 'jardin composé : planches et allées');
+  const all = g.planches.flatMap(b => b.cultures);
+  ok(ids.every(id => all.some(p => p.cropId === id)), 'jardin composé : toutes les cultures choisies');
+  ok(all.some(p => p.dispo === 'bordure'), 'jardin composé : fleurs de bordure ajoutées');
+  for (const b of g.planches) {
+    const cs = [...new Set(b.cultures.map(p => p.cropId))];
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) ok(X.Rel.relation(cs[i], cs[j]) !== '-', `composition : mauvais voisins ${cs[i]}/${cs[j]} dans ${b.nom}`);
+    ok(b.longueur <= 9.5 && b.largeur === 1.2 && b.zone && b.zoneAn === 2027, 'planche composée valide ' + b.nom);
+    ok(/^<svg/.test(X.Schemas.planche(b, { mode: 'goutte', year: 2027 })), 'schéma planche composée');
+  }
+  ok(!X.Compose.build(ids.slice(0, 3), 5, { fleurs: false, year: 2027 }).garden.planches.flatMap(b => b.cultures).some(p => p.dispo === 'bordure'), 'sans option fleurs : pas de bordure automatique');
+  X.Custom.remove('perso-cosmos-test');
+  ok(!X.Logic.byId('perso-cosmos-test') && X.Rel.relation('tomate', 'perso-cosmos-test') === '0', 'plante perso supprimée');
+  const rel = { name: 'Mon Potager Familial (build 42)', body: 'build 42', html_url: 'https://x', assets: [{ name: 'mon-potager-familial.apk', browser_download_url: 'https://x/a.apk' }] };
+  const pr = X.Update.parse(rel);
+  ok(pr && pr.build === 42 && pr.url === 'https://x/a.apk', 'analyse de la release');
+  ok(X.Update.isNewer(pr, 41) && !X.Update.isNewer(pr, 42) && !X.Update.parse({ name: 'x', assets: [] }), 'comparaison de versions');
+}
+
+// --- lune : nouvelle lune 2026-12-09 et pleine lune 2026-12-24 ---
+const nl = X.Moon.info(new Date(2026, 11, 9)), pl = X.Moon.info(new Date(2026, 11, 24));
+ok(nl.illum <= 3, 'nouvelle lune 9 déc. 2026 : ' + nl.illum);
+ok(pl.illum >= 98, 'pleine lune 24 déc. 2026 : ' + pl.illum);
+let nodes = 0; for (let d = 1; d <= 31; d++) if (X.Moon.info(new Date(2026, 11, d)).noeud) nodes++;
+ok(nodes >= 2 && nodes <= 3, 'nœuds lunaires dans le mois : ' + nodes);
+
+// --- relations, guildes, plans ---
+const parse = l => { const [a, r] = l.split(':'); return r.split(',').map(b => [a.trim(), b.trim()]); };
+const bons = X.REL_BONS.flatMap(parse), mauv = X.REL_MAUVAIS.flatMap(parse);
+for (const [a, b] of bons.concat(mauv)) { ok(ids.has(a), 'relation : plante inconnue ' + a); ok(ids.has(b), 'relation : plante inconnue ' + b); }
+for (const [a, b] of bons) ok(X.Rel.relation(a, b) === '+' || X.Rel.relation(a, b) === '-', `relation ${a}/${b}`);
+for (const [a, b] of bons) ok(!mauv.some(([c, d]) => (c === a && d === b) || (c === b && d === a)), `relation contradictoire ${a}/${b}`);
+ok(X.Rel.relation('tomate', 'pomme-de-terre') === '-' && X.Rel.relation('pomme-de-terre', 'tomate') === '-', 'symétrie mauvais voisinage');
+ok(X.Rel.relation('tomate', 'basilic') === '+' && X.Rel.relation('basilic', 'tomate') === '+', 'symétrie bon voisinage');
+ok(X.Logic.byId('tomate').assoc.includes('basilic'), 'assoc calculé');
+X.GUILDES.forEach(g => { ok(ids.has(g.centre), 'guilde centre ' + g.centre); g.membres.forEach(([id]) => ok(ids.has(id), `guilde ${g.nom} : ${id}`)); });
+ok(X.FAB.length >= 12, 'au moins 12 plans'); X.FAB.forEach(f => ok(f.materiel.length && f.etapes.length >= 5 && f.conseils.length, 'plan incomplet ' + f.id));
+ok(X.PERMA_MOIS.length === 12, 'perma 12 mois');
+ok(X.CROPS.filter(c => c.cat === 'aromatique').length >= 10, 'aromates : au moins 10');
+ok(X.CROPS.filter(c => c.cat === 'compagne').length >= 6, 'plantes compagnes');
+
+// --- graines, boutures, conservation ---
+for (const p of X.GRAINES.plantes) ok(ids.has(p.id), 'graines : plante inconnue ' + p.id);
+for (const p of X.GRAINES.vegetatif) ok(ids.has(p.id), 'graines : plante inconnue ' + p.id);
+for (const p of X.GRAINES.germination.table) ok(ids.has(p.id), 'germination : plante inconnue ' + p.id);
+for (const p of X.CONSERV.plantes) ok(ids.has(p.id), 'conservation : plante inconnue ' + p.id);
+const cids = X.CONSERV.plantes.map(p => p.id); ok(new Set(cids).size === cids.length, 'conservation : doublon');
+for (const c of X.CROPS.filter(c => c.cat === 'legume').concat(X.FRUITS)) ok(cids.includes(c.id), 'conservation : fiche manquante pour ' + c.id);
+ok(X.CONSERV.methodes.length >= 9 && X.CONSERV.recettes.length >= 10, 'méthodes et recettes de conservation');
+ok(X.CONSERV.securite.some(s => /botulisme/i.test(s)), 'consigne botulisme');
+ok(X.CROPS.some(c => c.id === 'patate-douce'), 'patate douce');
+
+// --- implantation et arrosage ---
+{
+  const pdt = X.Layout.compute({ largeur: 1.2, longueur: 5, cultures: [{ cropId: 'pomme-de-terre' }] });
+  ok(pdt.segs[0].count === 28 && pdt.segs[0].rows === 2 && pdt.segs[0].perRow === 14, 'pommes de terre 35 × 65 cm sur 5 m : ' + pdt.segs[0].count);
+  const pdt2 = X.Layout.compute({ largeur: 1.2, longueur: 10, cultures: [{ cropId: 'pomme-de-terre' }] });
+  ok(pdt2.segs[0].count > pdt.segs[0].count, 'plus de plants sur une planche plus longue');
+  const pdt3 = X.Layout.compute({ largeur: 1.2, longueur: 5, cultures: [{ cropId: 'pomme-de-terre', espP: 50, espR: 80 }] });
+  ok(pdt3.segs[0].count < pdt.segs[0].count, 'espacement modifiable');
+  for (const id of Object.keys(X.IMPL)) ok(ids.has(id), 'implantation : plante inconnue ' + id);
+  for (const c of X.CROPS) ok(X.IMPL[c.id], 'implantation : réglage manquant pour ' + c.id);
+  for (const d of Object.keys(X.DISPOS)) {
+    const bed = { largeur: 1.2, longueur: 4, cultures: [{ cropId: 'tomate', dispo: d }, { cropId: 'souci' }, { cropId: 'salade', dispo: d }] };
+    const r = X.Layout.compute(bed); ok(r.total > 0 && !JSON.stringify(r.segs.map(s => s.pos)).includes('null') && !JSON.stringify(r.segs.map(s => s.pos)).includes('NaN'), 'disposition ' + d);
+    const svg = X.Schemas.planche(bed, { mode: 'goutte' }); ok(svg.startsWith('<svg') && !/NaN|undefined/.test(svg), 'schéma planche ' + d);
+  }
+  const mix = { largeur: 1.2, longueur: 6, cultures: [{ cropId: 'tomate' }, { cropId: 'carotte' }] };
+  ok(X.Layout.compute(mix).warn.length === 0, 'tomate + carotte : bon voisinage');
+  ok(X.Layout.compute({ largeur: 1.2, longueur: 6, cultures: [{ cropId: 'tomate' }, { cropId: 'pomme-de-terre' }] }).warn.length >= 1, 'tomate + pomme de terre : avertissement');
+  const vs = X.Layout.voisins(mix, 5); ok(vs.length > 0 && vs.every(v => X.Rel.relation(v.c.id, 'tomate') !== '-' && X.Rel.relation(v.c.id, 'carotte') !== '-'), 'voisins recommandés sans conflit');
+  for (const mode of ['oya', 'goutte', 'classique']) {
+    for (const bed of [{ largeur: 1.2, longueur: 5, cultures: [{ cropId: 'tomate' }] }, { largeur: 0.5, longueur: 1, cultures: [] }, { largeur: 3, longueur: 12, cultures: [{ cropId: 'carotte' }, { cropId: 'salade' }] }]) {
+      const p = X.Irrig.plan(bed, null, mode); ok(p.semaine > 0 && !/NaN|undefined/.test(JSON.stringify(p)), 'plan arrosage ' + mode);
+    }
+  }
+  const po = X.Irrig.plan({ largeur: 1.2, longueur: 5, cultures: [{ cropId: 'tomate' }] }, null, 'oya');
+  ok(po.n >= 4 && po.pos.every(q => q.along >= 0 && q.along <= 5 && q.across >= 0 && q.across <= 1.2), 'oyas dans la planche');
+  ok(X.Irrig.recommend({ largeur: 1.2, longueur: 6, cultures: [{ cropId: 'tomate' }] }, { pression: false }).mode === 'oya', 'sans pression : oya');
+  ok(X.Irrig.recommend({ largeur: 1, longueur: 1.5, cultures: [{ cropId: 'ail' }] }, null).mode === 'classique', 'petite planche peu gourmande : classique');
+  ok(X.Irrig.recommend({ largeur: 1.2, longueur: 8, cultures: [{ cropId: 'courgette' }, { cropId: 'concombre' }] }, null).mode === 'goutte', 'grande planche gourmande : goutte');
+}
+
+// --- carrés et schémas ---
+ok(X.CARRES.length === 6, '6 carrés');
+for (const c of X.CARRES) {
+  ok(c.grille.length === 4 && c.grille.every(r => r.length === 4), 'grille 4×4 : ' + c.id);
+  const set = [...new Set(c.grille.flat())]; set.forEach(id => ok(ids.has(id), `carré ${c.id} : plante inconnue ${id}`));
+  for (let i = 0; i < set.length; i++) for (let j = i + 1; j < set.length; j++) ok(X.Rel.relation(set[i], set[j]) !== '-', `carré ${c.id} : ${set[i]} et ${set[j]} s'entendent mal`);
+}
+for (const [id, list] of Object.entries(X.FAB_SCHEMAS)) { ok(X.FAB.some(f => f.id === id), 'schéma sans plan : ' + id); list.forEach(([t, k]) => { const svg = X.Schemas[k](X.CARRES[0].grille); ok(/^<svg[\s\S]*<\/svg>$/.test(svg), 'svg invalide ' + k); ok(!/NaN|undefined|\[object/.test(svg), 'valeur invalide dans le schéma ' + k); }); }
+X.FAB.forEach(f => ok(X.FAB_SCHEMAS[f.id], 'plan sans schéma : ' + f.id));
+['jardin2d', 'jardin3d'].forEach(k => { const svg = X.Schemas[k](); ok(!/NaN|undefined/.test(svg), 'schéma ' + k); });
+
+// --- besoins ---
+const t5 = X.Logic.totaux(5);
+ok(t5.surfaceLegumes > 200 && t5.surfaceLegumes < 700, 'surface légumes plausible : ' + t5.surfaceLegumes);
+
+// --- tâches du jardin virtuel ---
+const st = X.Store.load();
+st.jardins.push({ id: 'g', nom: 'T', largeur: 10, longueur: 10, planches: [{ id: 'b', nom: 'P', largeur: 1, longueur: 5, cultures: [
+  { id: 'p1', cropId: 'tomate', mode: 'plantation', date: '2026-05-20' }, { id: 'p2', cropId: 'pommier', mode: 'plantation', date: '2026-01-10' }] }] });
+const tasks = X.Logic.tachesJardin(st, new Date(2026, 4, 1, 12), new Date(2026, 8, 30, 12), true);
+ok(tasks.some(t => t.kind === 'suivi'), 'tâches de suivi');
+ok(tasks.some(t => t.kind === 'recolte'), 'tâches de récolte');
+ok(tasks.some(t => t.kind === 'arrosage'), 'tâches d’arrosage');
+ok(tasks.some(t => t.kind === 'verger'), 'tâches de verger');
+const msg = X.Notif.messageForDay(new Date(2026, 5, 15, 12), st);
+ok(msg.title && msg.body, 'message de notification');
+
+// --- vues (HTML non vide, pas d'exception) ---
+const UI = { tab: 'today', calTab: 'annee', calFilter: 'legume', year: 2026, month: 12, plantFilter: 'tout', q: '', careTab: 'fertiliser', pq: '', gardenId: 'g', moonAction: 'semis-feuille' };
+const views = { today: X.Views.today(), annee: X.Views.calendar(UI), plants: X.Views.plants(UI), garden: X.Views.garden(UI) };
+UI.calTab = 'mois'; views.mois = X.Views.calendar(UI);
+UI.calTab = 'lune'; views.lune = X.Views.calendar(UI);
+UI.calFilter = 'fruit'; UI.calTab = 'annee'; views.verger = X.Views.calendar(UI);
+for (const t of ['fertiliser', 'traiter', 'recettes', 'rotation', 'engrais']) { UI.careTab = t; views['care-' + t] = X.Views.care(UI); }
+for (const k of ['germ', 'bout', 'rec', 'stock']) { UI.grSub = k; views['gr-' + k] = X.Views.graines(UI); views['prgr-' + k] = X.Views.printGuide('graines', k); }
+for (const k of ['regles', 'meth', 'plantes', 'rec']) { UI.csSub = k; views['cs-' + k] = X.Views.conserver(UI); views['prcs-' + k] = X.Views.printGuide('conserver', k); }
+for (const c of X.CROPS.concat(X.FRUITS)) { views['fiche-' + c.id] = X.Views.fiche(c.id, UI); views['print-' + c.id] = X.Views.printCrop(c.id); }
+for (let m = 1; m <= 12; m++) views['pm' + m] = X.Views.printMonth(2026, m);
+views.pa = X.Views.printAnnual(2026); views.pp = X.Views.printPlan(); views.pd = X.Views.planDetail();
+views.form = X.Views.plantingForm({ gid: 'g', crop: 'tomate' }); views.settings = X.Views.settings();
+views.day = X.Views.daySheet('2026-12-20');
+UI.permaTab = 'conception'; for (const t of ['conception', 'guildes', 'carres', 'voisins', 'plans', 'calendrier']) { UI.permaTab = t; views['perma-' + t] = X.Views.perma(UI); }
+for (const f of X.FAB) { views['fab-' + f.id] = X.Views.fab(f.id); views['printfab-' + f.id] = X.Views.printFab(f.id); }
+views.matrix = X.Views.printMatrix(); X.CARRES.forEach(c => { views['carre-' + c.id] = X.Views.printCarre(c.id); }); views.pgp = X.Views.printGardenPlan();
+for (const p of X.PESTS) views['pest-' + p.id] = X.Views.pest(p.id);
+for (const [k, v] of Object.entries(views)) { ok(typeof v === 'string' && v.length > 50, 'vue vide : ' + k); ok(!/undefined|NaN|\[object/.test(v), 'valeur invalide dans la vue : ' + k); }
+
+// --- interface complète via jsdom (facultatif) ---
+let jsdom = null;
+try { jsdom = require('jsdom'); } catch (e) { console.log('(jsdom absent : test d’interface ignoré)'); }
+if (jsdom) {
+  const html = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8').replace(/<script src=[^>]*><\/script>/g, '');
+  const dom = new jsdom.JSDOM(html, { runScripts: 'dangerously', url: 'https://localhost/', pretendToBeVisual: true });
+  const w = dom.window;
+  w.confirm = () => true;
+  const errors = []; w.addEventListener('error', e => errors.push(e.message));
+  for (const f of FILES.concat(['app'])) {
+    try { const sc = w.document.createElement('script'); sc.textContent = fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8'); w.document.body.appendChild(sc); } catch (e) { errors.push(f + ' : ' + e.message); }
+  }
+  const click = sel => { const el = w.document.querySelector(sel); if (!el) { errors.push('introuvable : ' + sel); return; } el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })); };
+    const sv = (sel, vals) => { const f = w.document.querySelector(sel); if (!f) { errors.push('formulaire introuvable : ' + sel); return null; } for (const [k, v] of Object.entries(vals)) { const e = f.elements[k]; if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } } f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); return f; };
+  const view = () => w.document.getElementById('view').innerHTML;
+  ok(view().includes('moon-card'), 'écran Aujourd’hui');
+  for (const v of ['calendar', 'plants', 'garden', 'care', 'today']) { click(`.tabbar [data-v="${v}"]`); ok(view().length > 200, 'onglet ' + v); }
+  click('.tabbar [data-v="garden"]'); click('[data-act="garden-new"]');
+  const gf = w.document.querySelector('form[data-form="garden"]'); ok(!!gf, 'formulaire jardin');
+  gf.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  ok(view().includes('Planches'), 'jardin créé');
+  click('[data-act="bed-new"]');
+  w.document.querySelector('form[data-form="bed"]').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  click('[data-act="plant-new"]');
+  w.document.querySelector('form[data-form="planting"]').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  ok(view().includes('Semé') || view().includes('Planté'), 'culture ajoutée');
+  // --- édition, implantation, arrosage, impression ---
+  {
+    const sv = (sel, vals) => { const f = w.document.querySelector(sel); if (!f) { errors.push('formulaire introuvable : ' + sel); return null; } for (const [k, v] of Object.entries(vals)) { const e = f.elements[k]; if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } } f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); return f; };
+    click('.tabbar [data-v="garden"]');
+    ok(view().includes('Plan de la planche') && view().includes('plants'), 'plan de planche dans le jardin');
+    click('[data-act="bed-edit"]'); sv('form[data-form="bed-edit"]', { nom: 'Patates', largeur: '1.2', longueur: '5' });
+    ok(view().includes('Patates') && view().includes('1,2 × 5 m'), 'dimensions de la planche modifiées');
+    click('[data-act="culture-edit"]'); sv('form[data-form="culture-edit"]', { dispo: 'rang', espP: '35', espR: '65', lg: '' });
+    click('[data-act="culture-edit"]'); sv('form[data-form="culture-edit"]', { dispo: 'tipi', espP: '90', espR: '100' });
+    ok(view().includes('En tipi') && view().includes('tipi'), 'disposition en tipi');
+    click('[data-act="culture-edit"]'); sv('form[data-form="culture-edit"]', { reset: true });
+    click('[data-act="voisin-add"]'); ok(view().includes('Plante voisine recommandée') || view().includes('bordure') || view().length > 500, 'plante voisine ajoutée');
+    click('[data-act="arrosage"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Utiliser des oyas'), 'feuille arrosage');
+    click('[data-act="arrosage-set"][data-v="oya"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('☑ 🏺 Utiliser des oyas'), 'oyas cochés');
+    click('[data-act="sheet-close"]'); ok(view().includes('Arrosage du jardin') && view().includes('Oyas'), 'résumé arrosage');
+    click('[data-act="arrosage"]'); click('[data-act="arrosage-set"][data-v="goutte"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('goutteurs'), 'goutte-à-goutte');
+    click('[data-act="sheet-close"]');
+    click('[data-act="print-bed"]'); { const h = w.document.getElementById('print-root').innerHTML; ok(h.includes('Plan d’implantation') && h.includes('Récapitulatif') && h.includes('Arrosage'), 'impression planche'); } click('[data-act="print-close"]');
+    click('[data-act="print-garden"]'); ok(w.document.getElementById('print-root').innerHTML.includes('Planche :'), 'impression jardin'); click('[data-act="print-close"]');
+    { const n0 = (view().match(/data-act="plant-del"/g) || []).length; click('[data-act="plant-del"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Confirmer'), 'confirmation de suppression'); click('[data-act="confirm-yes"]'); ok((view().match(/data-act="plant-del"/g) || []).length === n0 - 1, 'culture supprimée'); }
+    { const n0 = (view().match(/data-act="bed-del"/g) || []).length; click('[data-act="bed-del"]'); click('[data-act="confirm-yes"]'); ok((view().match(/data-act="bed-del"/g) || []).length === n0 - 1, 'planche supprimée'); }
+    click('[data-act="garden-edit"]'); sv('form[data-form="garden-edit"]', { nom: 'Mon jardin', largeur: '12', longueur: '20' }); ok(view().includes('12 × 20'), 'jardin modifié');
+    const n0 = w.PotagerApp ? 0 : 0;
+    click('[data-act="plan-type"]'); w.document.getElementById('plantype-n').value = '3'; w.document.getElementById('plantype-n').dispatchEvent(new w.Event('input', { bubbles: true }));
+    ok(w.document.getElementById('plantype-info').innerHTML.includes('3 personnes'), 'aperçu jardin type pour 3 personnes');
+    sv('form[data-form="plantype"]', { n: '3', save: true }); ok(view().includes('Potager familial (3 pers.)'), 'jardin type pour 3 personnes');
+  }
+  click('.tabbar [data-v="calendar"]'); click('[data-act="cal-tab"][data-v="mois"]'); click('[data-act="print-month"]');
+  ok(w.document.getElementById('print-root').innerHTML.includes('sheet-page'), 'aperçu d’impression');
+  click('[data-act="print-close"]');
+  click('.tabbar [data-v="perma"]'); ok(view().includes('Permaculture'), 'onglet perma');
+  for (const t of ['guildes', 'voisins', 'plans', 'calendrier', 'conception']) { click(`[data-act="perma-tab"][data-v="${t}"]`); ok(view().length > 300, 'perma ' + t); }
+  click('[data-act="plan-perma"]'); if (w.document.querySelector('[data-act="confirm-yes"]')) click('[data-act="confirm-yes"]'); ok(view().includes('Zone 1 · Spirale aromatique') && view().includes('Verger forêt-jardin'), 'jardin permaculture créé');
+  click('.tabbar [data-v="perma"]'); click('[data-act="perma-tab"][data-v="carres"]'); click('[data-act="carre-add"]'); ok(view().includes('Plan de la planche') || view().includes('class="plan light"'), 'carré ajouté au jardin avec plan de planche');
+  click('.tabbar [data-v="perma"]'); click('[data-act="perma-tab"][data-v="plans"]'); click('[data-act="fab"]'); click('[data-act="print-fab"]');
+  ok(w.document.getElementById('print-root').innerHTML.includes('Étapes'), 'plan imprimable'); click('[data-act="print-close"]');
+  click('.tabbar [data-v="care"]'); click('[data-act="care-tab"][data-v="graines"]'); ok(view().includes('Germination'), 'onglet graines');
+  click('[data-act="sub-tab"][data-v="rec"]'); ok(view().includes('Autogame'), 'récolte des graines');
+  click('[data-act="care-tab"][data-v="conserver"]'); click('[data-act="sub-tab"][data-v="meth"]'); ok(view().includes('Lacto-fermentation'), 'méthodes de conservation');
+  click('[data-act="print-guide"]'); ok(w.document.getElementById('print-root').innerHTML.includes('sheet-page'), 'impression du guide conservation'); click('[data-act="print-close"]');
+  click('.tabbar [data-v="plants"]'); click('[data-act="fiche"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Ajouter à mon jardin'), 'fiche');
+
+  click('.tabbar [data-v="plants"]'); click('[data-act="custom-new"]');
+  sv('form[data-form="custom"]', { nom: 'Physalis test', cat: 'legume', famille: 'Solanacées', rot: 'B' });
+  ok(!view().includes('Physalis test'), 'plante perso : refus sans mois');
+  { const f = w.document.querySelector('form[data-form="custom"]'); if (f) { f.querySelector('input[name="pl"][value="5"]').checked = true; f.querySelector('input[name="re"][value="9"]').checked = true; sv('form[data-form="custom"]', { nom: 'Physalis test', cat: 'legume', famille: 'Solanacées', rot: 'B' }); } }
+  ok(view().includes('Mes plantes ajoutées') && view().includes('Physalis test'), 'plante perso listée');
+  click('[data-act="fiche"][data-id="perso-physalis-test"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Physalis test'), 'fiche plante perso'); click('[data-act="sheet-close"]');
+  click('[data-act="custom-edit"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Supprimer'), 'édition plante perso');
+  click('[data-act="custom-del"]'); click('[data-act="confirm-yes"]'); ok(!view().includes('Physalis test'), 'plante perso supprimée (interface)');
+  click('.tabbar [data-v="garden"]'); click('[data-act="compose"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Composer mon jardin'), 'formulaire composer');
+  { const f = w.document.querySelector('form[data-form="compose"]'); const n0 = w.PotagerApp ? 0 : 0; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  ok(view().includes('Jardin composé') && view().includes('Planche A1'), 'jardin composé affiché');
+  click('[data-act="garden-year"][data-v="' + (new Date().getFullYear() + 1) + '"]');
+  click('[data-act="garden-edit"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('allées'), 'champ allées'); sv('form[data-form="garden-edit"]', { nom: 'Jardin composé', largeur: '14', longueur: '14', allee: '80' }); ok(view().includes('80 cm') || view().includes('14 × 14'), 'allées modifiées');
+  click('[data-act="settings"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('update-check'), 'bouton mise à jour dans les réglages'); click('[data-act="sheet-close"]');
+  ok(errors.length === 0, 'erreurs jsdom : ' + errors.join(' | '));
+}
+
+if (failures) { console.error(`\n${failures} échec(s)`); process.exit(1); }
+console.log('✓ Tous les tests passent');

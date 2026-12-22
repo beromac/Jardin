@@ -1,1 +1,105 @@
-# Jardin
+# 🌱 Mon Potager Familial
+
+Application Android pour gérer un potager et un verger familial (5 personnes par défaut) en visant l'autosuffisance toute l'année.
+
+## Fonctions
+
+- **Calendrier annuel** des semis (sous abri / pleine terre), plantations, récoltes, tailles et greffes : 50 légumes, aromates et fleurs compagnes (32 légumes, 11 aromates, 7 compagnes), 16 arbres et petits fruitiers.
+- **Détail mois par mois** : potager, verger, sol et fertilisation, traitements naturels, entretien.
+- **Lune** : phase, lune montante/descendante, jours racine/feuille/fleur/fruit, nœuds lunaires à éviter, jours favorables par action (semis, plantation, taille, greffe, récolte, compost).
+- **Plan d'autosuffisance** : kg/an, surface et nombre de pieds pour 5 personnes (réglable), répartition en 4 zones de rotation, jardin type en un clic.
+- **Fiches imprimables** (légume, fruitier, mois en cours, calendrier de l'année, plan d'autosuffisance) via l'impression Android (imprimante ou PDF).
+- **Relations entre plantes** : bons et mauvais voisins pour chaque culture (32 légumes, 11 aromates, 7 fleurs et plantes compagnes, 16 fruitiers), explications, tableau imprimable, vérificateur « peut-on les planter ensemble ? » et avertissement dans le jardin virtuel quand deux cultures d'une même planche s'entendent mal.
+- **Permaculture** : éthique, 12 principes, zones 0 à 5, secteurs, conception, 8 guildes (pommier, trois sœurs, tomate, choux, fraisier…), plantes de service, conseils mensuels, et un **jardin permaculture type** généré en un clic.
+- **13 plans de fabrication** imprimables : composteur 3 bacs, butte lasagne, spirale aromatique, carré surélevé, oya, récupérateur d'eau, hôtel à insectes, nichoir, tipi, châssis, lombricomposteur, mare, haie fruitière.
+- **Fertilisation et traitements naturels** : 30 parasites et maladies avec prévention et remèdes, recettes (prêle, savon noir, lait, bicarbonate…), rotation, associations, engrais verts.
+- **Jardin virtuel** : jardins, planches, cultures avec dates de semis/plantation, plan dessiné, tâches calculées (éclaircir, butter, arroser, récolter, tailler).
+- **Alertes quotidiennes** (notifications locales) : tâches du jour + conseil de saison + infos lunaires, à l'heure choisie.
+
+> Le calendrier suit un climat tempéré/océanique (France). Le jardinage lunaire est une tradition dont l'effet n'est pas démontré scientifiquement : la saison reste la référence, la lune est un repère complémentaire. Les calculs lunaires sont approchés.
+
+## Obtenir l'APK avec GitHub (sans installer Android Studio)
+
+1. Créez un dépôt GitHub vide, puis envoyez-y le contenu de ce dossier :
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Mon Potager Familial"
+   git remote add origin https://github.com/VOTRE-COMPTE/potager-familial.git
+   git push -u origin main
+   ```
+2. Ouvrez l'onglet **Actions** du dépôt : le workflow « Construire l'APK Android » démarre (environ 8 minutes).
+3. À la fin, ouvrez l'exécution et téléchargez l'artefact **mon-potager-familial-apk** (fichier `.apk`).
+4. Copiez l'APK sur le téléphone et installez-le (autoriser « Installer des applications inconnues »).
+
+Pour publier une version téléchargeable depuis l'onglet *Releases* : `git tag v1.0.0 && git push --tags`.
+
+L'APK produit est en mode *debug* (installable directement, non destiné au Play Store). Pour le Play Store, il faudra signer une version *release*.
+
+## Développement
+
+```bash
+npm install
+npm i --no-save jsdom   # facultatif : test d'interface
+npm test                # données, relations, lune, tâches, rendu de l'interface
+node scripts/build-single.js   # génère potager-autonome.html (un seul fichier)
+```
+
+L'application est en HTML/CSS/JavaScript simple dans `www/` (aucun bundler). Pour la voir dans un navigateur : `npx serve www`.
+
+Compiler en local (Android Studio ou JDK 21 + SDK Android) :
+
+```bash
+npx cap add android
+cp -r android-overrides/. android/
+node scripts/patch-android.js
+npx @capacitor/assets generate --android
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+## Structure
+
+| Dossier / fichier | Rôle |
+|---|---|
+| `www/js/data-*.js` | Données : légumes, fruitiers, relations de voisinage (`data-relations.js`), permaculture et plans (`data-perma.js`), mois, soins naturels |
+| `www/js/implantation.js` | Dispositions (rang, quinconce, tipi, palissade, poquet, volée, bordure), espacements, calcul du nombre de plants, plantes voisines recommandées |
+| `www/js/irrigation.js` | Arrosage : choix classique / goutte-à-goutte / oyas, nombre, taille et emplacements calculés |
+| `www/js/schemas*.js` | Schémas SVG 2D/3D des plans de fabrication et plan de chaque planche |
+| `www/js/data-graines.js`, `data-conserv.js` | Germination, boutures, graines ; conservation des récoltes (méthodes, recettes, par légume) |
+| `www/js/moon.js` | Calculs lunaires |
+| `www/js/logic.js` | Calendrier, besoins du foyer, tâches du jardin virtuel |
+| `www/js/notif.js` | Alertes quotidiennes (Capacitor Local Notifications) |
+| `www/js/views*.js`, `app.js` | Interface (jardin, planches, impression, guides) |
+| `android-overrides/` | Plugin d'impression Android (copié dans le projet généré) |
+| `.github/workflows/android.yml` | Construction automatique de l'APK |
+
+## Jardin virtuel : planches, implantation, arrosage
+
+- Chaque planche est modifiable (nom, largeur, longueur) et le plan est redessiné. Le jardin aussi.
+- Pour chaque culture : disposition (rangs, quinconce, tipi, palissade, poquet, volée, bordure), espacements en cm et longueur de la zone. Le nombre de plants est calculé (ex. pommes de terre à 35 cm sur le rang et 65 cm entre rangs) et les zones d'espace sont dessinées.
+- L'application propose les plantes qui s'entendent avec celles de la planche, ajoutables d'un geste.
+- Arrosage : case à cocher oyas, goutte-à-goutte ou classique (ou recommandation automatique). Nombre, taille et position des oyas, lignes et goutteurs, durées, matériel sont calculés et dessinés. Ce sont des repères à ajuster.
+- Impression d'une planche ou de tout le jardin : plan, récapitulatif, recommandations, arrosage.
+- Jardin type : le nombre de personnes se choisit à la création.
+
+## Modifier les données
+
+Les dates de semis, plantation et récolte sont dans `www/js/data-crops.js` et `data-fruits.js` (mois de 1 à 12). Adaptez-les à votre région (gelées plus tardives, climat plus chaud…) puis poussez sur GitHub : l'APK est reconstruit automatiquement.
+
+## Alertes : à savoir
+
+Les notifications des 60 prochains jours sont reprogrammées à chaque ouverture de l'application. Ouvrez-la au moins une fois par mois. Sur certains téléphones, désactivez l'optimisation de batterie pour l'application si les alertes tardent.
+
+## Nouveautés
+
+- **Endives**, **rotation des cultures par année** (sélecteur d'année dans le jardin, alerte si la même famille revient trop tôt) et **allées** réglables (30 à 200 cm) dessinées sur le plan.
+- **Cultures verticales** : pyramide de fraisiers, totem (tour de culture), espalier, plan des allées, avec plans 3D / 2D cotés, matériel et étapes ; détail de construction du carré surélevé (pièces à débiter).
+- **➕ Ajouter une plante ou une fleur** (onglet Fiches) : la fiche, le calendrier, les calculs et les associations (bons / mauvais voisins) sont créés automatiquement.
+- **🧩 Composer mon jardin** (onglet Mon jardin) : choisissez les plantes et le nombre de personnes ; planches, dispositions, rotation, associations, allées et fleurs bénéfiques sont calculés.
+
+## Mise à jour automatique
+
+À chaque compilation, GitHub Actions publie l'APK dans la release « apk-latest » avec un numéro de version (build). Au lancement (au plus toutes les 6 h), l'application compare ce numéro et affiche un bandeau « Nouvelle version disponible » avec un bouton Télécharger. Android demande ensuite de confirmer l'installation (une installation 100 % silencieuse n'est pas permise hors Google Play) ; les données sont conservées car toutes les versions sont signées avec la même clé (`android-overrides/app/potager.keystore`, clé de l'application, non secrète).
+Si vous copiez le projet sous un autre nom de dépôt GitHub, modifiez `REPO` dans `www/js/update.js`.
+**Important** : si vous avez déjà installé une ancienne version signée avec une autre clé, désinstallez-la une fois avant d'installer la nouvelle (pensez à utiliser « Copier mes données » dans les réglages avant).

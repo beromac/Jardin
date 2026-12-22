@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2e7d32">
+  <title>Mon Potager Familial</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">🌱 <span>Mon Potager</span></div>
+      <button class="icon-btn" data-act="settings" aria-label="Réglages">⚙️</button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+    <nav class="tabbar" aria-label="Navigation principale">
+      <button data-act="tab" data-v="today"><span>🏡</span>Aujourd’hui</button>
+      <button data-act="tab" data-v="calendar"><span>📅</span>Calendrier</button>
+      <button data-act="tab" data-v="plants"><span>🥕</span>Plantes</button>
+      <button data-act="tab" data-v="garden"><span>🧑‍🌾</span>Mon jardin</button>
+      <button data-act="tab" data-v="care"><span>🧴</span>Soins</button>
+      <button data-act="tab" data-v="perma"><span>🌍</span>Perma</button>
+    </nav>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-act="sheet-close"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="update-banner" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="print-root"></div>
+
+  <script src="js/native.js"></script>
+  <script src="js/data-crops.js"></script>
+  <script src="js/data-crops2.js"></script>
+  <script src="js/data-fruits.js"></script>
+  <script src="js/data-relations.js"></script>
+  <script src="js/data-perma.js"></script>
+  <script src="js/data-carres.js"></script>
+  <script src="js/data-graines.js"></script>
+  <script src="js/data-conserv.js"></script>
+  <script src="js/data-months.js"></script>
+  <script src="js/data-soins.js"></script>
+  <script src="js/moon.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/irrigation.js"></script>
+  <script src="js/implantation.js"></script>
+  <script src="js/notif.js"></script>
+  <script src="js/print.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/views-perma.js"></script>
+  <script src="js/schemas.js"></script>
+  <script src="js/schemas-planche.js"></script>
+  <script src="js/schemas-construction.js"></script>
+  <script src="js/views-carres.js"></script>
+  <script src="js/views-savoir.js"></script>
+  <script src="js/views-jardin.js"></script>
+  <script src="js/custom.js"></script>
+  <script src="js/update.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Filet de sécurité : message clair si les scripts n'ont pas démarré
+    window.addEventListener('error', function (e) { window.__potagerErr = e.message; });
+    window.addEventListener('load', function () {
+      if (!window.PotagerApp) {
+        document.getElementById('view').innerHTML = '<div class="card"><strong>L\u2019application n\u2019a pas pu d\u00e9marrer.</strong>' +
+          '<p class="small">Les fichiers du dossier <code>js/</code> sont introuvables ou une erreur est survenue' +
+          (window.__potagerErr ? ' : ' + String(window.__potagerErr).replace(/[<>&]/g, '') : '') +
+          '.</p><p class="small">Utilisez l\u2019APK, ou ouvrez le fichier <b>potager-autonome.html</b>.</p></div>';
+      }
+    });
+  </script>
+</body>
+</html>
