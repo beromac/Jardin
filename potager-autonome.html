@@ -6,6 +6,13 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2e7d32">
   <title>Mon Potager Familial</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mon Potager">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
 :root {
   --bg: #f4f6ef; --surface: #ffffff; --surface2: #eef2e6; --text: #1f2a1c; --muted: #5c6b56;
@@ -1050,8 +1057,248 @@ const FRUITS = [
     variete: 'Gariguette, Ciflorette (précoces), Mara des bois (remontant), Charlotte.',
     parasites: ['limaces', 'botrytis', 'pucerons'],
     conseil: 'Pailler de paille pour garder les fruits propres. Multiplier à partir des stolons en juin-juillet.',
-    conserv: 'Congélation, confiture, coulis.' }
+    conserv: 'Congélation, confiture, coulis.' },
+  { id: 'citronnier', nom: 'Citronnier', emoji: '🍋', cat: 'fruit', famille: 'Rutacées',
+    pl: [4, 5], ta: [2, 3], re: [11, 12, 1, 2, 3, 4], gr: [8],
+    nb: 1, prod: 1, kgPied: 25, dist: '4 m en pleine terre (climat doux), 1,5 m en grand bac',
+    prod1: 'Premiers citrons 3 à 4 ans après plantation (arbre greffé)',
+    sol: 'Plein soleil, abrité du vent. Sol léger, drainant, légèrement acide ; en bac : terreau spécial agrumes.',
+    poll: 'Autofertile : un seul arbre suffit.',
+    taille: 'Taille légère en fin d’hiver (février-mars), après les risques de gel fort : supprimer le bois mort, les gourmands et les branches qui se croisent pour aérer ; raccourcir de un tiers les rameaux trop longs. Pincer les jeunes pousses pour garder une forme ronde.',
+    variete: 'Quatre-saisons, Eureka, Meyer (plus rustique, bon en pot), Citron de Menton.',
+    parasites: ['cochenilles', 'pucerons', 'acariens'],
+    conseil: 'Hors zone méditerranéenne, cultiver en grand bac (50 L) sorti de mai à octobre et rentré en véranda ou serre froide (5 à 10 °C, très lumineuse) dès les premières gelées. Arroser à l’eau de pluie, engrais agrumes de mars à septembre.',
+    conserv: 'Citrons confits au sel, zestes séchés ou congelés, jus congelé en bacs à glaçons, limoncello, confiture.' },
+
+  { id: 'oranger', nom: 'Oranger', emoji: '🍊', cat: 'fruit', famille: 'Rutacées',
+    pl: [4, 5], ta: [2, 3], re: [12, 1, 2, 3], gr: [8],
+    nb: 1, prod: 1, kgPied: 30, dist: '4 m en pleine terre (climat doux), 1,5 m en grand bac',
+    prod1: 'Premières oranges 3 à 5 ans après plantation',
+    sol: 'Plein soleil, abrité du vent. Sol léger, drainant, légèrement acide ; en bac : terreau spécial agrumes.',
+    poll: 'Autofertile : un seul arbre suffit.',
+    taille: 'Taille légère en fin d’hiver (février-mars), après les risques de gel fort : supprimer le bois mort, les gourmands et les branches qui se croisent pour aérer ; raccourcir de un tiers les rameaux trop longs. Pincer les jeunes pousses pour garder une forme ronde.',
+    variete: 'Navelina, Washington navel, Valencia late (en pot), oranger amer (bigaradier, pour la marmelade).',
+    parasites: ['cochenilles', 'pucerons', 'acariens'],
+    conseil: 'Plus gourmand en chaleur que le citronnier. Hors région douce, culture en bac et hivernage lumineux et frais ; éviter les courants d’air. Arroser régulièrement mais laisser sécher la surface entre deux arrosages.',
+    conserv: 'Orangeade et jus congelés, marmelade, écorces confites, zestes séchés.' },
+
+  { id: 'mandarinier', nom: 'Mandarinier / clémentinier', emoji: '🍊', cat: 'fruit', famille: 'Rutacées',
+    pl: [4, 5], ta: [2, 3], re: [11, 12, 1], gr: [8],
+    nb: 1, prod: 1, kgPied: 25, dist: '4 m en pleine terre (climat doux), 1,5 m en grand bac',
+    prod1: 'Premiers fruits 3 ans après plantation',
+    sol: 'Plein soleil, abrité du vent. Sol léger, drainant, légèrement acide ; en bac : terreau spécial agrumes.',
+    poll: 'Autofertile : un seul arbre suffit.',
+    taille: 'Taille légère en fin d’hiver (février-mars), après les risques de gel fort : supprimer le bois mort, les gourmands et les branches qui se croisent pour aérer ; raccourcir de un tiers les rameaux trop longs. Pincer les jeunes pousses pour garder une forme ronde.',
+    variete: 'Clémentine de Corse (sans pépins si isolée), Satsuma (la plus résistante au froid, jusqu’à -8 °C brièvement), Mandarine commune.',
+    parasites: ['cochenilles', 'pucerons', 'acariens'],
+    conseil: 'Le satsuma supporte le mieux le froid ; planté contre un mur sud abrité, il peut passer l’hiver dehors en climat doux avec un voile. Éclaircir les fruits en juillet pour de plus gros fruits.',
+    conserv: 'Se garde 1 à 2 mois au frais ; compote, confiture, zestes séchés.' },
+
+  { id: 'kumquat', nom: 'Kumquat', emoji: '🟠', cat: 'fruit', famille: 'Rutacées',
+    pl: [4, 5], ta: [2, 3], re: [12, 1, 2, 3], gr: [8],
+    nb: 1, prod: 1, kgPied: 8, dist: '4 m en pleine terre (climat doux), 1,5 m en grand bac',
+    prod1: 'Premiers fruits 2 à 3 ans après plantation',
+    sol: 'Plein soleil, abrité du vent. Sol léger, drainant, légèrement acide ; en bac : terreau spécial agrumes.',
+    poll: 'Autofertile : un seul arbre suffit.',
+    taille: 'Taille légère en fin d’hiver (février-mars), après les risques de gel fort : supprimer le bois mort, les gourmands et les branches qui se croisent pour aérer ; raccourcir de un tiers les rameaux trop longs. Pincer les jeunes pousses pour garder une forme ronde.',
+    variete: 'Nagami (fruit ovale), Marumi (rond), Fukushu. Le plus rustique des agrumes (jusqu’à -10 °C brièvement).',
+    parasites: ['cochenilles', 'pucerons', 'acariens'],
+    conseil: 'Petit arbre idéal en pot de 30 à 40 L. Les fruits se mangent entiers avec la peau. Arroser régulièrement, abri lumineux et frais l’hiver.',
+    conserv: 'Confit au sirop, confiture, kumquats à l’eau-de-vie, séchés.' }
 ];
+
+</script>
+  <script>
+/* Taille adulte, formes, entretien et soins des arbres fruitiers et petits fruits.
+   Complète chaque fiche de FRUITS : port, h (hauteur adulte m), l (envergure m), d (distance de plantation m),
+   porteGreffe, vie, formes [{n, t, h, l, e}], entretien par saison, soins. */
+const SAISONS = ['Hiver', 'Printemps', 'Été', 'Automne'];
+const SAISONS_MOIS = { Hiver: 'décembre à février', Printemps: 'mars à mai', 'Été': 'juin à août', Automne: 'septembre à novembre' };
+
+/* Entretien de base selon le port ; chaque espèce y ajoute ses spécificités (x). */
+const ENTRETIEN_BASE = {
+  arbre: {
+    Hiver: ['Tailler hors gel et hors pluie (formation les premières années, puis entretien léger).', 'Gratter doucement mousses et lichens, ramasser et détruire les fruits momifiés.', 'Badigeonner le tronc au lait de chaux pour éviter les gerçures du soleil d’hiver.'],
+    Printemps: ['Apporter 4 à 5 kg de compost mûr en couronne sous les branches, puis pailler (10 cm, sans toucher le tronc).', 'Protéger les fleurs des gelées tardives avec un voile d’hivernage la nuit.', 'Surveiller pucerons et chenilles ; purin d’ortie dilué à 10 % en pulvérisation ; installer les pièges.'],
+    'Été': ['Arroser les arbres de moins de 3 ans : 20 à 30 L par semaine en l’absence de pluie.', 'Éclaircir les fruits en juin et étayer les branches trop chargées.', 'Tailles en vert légères : supprimer gourmands et rejets du pied.'],
+    Automne: ['Récolter à maturité, ramasser les fruits tombés (maladies et ravageurs).', 'Poser une bande de glu contre la cheimatobie en octobre.', 'Planter les nouveaux arbres de novembre à mars, hors gel ; pailler en feuilles mortes.']
+  },
+  buisson: {
+    Hiver: ['Supprimer le bois mort et les plus vieilles tiges pour renouveler la touffe.', 'Pailler épais (copeaux, paille) pour protéger les racines superficielles.'],
+    Printemps: ['Apporter du compost mûr au pied et pailler.', 'Surveiller pucerons et maladies ; purin de consoude à la floraison pour la production.'],
+    'Été': ['Arroser régulièrement : les racines sont superficielles.', 'Protéger les fruits des oiseaux avec un filet ; récolter souvent.'],
+    Automne: ['Après récolte, tailler les tiges ayant fructifié (selon l’espèce) et diviser ou bouturer les touffes.', 'Planter les nouveaux pieds en novembre.']
+  },
+  liane: {
+    Hiver: ['Tailler les sarments ou rameaux ayant fructifié (voir la fiche).', 'Réviser et retendre les fils, vérifier les poteaux.'],
+    Printemps: ['Palisser les nouvelles pousses sur les fils.', 'Compost au pied et paillage ; protéger les jeunes pousses du gel.'],
+    'Été': ['Pincer les pousses au-delà des fruits (taille en vert) et effeuiller pour aérer les grappes.', 'Arroser abondamment en période sèche.'],
+    Automne: ['Récolter, puis ramasser les feuilles malades.', 'Planter de novembre à mars.']
+  },
+  rampant: {
+    Hiver: ['Pailler à la paille pour protéger du gel.', 'Retirer les feuilles abîmées et désherber la planche avant le redémarrage.'],
+    Printemps: ['Nettoyer les vieilles feuilles, ajouter du compost, pailler à la paille.', 'Poser un filet contre les oiseaux.'],
+    'Été': ['Arroser au pied sans mouiller les fruits ; couper les stolons non voulus ; récolter tous les 2 jours.'],
+    Automne: ['Repiquer les stolons enracinés pour renouveler la plantation (tous les 3 ans).']
+  }
+};
+const SOINS_BASE = {
+  arbre: ['Tuteur et attache souple les 3 premières années ; manchon contre lièvres et chevreuils.', 'Désinfecter le sécateur et la scie à l’alcool entre deux arbres ; mastic cicatrisant seulement sur les grosses plaies.', 'Ne jamais tasser le sol sous les branches ; couvrir le cercle de feuilles ou de broyat.', 'Associer en pied : consoude, ciboulette, capucine, œillet d’Inde.'],
+  buisson: ['Sol toujours couvert : les racines supportent mal le sec et le piétinement.', 'Renouveler un tiers des tiges chaque année pour garder des fruits gros.', 'Associer en pied : ail, ciboulette, capucine.'],
+  liane: ['Support solide : la charge d’une vigne ou d’un kiwi adulte est importante.', 'Aérer pour limiter l’oïdium et le mildiou.', 'Désinfecter les outils entre les plants.'],
+  rampant: ['Renouveler les plants tous les 3 ans pour éviter virus et épuisement.', 'Associer en pied : ail, ciboulette, bourrache, thym.']
+};
+
+const ARBRES = {
+  citronnier: { port: 'arbre', h: 4, l: 3.5, d: 4, vie: '30 à 50 ans', porteGreffe: 'Bigaradier (vigoureux) · Citrange Carrizo · Poncirus trifoliata (le plus résistant au froid)',
+    formes: [{ n: 'En bac (gobelet)', t: 'gobelet', h: 1.8, l: 1.5, e: 'Rentré l’hiver, 50 L minimum' }, { n: 'Pleine terre (climat doux)', t: 'tige', h: 4, l: 3.5, e: 'Contre un mur sud abrité' }, { n: 'Palissé sur mur', t: 'palmette', h: 2.5, l: 3, e: 'Protégé par la chaleur du mur' }],
+    x: { Hiver: ['Hivernage : rentrer le bac avant les gelées (en dessous de 5 °C), en pièce très lumineuse et fraîche (5 à 12 °C), jamais près d’un radiateur.', 'Arroser très peu (quand la terre est sèche sur 3 cm) et ne pas fertiliser.'], Printemps: ['Sortir le bac progressivement fin avril à mai quand il ne gèle plus, à mi-ombre quelques jours pour éviter les brûlures.', 'Rempoter tous les 2 ou 3 ans dans un terreau agrumes drainant (billes d’argile au fond) ; fertiliser avec un engrais organique pour agrumes toutes les 3 semaines jusqu’en septembre.'], 'Été': ['Arroser à l’eau de pluie, ou laisser reposer l’eau du robinet 24 h (le calcaire fait jaunir les feuilles : chlorose, corriger par un apport de fer chélaté).', 'Surveiller cochenilles et pucerons : savon noir dilué, ou coccinelles.'], Automne: ['Réduire l’arrosage, cesser l’engrais en septembre, nettoyer les feuilles à l’eau savonneuse avant la rentrée.'] } },
+  oranger: { port: 'arbre', h: 5, l: 4, d: 4, vie: '40 à 60 ans', porteGreffe: 'Bigaradier · Poncirus trifoliata · Citrange Troyer',
+    formes: [{ n: 'En bac (gobelet)', t: 'gobelet', h: 1.8, l: 1.5, e: 'Rentré l’hiver, 50 L minimum' }, { n: 'Pleine terre (climat doux)', t: 'tige', h: 5, l: 4, e: 'Contre un mur sud abrité' }, { n: 'Palissé sur mur', t: 'palmette', h: 2.5, l: 3, e: 'Protégé par la chaleur du mur' }],
+    x: { Hiver: ['Hivernage : rentrer le bac avant les gelées (en dessous de 5 °C), en pièce très lumineuse et fraîche (5 à 12 °C), jamais près d’un radiateur.', 'Arroser très peu (quand la terre est sèche sur 3 cm) et ne pas fertiliser.'], Printemps: ['Sortir le bac progressivement fin avril à mai quand il ne gèle plus, à mi-ombre quelques jours pour éviter les brûlures.', 'Rempoter tous les 2 ou 3 ans dans un terreau agrumes drainant (billes d’argile au fond) ; fertiliser avec un engrais organique pour agrumes toutes les 3 semaines jusqu’en septembre.'], 'Été': ['Arroser à l’eau de pluie, ou laisser reposer l’eau du robinet 24 h (le calcaire fait jaunir les feuilles : chlorose, corriger par un apport de fer chélaté).', 'Surveiller cochenilles et pucerons : savon noir dilué, ou coccinelles.'], Automne: ['Réduire l’arrosage, cesser l’engrais en septembre, nettoyer les feuilles à l’eau savonneuse avant la rentrée.'] } },
+  mandarinier: { port: 'arbre', h: 3.5, l: 3.5, d: 4, vie: '30 à 50 ans', porteGreffe: 'Poncirus trifoliata (rustique) · Citrange Carrizo',
+    formes: [{ n: 'En bac (gobelet)', t: 'gobelet', h: 1.8, l: 1.5, e: 'Rentré l’hiver, 50 L minimum' }, { n: 'Pleine terre (climat doux)', t: 'tige', h: 3.5, l: 3.5, e: 'Contre un mur sud abrité' }, { n: 'Palissé sur mur', t: 'palmette', h: 2.5, l: 3, e: 'Protégé par la chaleur du mur' }],
+    x: { Hiver: ['Hivernage : rentrer le bac avant les gelées (en dessous de 5 °C), en pièce très lumineuse et fraîche (5 à 12 °C), jamais près d’un radiateur.', 'Arroser très peu (quand la terre est sèche sur 3 cm) et ne pas fertiliser.'], Printemps: ['Sortir le bac progressivement fin avril à mai quand il ne gèle plus, à mi-ombre quelques jours pour éviter les brûlures.', 'Rempoter tous les 2 ou 3 ans dans un terreau agrumes drainant (billes d’argile au fond) ; fertiliser avec un engrais organique pour agrumes toutes les 3 semaines jusqu’en septembre.'], 'Été': ['Arroser à l’eau de pluie, ou laisser reposer l’eau du robinet 24 h (le calcaire fait jaunir les feuilles : chlorose, corriger par un apport de fer chélaté).', 'Surveiller cochenilles et pucerons : savon noir dilué, ou coccinelles.'], Automne: ['Réduire l’arrosage, cesser l’engrais en septembre, nettoyer les feuilles à l’eau savonneuse avant la rentrée.'] } },
+  kumquat: { port: 'arbre', h: 2.5, l: 2, d: 1.5, vie: '30 ans et plus', porteGreffe: 'Poncirus trifoliata ou franc de pied',
+    formes: [{ n: 'En pot', t: 'gobelet', h: 1.5, l: 1.2, e: 'Pot de 30 à 40 L, très facile' }, { n: 'Pleine terre (climat doux)', t: 'tige', h: 2.5, l: 2, e: 'Plus rustique des agrumes' }],
+    x: { Hiver: ['Hivernage : rentrer le bac avant les gelées (en dessous de 5 °C), en pièce très lumineuse et fraîche (5 à 12 °C), jamais près d’un radiateur.', 'Arroser très peu (quand la terre est sèche sur 3 cm) et ne pas fertiliser.'], Printemps: ['Sortir le bac progressivement fin avril à mai quand il ne gèle plus, à mi-ombre quelques jours pour éviter les brûlures.', 'Rempoter tous les 2 ou 3 ans dans un terreau agrumes drainant (billes d’argile au fond) ; fertiliser avec un engrais organique pour agrumes toutes les 3 semaines jusqu’en septembre.'], 'Été': ['Arroser à l’eau de pluie, ou laisser reposer l’eau du robinet 24 h (le calcaire fait jaunir les feuilles : chlorose, corriger par un apport de fer chélaté).', 'Surveiller cochenilles et pucerons : savon noir dilué, ou coccinelles.'], Automne: ['Réduire l’arrosage, cesser l’engrais en septembre, nettoyer les feuilles à l’eau savonneuse avant la rentrée.'] } },
+  pommier: { port: 'arbre', h: 5, l: 5, d: 5, vie: '40 à 80 ans', porteGreffe: 'M9 (nain, 2,5 m, tuteur à vie) · MM106 (semi-vigoureux, 4 m) · franc (vigoureux, 7 m et plus)',
+    formes: [{ n: 'Haute-tige', t: 'tige', h: 7, l: 6, e: 'Verger prairie, tonte dessous' }, { n: 'Demi-tige', t: 'tige', h: 4, l: 5, e: 'Le plus courant au jardin' }, { n: 'Fuseau', t: 'fuseau', h: 2.5, l: 1.6, e: 'Récolte à hauteur de main' }, { n: 'Cordon', t: 'cordon', h: 2, l: 1, e: 'Le long d’un fil, 1 m entre arbres' }],
+    x: { Hiver: ['Taille de fructification : raccourcir les rameaux à 2 ou 3 yeux, garder les lambourdes (petits rameaux courts à fleurs).'], Printemps: ['Installer les pièges à phéromones contre le carpocapse fin avril.'], 'Été': ['Éclaircir : un fruit tous les 10 à 15 cm.'], Automne: ['Stocker les pommes tardives en cave fraîche, sur clayettes, sans contact.'] } },
+  poirier: { port: 'arbre', h: 6, l: 4, d: 5, vie: '60 à 100 ans', porteGreffe: 'Cognassier (4 m, rentre vite en production) · franc (très grand, 8 m et plus)',
+    formes: [{ n: 'Haute-tige', t: 'tige', h: 8, l: 5, e: 'Très long à produire' }, { n: 'Demi-tige', t: 'tige', h: 4.5, l: 4, e: 'Forme conseillée' }, { n: 'Fuseau', t: 'fuseau', h: 3, l: 1.8, e: 'Plus facile à suivre' }, { n: 'Palmette', t: 'palmette', h: 2.2, l: 3, e: 'Palissé sur mur ou fils' }],
+    x: { Hiver: ['Tailler légèrement : le poirier supporte mal les grosses coupes.'], Printemps: ['Surveiller les rameaux noircis : feu bactérien (maladie réglementée, à signaler).'], Automne: ['Cueillir avant maturité complète et finir de mûrir en cave.'] } },
+  prunier: { port: 'arbre', h: 5, l: 5, d: 4, vie: '25 à 40 ans', porteGreffe: 'Saint-Julien (5 m) · Myrobolan (vigoureux, 6 m) · Pixy (semi-nain, 3 m)',
+    formes: [{ n: 'Demi-tige', t: 'tige', h: 4, l: 4.5, e: 'Forme libre' }, { n: 'Gobelet', t: 'gobelet', h: 3, l: 3.5, e: 'Centre ouvert, bonne aération' }, { n: 'Fuseau', t: 'fuseau', h: 2.8, l: 1.8, e: 'Petit jardin' }],
+    x: { Hiver: ['Pas de taille en hiver : le prunier se taille après récolte (été), pour éviter les maladies du bois.'], 'Été': ['Tailler après la récolte (juillet-août) ; éclaircir si la charge est forte (la branche casse).'] } },
+  cerisier: { port: 'arbre', h: 7, l: 6, d: 6, vie: '30 à 60 ans', porteGreffe: 'Gisela 5 (nain, 3 m) · Colt (semi-vigoureux, 5 m) · merisier (très vigoureux, 10 m)',
+    formes: [{ n: 'Haute-tige', t: 'tige', h: 9, l: 7, e: 'Récolte à l’échelle' }, { n: 'Demi-tige', t: 'tige', h: 5, l: 5, e: 'Forme libre' }, { n: 'Gobelet', t: 'gobelet', h: 3.5, l: 4, e: 'Plus facile à cueillir et à protéger' }],
+    x: { Hiver: ['Ne pas tailler en hiver : la gommose entre par les plaies.'], 'Été': ['Tailler seulement après la récolte, par temps sec, en coupant en bois vivant.', 'Poser les filets contre les oiseaux dès la véraison.'] } },
+  pecher: { port: 'arbre', h: 4, l: 4, d: 4, vie: '15 à 25 ans', porteGreffe: 'GF 305 / pêcher franc (vigoureux) · Montclar · Saint-Julien (sol plus lourd)',
+    formes: [{ n: 'Gobelet', t: 'gobelet', h: 3, l: 4, e: 'Forme classique' }, { n: 'Palmette', t: 'palmette', h: 2.5, l: 4, e: 'Contre un mur ensoleillé' }, { n: 'Fuseau', t: 'fuseau', h: 2.5, l: 1.8, e: 'Petit jardin' }],
+    x: { Hiver: ['Protéger de la cloque : voile ou bouillie bordelaise juste avant le gonflement des bourgeons, ou prévoir un abri de pluie.'], Printemps: ['Pincer les gourmands et couper les rameaux ayant déjà fructifié : le pêcher fructifie sur le bois de l’année précédente.'], 'Été': ['Éclaircir sévèrement : un fruit tous les 10 à 15 cm.'] } },
+  abricotier: { port: 'arbre', h: 5, l: 5, d: 5, vie: '25 à 40 ans', porteGreffe: 'Myrobolan (5 m) · franc (6 m et plus) · Torinel (plus compact)',
+    formes: [{ n: 'Demi-tige', t: 'tige', h: 4.5, l: 5, e: 'Forme libre' }, { n: 'Gobelet', t: 'gobelet', h: 3, l: 4, e: 'Bien aérée' }, { n: 'Palmette', t: 'palmette', h: 2.5, l: 4, e: 'Contre un mur, protégé du gel' }],
+    x: { Hiver: ['Ne pas tailler par temps humide ni en pleine saison froide : tailler fin été, après récolte, ou en février par temps sec.'], Printemps: ['Floraison très précoce : voile d’hivernage les nuits de gel.'] } },
+  figuier: { port: 'arbre', h: 4, l: 5, d: 5, vie: '50 à 100 ans', porteGreffe: 'Franc de pied (se bouture et marcotte facilement)',
+    formes: [{ n: 'Buisson libre', t: 'buisson', h: 3, l: 4, e: 'Plusieurs tiges, rustique' }, { n: 'Gobelet', t: 'gobelet', h: 3, l: 4, e: 'Plus facile à cueillir' }, { n: 'Palissé sur mur', t: 'palmette', h: 2.5, l: 4, e: 'Mur sud, protégé du froid' }],
+    x: { Hiver: ['Protéger le pied et les jeunes arbres au paillis épais et un voile dans les régions froides.'], Printemps: ['Tailler légèrement en mars-avril : supprimer le bois mort et les branches qui se croisent (les figues se forment sur le bois de l’année).'], 'Été': ['Arroser régulièrement les 3 premiers étés ; le fruit se forme mieux avec de l’eau.'] } },
+  noyer: { port: 'arbre', h: 15, l: 12, d: 10, vie: '100 à 200 ans', porteGreffe: 'Noyer commun ou hybride (arbre de grand développement, racines profondes)',
+    formes: [{ n: 'Haute-tige', t: 'tige', h: 15, l: 12, e: 'Seule forme réaliste, prévoir 10 à 12 m' }, { n: 'Demi-tige', t: 'tige', h: 9, l: 8, e: 'Si l’on peut tailler régulièrement' }],
+    x: { Hiver: ['Ne pas tailler en hiver : le noyer « pleure » la sève. Tailler seulement en été (juillet-août).'], 'Été': ['Tailler les branches mortes ou gênantes en été, petites coupes uniquement.'], Automne: ['Gauler ou ramasser les noix chaque jour, les sécher plusieurs semaines à l’abri.'] } },
+  noisetier: { port: 'buisson', h: 4, l: 4, d: 4, vie: '40 à 60 ans', porteGreffe: 'Pas de porte-greffe : on le cultive en cépée (plusieurs tiges)',
+    formes: [{ n: 'Cépée', t: 'buisson', h: 4, l: 4, e: '5 à 7 tiges, forme naturelle' }, { n: 'Petit arbre', t: 'tige', h: 3.5, l: 4, e: 'Une tige, tronc dégagé' }, { n: 'Haie fruitière', t: 'buisson', h: 3, l: 2, e: 'Plantés tous les 2 m, taillés en haie' }],
+    x: { Hiver: ['Tailler en février, après la floraison des chatons mâles : supprimer vieux bois, drageons et branches serrées.'], Automne: ['Ramasser les noisettes tombées, les sécher plusieurs semaines.'] } },
+  kiwi: { port: 'liane', h: 3, l: 6, d: 5, vie: '30 à 50 ans', porteGreffe: 'Franc ; 1 pied mâle pour 5 à 6 femelles pour la pollinisation',
+    formes: [{ n: 'Pergola', t: 'liane', h: 2.2, l: 5, e: 'Treille haute, ombre et fruits' }, { n: 'Treille sur fils', t: 'liane', h: 1.8, l: 4, e: '3 fils horizontaux de 0,6 m en 0,6 m' }],
+    x: { Hiver: ['Tailler en janvier-février : couper les rameaux ayant fructifié à 3 ou 4 yeux après le dernier fruit.'], Printemps: ['Protéger les jeunes pousses de la gelée tardive.'], 'Été': ['Pincer en juillet les pousses 5 feuilles après le dernier fruit.'], Automne: ['Récolter avant les gelées et laisser mûrir en cave.'] } },
+  vigne: { port: 'liane', h: 2, l: 3, d: 2, vie: '50 ans et plus', porteGreffe: 'Porte-greffe résistant au phylloxéra (variétés greffées) ou franc de pied',
+    formes: [{ n: 'Guyot', t: 'liane', h: 1.6, l: 1.2, e: 'Un long bois et un courson' }, { n: 'Cordon de Royat', t: 'liane', h: 1.5, l: 2, e: 'Bras permanent horizontal, très productif' }, { n: 'Treille', t: 'liane', h: 2.2, l: 3, e: 'Contre un mur sud' }],
+    x: { Hiver: ['Tailler de décembre à mars, hors gel : couper les sarments ayant fructifié et ne garder que 6 à 8 yeux par bois.'], Printemps: ['Ébourgeonner : supprimer les rejets mal placés.'], 'Été': ['Relever et pincer les sarments à 2 feuilles au-dessus de la dernière grappe, effeuiller côté matin pour aérer.'], Automne: ['Récolter à maturité complète ; faire sécher ou transformer en jus.'] } },
+  framboisier: { port: 'buisson', h: 1.6, l: 0.6, d: 0.5, vie: '10 à 15 ans', porteGreffe: 'Pas de porte-greffe : on le multiplie par drageons',
+    formes: [{ n: 'Sur fils', t: 'buisson', h: 1.6, l: 0.6, e: '2 fils à 0,8 et 1,5 m, cannes attachées' }, { n: 'En touffe', t: 'buisson', h: 1.5, l: 1, e: 'Tuteurs en V ou en cône' }],
+    x: { Hiver: ['Variétés remontantes : couper toutes les tiges au ras du sol en février.'], 'Été': ['Variétés non remontantes : couper après récolte les cannes ayant fructifié et garder 5 à 6 jeunes cannes par mètre.'], Automne: ['Récolter les remontantes jusqu’aux gelées ; pailler épais.'] } },
+  cassissier: { port: 'buisson', h: 1.5, l: 1.5, d: 1.5, vie: '15 à 20 ans', porteGreffe: 'Pas de porte-greffe : bouturage facile en hiver',
+    formes: [{ n: 'Buisson', t: 'buisson', h: 1.5, l: 1.5, e: 'Renouveler un tiers des tiges chaque année' }],
+    x: { Hiver: ['Supprimer chaque année le tiers des plus vieilles branches au ras du sol ; le fruit vient sur le bois de 1 à 2 ans.'], 'Été': ['Cueillir en grappes entières quand les baies sont bien noires.'] } },
+  groseillier: { port: 'buisson', h: 1.5, l: 1.2, d: 1.5, vie: '15 à 20 ans', porteGreffe: 'Pas de porte-greffe : boutures de rameaux en automne',
+    formes: [{ n: 'Buisson', t: 'buisson', h: 1.5, l: 1.2, e: '6 à 8 branches charpentières' }, { n: 'Cordon', t: 'cordon', h: 1.2, l: 0.4, e: 'Sur fil, taille très simple' }],
+    x: { Hiver: ['Raccourcir les rameaux de l’année à 2 ou 3 yeux, supprimer les branches de plus de 4 ans ; aérer le centre.'], 'Été': ['Protéger des oiseaux avec un filet ; surveiller les chenilles de la tenthrède.'] } },
+  myrtillier: { port: 'buisson', h: 1.5, l: 1.2, d: 1.2, vie: '30 ans et plus', porteGreffe: 'Pas de porte-greffe ; sol acide (pH 4,5 à 5,5) obligatoire',
+    formes: [{ n: 'Buisson', t: 'buisson', h: 1.5, l: 1.2, e: 'Port naturel dressé' }],
+    x: { Hiver: ['Supprimer un peu de bois mort et les tiges de plus de 5 ans ; peu de taille nécessaire.'], Printemps: ['Pailler d’écorce de pin ou d’aiguilles, ne pas chauler ; arroser à l’eau de pluie (l’eau calcaire fait jaunir).'], 'Été': ['Arrosage régulier, les racines sont superficielles.'] } },
+  fraisier: { port: 'rampant', h: 0.25, l: 0.3, d: 0.35, vie: '3 ans (renouveler)', porteGreffe: 'Pas de porte-greffe ; multiplication par stolons',
+    formes: [{ n: 'Au sol', t: 'rampant', h: 0.25, l: 0.3, e: 'Sur paille, rangs espacés de 40 cm' }, { n: 'Pyramide / totem', t: 'rampant', h: 0.75, l: 1.2, e: 'Voir les plans de construction (Permaculture)' }],
+    x: { Printemps: ['Pailler à la paille avant la floraison pour garder les fruits propres.'], 'Été': ['Récolter tous les 2 jours ; couper les stolons si l’on veut de plus gros fruits.'], Automne: ['Repiquer les stolons enracinés pour renouveler les plants.'] } }
+};
+
+/** Complète les fiches FRUITS avec les données de taille, entretien et soins. */
+function completeFruit(f, extra) {
+  const a = extra || {};
+  f.port = a.port || f.port || 'arbre'; f.h = a.h || f.h || 4; f.l = a.l || f.l || 4; f.d = a.d || f.d_m || f.d || 4;
+  f.vie = a.vie || f.vie || ''; f.porteGreffe = a.porteGreffe || f.porteGreffe || '';
+  f.formes = a.formes || f.formes || [{ n: 'Forme libre', t: f.port === 'buisson' ? 'buisson' : 'tige', h: f.h, l: f.l, e: '' }];
+  const base = ENTRETIEN_BASE[f.port] || ENTRETIEN_BASE.arbre, x = a.x || f.x || {};
+  f.entretien = SAISONS.map(s => ({ s, mois: SAISONS_MOIS[s], t: (x[s] || []).concat(base[s] || []) }));
+  f.soins = a.soins || f.soins || SOINS_BASE[f.port] || SOINS_BASE.arbre;
+  return f;
+}
+for (const f of FRUITS) completeFruit(f, ARBRES[f.id]);
+
+</script>
+  <script>
+/* Multiplier les arbres fruitiers et petits fruits : semis, bouturage, marcottage, drageons, stolons, greffes.
+   Chaque méthode : pour (ids de FRUITS), quand, delai, reussite, principe, materiel, etapes, conseils, schema (clé de Schemas). */
+const MULTI = [
+  { id: 'greffe-fente', n: 'Greffe en fente', e: '🔪', diff: 'Moyen', quand: 'Fin février à mars, quand la sève démarre (greffons coupés en janvier)', delai: 'Premiers fruits : 3 à 5 ans', reussite: '60 à 80 % avec de la pratique',
+    pour: ['pommier', 'poirier', 'prunier', 'cerisier', 'abricotier', 'pecher'], schema: 'greffeFente',
+    principe: 'On fixe une branche de la variété voulue (le greffon) sur un jeune plant robuste (le porte-greffe). Les couches vivantes sous l’écorce (cambium) des deux doivent se toucher pour souder. C’est la seule façon de reproduire fidèlement une variété de pommier, poirier ou cerisier.',
+    materiel: ['Porte-greffe de 1 à 2 ans (tige de la grosseur d’un crayon à un doigt)', 'Greffons : rameaux de l’année précédente, de la grosseur d’un crayon, coupés en janvier et gardés au frais dans du sable humide ou le bac à légumes', 'Greffoir très affûté (ou cutter propre)', 'Raphia ou ruban de greffage', 'Mastic à greffer (ou cire d’abeille tiède) ; alcool pour désinfecter la lame'],
+    etapes: ['Recéper le porte-greffe à 10-15 cm du sol, par une coupe nette et horizontale.', 'Fendre le sommet sur 3 à 4 cm avec le greffoir, au milieu de la tige.', 'Tailler le greffon : 2 ou 3 yeux, base taillée en biseau double (coin) de 3 cm de long. L’œil le plus haut est juste au-dessus de la coupe supérieure.', 'Écarter la fente avec la lame, insérer le coin de façon à ce que l’écorce du greffon coïncide avec celle du porte-greffe sur au moins un côté.', 'Ficeler serré au raphia de bas en haut, puis recouvrir toutes les coupes de mastic (y compris le sommet du greffon).', 'Supprimer les rejets du porte-greffe sous la greffe durant tout l’été.', 'Quand le greffon a poussé de 20 cm, desserrer le raphia ; tuteurer la jeune pousse pour qu’elle ne casse pas.'],
+    conseils: ['Toujours greffer la même espèce : pommier sur pommier, poirier sur poirier ou cognassier.', 'Une lame mal affûtée ou sale est la première cause d’échec.', 'Ne jamais toucher les coupes avec les doigts.', 'Étiqueter la variété tout de suite.'] },
+  { id: 'greffe-ecusson', n: 'Greffe en écusson (à œil dormant)', e: '🩹', diff: 'Moyen', quand: 'Août à début septembre, quand l’écorce se décolle bien (le bourgeon reste dormant jusqu’au printemps)', delai: 'Premiers fruits : 3 à 5 ans', reussite: '70 à 90 % : méthode facile à réussir',
+    pour: ['pommier', 'poirier', 'prunier', 'cerisier', 'abricotier', 'pecher', 'citronnier', 'oranger', 'mandarinier', 'kumquat'], schema: 'greffeEcusson',
+    principe: 'On prélève un seul bourgeon (œil) avec un fragment d’écorce, l’écusson, et on le glisse sous l’écorce du porte-greffe. Économe en greffons : un seul rameau fournit 6 à 8 greffes.',
+    materiel: ['Porte-greffe de 1 à 2 ans, en pleine sève', 'Rameau de la variété de l’année (bois bien aoûté), feuilles coupées en gardant 1 cm de pétiole', 'Greffoir très affûté', 'Raphia ou liens élastiques de greffage'],
+    etapes: ['Choisir une zone lisse sur la tige du porte-greffe, à 10 cm du sol, côté nord (à l’abri du soleil).', 'Inciser en T : 1 coupe horizontale de 1 cm puis 1 coupe verticale de 2,5 cm vers le bas. Soulever délicatement les 2 lèvres d’écorce.', 'Détacher l’écusson sur le rameau : une coupe de 3 cm autour d’un œil, en emportant un peu de bois que l’on retire ensuite sans abîmer le bourgeon.', 'Glisser l’écusson dans le T par le pétiole vers le haut, jusqu’à ce qu’il soit entièrement sous les lèvres.', 'Ligaturer de bas en haut en laissant l’œil libre. Pas de mastic.', 'Trois semaines après : si le pétiole tombe au toucher, la greffe a pris. Dénouer le lien.', 'Au printemps suivant, couper le porte-greffe à 5 cm au-dessus de l’écusson : le bourgeon part.'],
+    conseils: ['Greffer par temps frais ou nuageux et arroser le porte-greffe la veille.', 'Ne jamais supprimer le porte-greffe en dessous du greffon.', 'Retirer les rejets du porte-greffe.'] },
+  { id: 'greffe-couronne', n: 'Greffe en couronne (rajeunir un vieil arbre)', e: '👑', diff: 'Difficile', quand: 'Avril à mai, pleine montée de sève (greffons coupés en janvier et conservés au frais)', delai: 'Récolte souvent dès 2 à 3 ans', reussite: '50 à 70 %',
+    pour: ['pommier', 'poirier', 'cerisier'], schema: 'greffeCouronne',
+    principe: 'On remplace la variété d’un arbre adulte en glissant plusieurs greffons entre l’écorce et le bois d’un tronc ou d’une branche recépée. Utile pour changer de variété sans replanter.',
+    materiel: ['Scie fine, greffoir, 4 à 6 greffons par branche', 'Raphia ou ruban', 'Mastic à greffer', 'Tuteurs pour protéger les futures pousses'],
+    etapes: ['Couper la branche ou le tronc à l’horizontale, nettoyer la coupe au greffoir.', 'Fendre l’écorce verticalement sur 4 cm tous les 5 à 8 cm autour de la coupe, sans entamer le bois.', 'Tailler le greffon en biseau de 4 cm, sur une seule face, avec 2 ou 3 yeux.', 'Glisser chaque greffon, face taillée contre le bois, sous l’écorce soulevée.', 'Ligaturer au raphia et recouvrir toute la coupe et le sommet des greffons de mastic.', 'En été, ne conserver que 2 ou 3 greffons les plus vigoureux, et tuteurer pour qu’ils résistent au vent.'],
+    conseils: ['Surgreffer plusieurs branches la même année si l’arbre est très grand, mais jamais toutes à la fois.', 'Attention aux compatibilités : pommier sur pommier uniquement.'] },
+  { id: 'bouture-hiver', n: 'Bouture de bois dur (hiver)', e: '✂️', diff: 'Facile', quand: 'De novembre à mars, hors gel, sur du bois aoûté de l’année', delai: 'Enracinement : 3 à 6 mois ; fruits en 2 à 3 ans (selon l’espèce)', reussite: 'Figuier, vigne, cassis et groseillier : 70 à 90 %',
+    pour: ['figuier', 'vigne', 'cassissier', 'groseillier', 'kiwi'], schema: 'bouture',
+    principe: 'Un tronçon de rameau d’un an, planté en terre, développe des racines. Le plant obtenu est identique à la plante mère (même variété, mêmes fruits).',
+    materiel: ['Sécateur désinfecté', 'Rameaux d’un an, droits, de la grosseur d’un crayon', 'Terreau léger (moitié sable, moitié terreau) ou rang de terre meuble à l’abri', 'Hormone d’enracinement naturelle : eau de saule (macération de jeunes rameaux 24 h) ou miel'],
+    etapes: ['Couper des tronçons de 20 à 25 cm avec 3 à 4 yeux : coupe en biais sous un œil à la base, coupe droite 1 cm au-dessus d’un œil au sommet.', 'Tremper la base 12 h dans de l’eau de saule.', 'Planter aux 2/3 dans du terreau léger (ou en terre meuble, en laissant un seul œil dehors), tasser légèrement.', 'Placer à l’abri du gel (châssis, véranda, pot dans un garage lumineux) ou en pleine terre sous paillis dans les régions douces.', 'Garder humide, jamais détrempé, tout le printemps ; ne pas arracher les feuilles qui apparaissent en premier.', 'En automne suivant, quand le plant est bien enraciné, replanter à sa place définitive.'],
+    conseils: ['Planter 3 fois plus de boutures qu’il n’en faut : certaines ne reprendront pas.', 'Respecter le sens : le bas est la partie la plus proche du sol sur la plante mère.', 'Figuier : bouture de 30 cm de bois de 2 ans, plantée à 20 cm de profondeur.'] },
+  { id: 'bouture-ete', n: 'Bouture semi-aoûtée (été)', e: '🌿', diff: 'Moyen', quand: 'Juillet à septembre, sur des pousses de l’année partiellement durcies', delai: 'Enracinement en 4 à 8 semaines', reussite: '50 à 80 %',
+    pour: ['myrtillier', 'groseillier', 'kiwi', 'citronnier', 'oranger', 'mandarinier', 'kumquat'], schema: 'bouture',
+    principe: 'Même principe que la bouture d’hiver, mais avec des rameaux encore feuillés, sous un mini-abri humide. Convient aux plantes difficiles à bouturer en hiver, comme le myrtillier (terreau de bruyère).',
+    materiel: ['Pousses de l’année de 10 à 15 cm', 'Godets de 10 cm remplis de terreau de bruyère (myrtillier) ou de sable + tourbe', 'Sac plastique ou bouteille coupée pour l’étouffée', 'Sécateur'],
+    etapes: ['Prélever le matin des pousses de 10 à 15 cm, coupées sous un nœud.', 'Retirer les feuilles de la moitié inférieure, couper les grandes feuilles en deux.', 'Tremper dans l’eau de saule ou le miel, planter dans le terreau humide jusqu’à la première feuille.', 'Couvrir d’un sac ou d’une bouteille (étouffée), à mi-ombre, et aérer 5 minutes par jour.', 'Garder humide ; après 6 à 8 semaines, une légère résistance à la traction indique que la bouture a pris.', 'Repiquer en pot individuel, hiverner à l’abri du gel, planter au printemps.'],
+    conseils: ['Myrtillier : arroser uniquement à l’eau de pluie.', 'Ne pas laisser le soleil direct frapper l’abri.'] },
+  { id: 'marcotte-simple', n: 'Marcottage simple (couchage)', e: '🪢', diff: 'Facile', quand: 'Fin d’hiver à printemps (tige coudée) ; sevrage à l’automne suivant', delai: 'Racines en 6 à 12 mois', reussite: '80 à 95 % : la plus sûre',
+    pour: ['figuier', 'noisetier', 'vigne', 'framboisier', 'groseillier', 'kiwi', 'myrtillier'], schema: 'marcotteSimple',
+    principe: 'On enterre une tige souple, encore attachée à la plante mère, qui l’alimente pendant qu’elle fait des racines. Le meilleur moyen de multiplier sans risque : la tige n’est jamais séparée avant d’être autonome.',
+    materiel: ['Une tige souple de l’année ou de l’année précédente, proche du sol', 'Une pelle, un piquet en fer en U ou un crochet de bois', 'Terreau ou compost, une pierre', 'Tuteur léger'],
+    etapes: ['Choisir une tige longue et souple, à moins de 50 cm du sol.', 'Creuser une petite tranchée de 10 à 15 cm de profondeur à l’endroit où la tige touche le sol.', 'Griffer légèrement l’écorce sous la tige ou la ceinturer d’un fil de fer, côté enterré, pour provoquer les racines.', 'Plier la tige et la plaquer au fond avec le crochet, puis recouvrir de terre mélangée de compost, en laissant 15 cm de l’extrémité dehors.', 'Redresser le bout de la tige sur un tuteur, arroser et pailler.', 'À l’automne suivant (12 mois), couper la tige côté plante mère, déterrer délicatement et replanter.'],
+    conseils: ['Faire 3 à 5 marcottes par plante pour compenser les échecs.', 'Pour la vigne : marcotte en « serpenteau » avec plusieurs boucles enterrées.', 'Framboisier : enterrer l’extrémité arquée de la canne, qui s’enracine seule.'] },
+  { id: 'marcotte-aerienne', n: 'Marcottage aérien', e: '🎈', diff: 'Moyen', quand: 'Avril à juin, sur une branche de l’année précédente', delai: 'Racines en 2 à 4 mois', reussite: '50 à 70 %',
+    pour: ['figuier', 'kiwi', 'citronnier', 'oranger', 'mandarinier', 'kumquat'], schema: 'marcotteAerienne',
+    principe: 'On fait enraciner une branche en hauteur, sans l’enterrer, dans une motte de sphagnum humide enveloppée de film. Pratique pour les arbres difficiles à courber et à bouturer.',
+    materiel: ['Couteau ou greffoir', 'Mousse de sphagnum humide (ou terreau fibreux)', 'Film plastique transparent et liens', 'Sécateur', 'Hormone naturelle : miel ou eau de saule'],
+    etapes: ['Choisir une branche droite, de la grosseur d’un crayon, avec de belles feuilles.', 'Retirer un anneau d’écorce de 2 à 3 cm de large sur tout le tour, jusqu’au bois (supprimer la couche verte).', 'Enduire la zone dénudée de miel ou d’eau de saule.', 'Entourer d’une boule de sphagnum humide (de la taille d’une balle de tennis).', 'Envelopper de film plastique transparent et ligaturer solidement aux deux extrémités pour garder l’humidité.', 'Vérifier le manchon : quand on voit des racines blanches à travers le film (2 à 4 mois), sevrer.', 'Couper sous le manchon, retirer le film et planter dans un pot, à l’abri du soleil direct pendant 1 mois.'],
+    conseils: ['Ne pas sevrer trop tôt : attendre que les racines remplissent la motte.', 'Hydrater si la boule sèche (seringue d’eau).'] },
+  { id: 'marcotte-cepee', n: 'Marcottage en cépée (buttage)', e: '⛰️', diff: 'Facile', quand: 'Mars (recépage), buttage en mai-juin, séparation en novembre', delai: '1 saison', reussite: '80 % et plus',
+    pour: ['cassissier', 'groseillier', 'noisetier', 'myrtillier'], schema: 'marcotteCepee',
+    principe: 'On recèpe la plante mère à 5 cm du sol : elle émet de nombreuses pousses, que l’on bute de terre pour les faire racinaire. Avec cette méthode, on obtient 10 à 20 plants par pied.',
+    materiel: ['Plante mère de 3 ans ou plus', 'Sécateur', 'Terreau ou terre fine et compost', 'Pelle'],
+    etapes: ['En mars, couper toutes les tiges de la plante mère à 5 cm du sol.', 'Quand les jeunes pousses atteignent 15 cm, butter de terre fine sur la moitié de leur hauteur.', 'Un mois plus tard, butter de nouveau jusqu’à 20 cm de haut. Garder le monticule humide.', 'En novembre, retirer la terre et couper les jeunes tiges enracinées au sécateur, au ras de la souche.', 'Planter immédiatement ou mettre en jauge (racines couvertes de terre) jusqu’au printemps.'],
+    conseils: ['Ne pas faire cela chaque année sur la même souche : la laisser reprendre un an.', 'Pailler le monticule pour garder l’humidité.'] },
+  { id: 'drageon', n: 'Drageons et division de touffes', e: '🌱', diff: 'Facile', quand: 'De novembre à mars, hors gel (plante au repos)', delai: 'Plant utilisable immédiatement', reussite: '90 % et plus',
+    pour: ['framboisier', 'noisetier', 'prunier', 'myrtillier', 'figuier', 'groseillier'], schema: 'drageon',
+    principe: 'Certaines espèces émettent naturellement de jeunes pousses enracinées autour du pied (drageons). Il suffit de les séparer avec une bêche. Attention : sur un arbre greffé, un drageon donne le porte-greffe, pas la variété !',
+    materiel: ['Bêche tranchante', 'Sécateur', 'Compost et paillis'],
+    etapes: ['Repérer un drageon vigoureux à 20 à 50 cm de la plante mère, avec des racines visibles.', 'Dégager la terre autour et suivre la racine qui le relie à la mère.', 'Trancher cette racine d’un coup de bêche net, côté plante mère, et soulever le drageon avec ses racines.', 'Replanter immédiatement à la profondeur d’origine, raccourcir la tige à 20 cm (framboisier : à 25 cm).', 'Arroser largement et pailler.'],
+    conseils: ['Framboisier, myrtillier et noisetier : plantes franches de pied, drageons identiques à la mère.', 'Prunier, pommier, cerisier greffés : les drageons donnent un autre arbre sauvage. À éliminer.'] },
+  { id: 'stolon', n: 'Stolons (fraisiers)', e: '🍓', diff: 'Très facile', quand: 'Juin à août, stolons enracinés fin d’été', delai: 'Récolte l’année suivante', reussite: '95 %',
+    pour: ['fraisier'], schema: 'stolon',
+    principe: 'Le fraisier émet de longues tiges rampantes (stolons), qui forment des petits plants enracinés. On les repique pour renouveler la fraiseraie tous les 3 ans.',
+    materiel: ['Godets de 8 cm remplis de terreau', 'Petits crochets en fil de fer', 'Un pied mère sain et productif'],
+    etapes: ['Choisir 2 à 3 pieds mères en bonne santé (ne pas les laisser fructifier si possible) et leur laisser émettre des stolons.', 'Poser les rosettes des stolons sur des godets enterrés dans le sol, les fixer avec un crochet, sans les couper.', 'Un mois plus tard (racines formées), couper le stolon côté plante mère.', 'Planter les nouveaux plants en août-septembre, collet à fleur de sol, espacés de 30 à 40 cm.', 'Arroser régulièrement jusqu’à la reprise, pailler à la paille.'],
+    conseils: ['Prendre le 1er ou le 2e plant de chaque stolon, jamais le dernier.', 'Remplacer les plants au bout de 3 ans.'] },
+  { id: 'semis-noyau', n: 'Semis de pépins, noyaux et noix (stratification)', e: '🌰', diff: 'Facile', quand: 'Récolte à l’automne ; stratification de novembre à février ; semis au printemps', delai: 'Arbre : 5 à 10 ans pour fructifier', reussite: 'Variable, 30 à 70 %',
+    pour: ['noyer', 'noisetier', 'cerisier', 'prunier', 'abricotier', 'pecher', 'pommier', 'poirier', 'citronnier', 'oranger', 'mandarinier', 'kumquat'], schema: 'stratification',
+    principe: 'Les graines d’arbres ont besoin d’un passage au froid humide (stratification) pour germer. Le semis donne un arbre différent de ses parents : excellent pour produire des porte-greffe (merisier, prunier myrobolan, noyer) mais pas pour reproduire une variété. Les noyers et noisetiers de semis sont très acceptables.',
+    materiel: ['Noyaux, noix ou pépins propres et frais', 'Sable humide et godets, ou bac de 20 cm', 'Réfrigérateur (3 à 5 °C) ou tranchée dehors', 'Grillage contre les rongeurs'],
+    etapes: ['Rincer les noyaux et les pépins, retirer la chair, laisser sécher 24 h.', 'Mélanger avec 2 à 3 fois leur volume de sable humide (pas détrempé) dans une boîte aérée.', 'Placer 8 à 12 semaines au réfrigérateur (3 à 5 °C) ou enterrer la boîte dehors, à l’abri des rongeurs.', 'Vérifier tous les 15 jours : humidité correcte, pas de moisissure. Dès que des radicules blanches apparaissent, semer immédiatement.', 'Semer à 3 à 5 cm de profondeur (selon la grosseur) en godet profond, ou dans un coin de terre meuble.', 'Après 1 an, repiquer et utiliser les plants comme porte-greffe, ou les laisser croître pour obtenir un arbre de semis.'],
+    conseils: ['Noix et noisettes : semer directement à l’automne, protégées de grillage contre rongeurs et corbeaux.', 'Ne pas laisser sécher noyaux et noix de cerisier, prune, abricot : ils perdent leur faculté germinative.'] }
+];
+const MULTI_ID = id => MULTI.find(m => m.id === id);
+const MULTI_POUR = fruitId => MULTI.filter(m => m.pour.includes(fruitId));
 
 </script>
   <script>
@@ -1093,7 +1340,11 @@ const REL_BONS = [
   'cerisier: consoude,lavande',
   'pecher: capucine,consoude,lavande',
   'abricotier: consoude,lavande',
-  'figuier: consoude,lavande'
+  'figuier: consoude,lavande',
+  'citronnier: ail,capucine,lavande,basilic',
+  'oranger: ail,capucine,lavande,basilic',
+  'mandarinier: ail,capucine,lavande',
+  'kumquat: ail,basilic,lavande'
 ];
 
 const REL_MAUVAIS = [
@@ -1586,6 +1837,22 @@ const FAB = [
       'Renouveler le paillage chaque année : la couche d’en dessous se décompose et sert de compost pour les planches.'],
     conseils: ['Une allée en trèfle nain se tond et fixe l’azote.', 'Pente légère (1 à 2 %) pour évacuer l’eau, jamais d’allée creuse.', 'Dans un petit jardin, une allée de 30 cm minimum reste praticable.', 'Rapprocher les planches de la cuisine pour le quotidien : aromates, salades.', 'Garder les allées en copeaux à distance des arbres fruitiers pour éviter les collets humides.'] }
 
+  ,
+  { id: 'sechoir-solaire', nom: 'Séchoir solaire à clayettes', emoji: '☀️', niveau: 'Moyen', duree: '1 journée', cout: '60 à 150 €', schema: null,
+    resume: 'Sécher pommes, poires, prunes, tomates, herbes et champignons grâce au soleil, sans électricité : séchage plus rapide et plus propre qu’au grenier, à l’abri des insectes et de la pluie.',
+    dims: 'Capteur incliné de 0,6 × 1,08 m (35°) · caisson de 0,6 × 0,6 × 0,8 m · 6 clayettes de 50 × 50 cm espacées de 12 cm · hauteur totale 1,40 m · surface de séchage 1,5 m²',
+    materiel: ['Contreplaqué extérieur ou bois brut non traité de 15 mm (jamais de bois traité autoclave ni de panneau aggloméré) : 2 côtés de 60 × 80 cm, fond et dessus 60 × 60 cm, porte 60 × 80 cm', '4 tasseaux 4 × 4 cm de 1,2 m (pieds et cadre du capteur) ; 24 tasseaux 2,5 × 2,5 cm de 50 cm pour les clayettes', '1 plaque de polycarbonate alvéolaire 6 mm de 60 × 108 cm (ou une vitre de 4 mm en 60 × 108 cm)', 'Tôle ou feuille d’aluminium peinte en noir mat (peinture thermique sans solvant) 56 × 100 cm pour l’absorbeur', 'Isolation du fond et des côtés du capteur : 3 cm de liège ou de laine de bois', 'Moustiquaire en inox ou grille à insectes de 60 × 8 cm pour l’entrée d’air et la sortie', 'Treillis inox alimentaire (maille 5 mm) ou toile de coton fine : environ 1,6 m² pour les clayettes', 'Vis inox 4 × 40 mm (60), charnières et loquet, mastic silicone alimentaire pour le vitrage', 'Thermomètre simple à placer dans le caisson'],
+    etapes: [
+      'Placer le séchoir à l’endroit le plus ensoleillé du jardin, orienté plein sud, sans ombre de 10 h à 17 h, légèrement surélevé du sol.',
+      'Construire le capteur : cadre de 60 × 108 cm en tasseaux 4 × 4 cm. Poser l’isolant au fond, puis la tôle peinte en noir mat. Fermer par la plaque de polycarbonate, calfeutrée avec un joint silicone pour éviter les fuites d’air.',
+      'Monter le caisson : assembler les 2 côtés, le fond et le dessus en contreplaqué ; ménager au fond une ouverture de 5 × 50 cm côté capteur (entrée d’air chaud) et au sommet à l’arrière une ouverture de 6 × 50 cm avec rabat contre la pluie. Poser une moustiquaire inox sur les deux ouvertures.',
+      'Fixer en haut à l’intérieur de chaque côté 6 paires de taquets de 2 × 2 cm tous les 12 cm pour porter les clayettes.',
+      'Fabriquer 6 clayettes de 50 × 50 cm : cadre en tasseaux 2,5 × 2,5 cm et fond en treillis inox ou toile de coton agrafée.',
+      'Relier le capteur à la base du caisson avec une pente de 35° (0,9 m de long, 0,6 m de dénivelé) ; poser les pieds arrière de 60 cm.',
+      'Monter la porte avant sur charnières avec loquet : elle doit fermer sans jour pour éviter les entrées de mouches.',
+      'Charger les clayettes de fruits ou de légumes en couche unique, sans que les morceaux se touchent. Laisser sécher 1 à 3 jours (selon la météo) en tournant les clayettes une fois par jour (celles du bas sèchent plus vite).',
+      'Vérifier le séchage : les fruits doivent être souples et sans jus apparent quand on les presse ; les légumes cassants et secs. Laisser refroidir, puis ranger en bocaux hermétiques et conditionner au sec.'],
+    conseils: ['Température idéale dans le caisson : 45 à 60 °C. Au-dessus de 65 °C, la surface durcit et l’intérieur reste humide : ouvrir un peu la sortie d’air.', 'Préparer les produits : laver, trancher en tranches de 3 à 5 mm. Pommes et poires : tremper 5 minutes dans de l’eau citronnée pour qu’elles ne noircissent pas. Tomates : couper en deux, retirer les graines, saler légèrement.', 'Herbes aromatiques (thym, romarin, menthe, origan, sauge) : séchage en 1 jour, à l’ombre du caisson (couvrir d’un tissu fin) pour garder l’arôme.', 'Champignons : uniquement des espèces comestibles certaines. Séchage 1 à 2 jours ; vérifier avec un pharmacien mycologue.', 'Ne pas sécher par temps pluvieux ou humide (humidité de l’air supérieure à 80 %) : les produits moisissent. Un séchage de 2 jours, avec rentrée des clayettes la nuit, est parfaitement possible.', 'Conservation après séchage : bocaux en verre bien secs, rangés à l’abri de la lumière ; contrôler après 48 h : de la buée = séchage insuffisant, il faut remettre au séchoir.', 'Nettoyer les clayettes à l’eau chaude vinaigrée entre deux séries ; sécher le séchoir au soleil porte ouverte en fin de saison.'] }
 ];
 
 </script>
@@ -1998,6 +2265,10 @@ const CONSERV = {
     { id: 'pecher', best: 'Bocaux au sirop ou confiture', autres: 'Congélation (tranches au citron), compote, séchage', duree: '1 à 2 ans', astuce: 'Les pêches de vigne se gardent moins bien : cuisiner vite.' },
     { id: 'abricotier', best: 'Confiture, abricots au sirop ou séchés', autres: 'Congélation (dénoyautés), compote', duree: '1 à 2 ans', astuce: 'Faire sécher les moitiés pour un goût concentré.' },
     { id: 'figuier', best: 'Séchage ou confiture', autres: 'Congélation, chutney, figues à l’eau-de-vie', duree: '1 an', astuce: 'Cueillir très mûres, séchage au four ou au soleil.' },
+    { id: 'citronnier', best: 'Citrons confits au sel ou jus congelé', autres: 'Zestes séchés ou congelés, limoncello, confiture, tranches séchées', duree: 'Frigo 3 à 4 semaines ; au sel 1 an', astuce: 'Zester avant de presser, congeler les zestes.' },
+    { id: 'oranger', best: 'Jus pressé et congelé, ou marmelade', autres: 'Écorces confites, oranges séchées en tranches, orangeade en bouteille', duree: 'Frais 3 à 4 semaines au frais ; marmelade 1 an', astuce: 'Utiliser des oranges non traitées pour les zestes.' },
+    { id: 'mandarinier', best: 'Frais au frais et à l’aération', autres: 'Compote, confiture, zestes séchés', duree: '1 à 2 mois frais', astuce: 'Ne pas empiler : elles pourrissent vite.' },
+    { id: 'kumquat', best: 'Confit au sirop ou confiture', autres: 'Kumquats à l’eau-de-vie, séchés', duree: '6 mois à 1 an', astuce: 'Piquer les fruits avant de les confire.' },
     { id: 'noyer', best: 'Séchage 3 à 4 semaines puis stock en filet, au sec', autres: 'Noix vertes : vin de noix, brou', duree: '1 an', astuce: 'Les noix sont mûres quand le brou s’ouvre. Séchage dans un grenier aéré.' },
     { id: 'noisetier', best: 'Séchage dans la coque, filet, au sec', autres: 'Noisettes décortiquées au congélateur', duree: '1 an', astuce: 'Les garder dans leur coque.' },
     { id: 'kiwi', best: 'Frigo (2-5 °C) ou cave fraîche', autres: 'Confiture, séchage en rondelles', duree: '3 à 4 mois', astuce: 'Cueillir avant les gelées, ils mûrissent en cave.' },
@@ -3863,6 +4134,7 @@ const Views = {
     }
     h += `<dl class="kv" ${forPrint ? 'style="display:grid;grid-template-columns:110px 1fr;gap:2px 8px"' : ''}>${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
     h += Views.relBlock(c, forPrint);
+    if (fr) h += Views.arbreBlock(c, forPrint);
     if (fr) h += `<h2>Taille</h2><p>${esc(c.taille)}</p><h2>Variétés conseillées</h2><p>${esc(c.variete)}</p>`;
     h += `<h2>Conseils de culture</h2><p>${esc(c.conseil)}</p>`;
     if (!fr && c.suivi && c.suivi.length) h += `<h2>Suivi au jardin</h2><ul>${c.suivi.map(s => `<li><b>J+${s.j}</b> : ${esc(s.a)}</li>`).join('')}</ul>`;
@@ -5158,6 +5430,334 @@ const Schemas = (() => {
     s += T(160, 305, 'Allées de 40 à 50 cm entre planches, 80 à 100 cm pour la brouette. Passage tous les 5 à 6 m.', { a: 'middle', s: 8.5, c: gray });
     return s + '</svg>';
   };
+
+  /* ===== Séchoir solaire indirect : capteur incliné + caisson à clayettes ===== */
+  const RED_ = '#d32f2f', BLUE_ = '#1976d2';
+  Schemas.sechoir3d = () => {
+    const P = iso(112, 178, 82); let s = open(320, 248, 'Séchoir solaire à clayettes en 3D');
+    s += poly(pts(P, [[-1.1, -0.3, 0], [0.9, -0.3, 0], [0.9, 0.9, 0], [-1.1, 0.9, 0]]), '#cfe8c4', '#9bbf8c', 0.8);
+    s += box(P, 0.02, 0.5, 0, 0.06, 0.06, 0.6, WOOD) + box(P, 0.52, 0.5, 0, 0.06, 0.06, 0.6, WOOD);
+    s += box(P, 0, 0, 0.6, 0.6, 0.6, 0.8, WOOD);
+    s += poly(pts(P, [[0, 0, 0.6], [0.6, 0, 0.6], [0.6, 0, 1.4], [0, 0, 1.4]]), '#c9a56a', '#5d4037', 1);
+    for (let i = 0; i < 6; i++) { const z = 0.72 + i * 0.12; s += poly(pts(P, [[0.04, 0, z], [0.56, 0, z], [0.56, 0, z + 0.015], [0.04, 0, z + 0.015]]), '#9e9e9e', '#555', 0.4); }
+    s += poly(pts(P, [[0, -0.9, 0.0], [0, -0.9, 0.1], [0, 0, 0.6], [0, 0, 0.5]]), '#c9a56a', '#5d4037', 0.8);
+    s += poly(pts(P, [[0, -0.9, 0.0], [0.6, -0.9, 0.0], [0.6, -0.9, 0.1], [0, -0.9, 0.1]]), '#c9a56a', '#5d4037', 0.8);
+    s += poly(pts(P, [[0, -0.9, 0.1], [0.6, -0.9, 0.1], [0.6, 0, 0.6], [0, 0, 0.6]]), '#90caf9', '#37474f', 1, 0.55);
+    s += poly(pts(P, [[0.04, -0.84, 0.13], [0.56, -0.84, 0.13], [0.56, -0.02, 0.58], [0.04, -0.02, 0.58]]), '#212121', 'none', 0, 0.35);
+    s += poly(pts(P, [[-0.02, 0.5, 1.4], [0.62, 0.5, 1.4], [0.62, 0.62, 1.34], [-0.02, 0.62, 1.34]]), '#795548', '#3e2723', 0.8);
+    const a1 = P(0.3, -0.8, 0.18), a2 = P(0.3, -0.1, 0.55), a3 = P(0.3, 0.3, 1.5), a4 = P(0.3, 0.3, 1.85);
+    s += L(a1[0], a1[1] - 8, a2[0], a2[1] - 10, BLUE_, 2, true) + L(a3[0], a3[1], a4[0], a4[1] - 4, RED_, 2, true);
+    s += T(8, 18, 'Air frais : entrée basse', { s: 8.5, c: BLUE_, b: 1 }) + T(8, 29, 'grille anti-insectes', { s: 8, c: BLUE_ });
+    s += T(312, 18, 'Air chaud et humide :', { a: 'end', s: 8.5, c: RED_, b: 1 }) + T(312, 29, 'sortie haute + rabat', { a: 'end', s: 8, c: RED_ });
+    s += T(160, 242, 'Capteur 0,6 × 1,08 m à 35° · caisson 0,6 × 0,6 × 0,8 m · hauteur 1,4 m', { a: 'middle', s: 8.5, c: gray });
+    return s + '</svg>';
+  };
+
+  Schemas.sechoir2d = () => {
+    let s = open(320, 300, 'Séchoir solaire : coupe latérale cotée'); const k = 92, gx = 40, gy = 196;
+    const X = y => gx + (y + 0.9) * k, Y = z => gy - z * k;
+    const dot = (x, y, n) => `<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#fff8e1" stroke="#5d4037" stroke-width="1"/>` + T(x, y + 3, n, { a: 'middle', s: 8.5, b: 1 });
+    s += T(160, 14, 'Coupe latérale : l’air chaud monte à travers les clayettes', { a: 'middle', s: 9.5, b: 1 });
+    s += L(0, gy, 320, gy, '#795548', 1.5);
+    s += poly(`${f(X(-0.9))},${f(Y(0.0))} ${f(X(-0.9))},${f(Y(0.1))} ${f(X(0))},${f(Y(0.6))} ${f(X(0))},${f(Y(0.5))}`, '#c9a56a', '#5d4037', 1);
+    s += poly(`${f(X(-0.9))},${f(Y(0.1))} ${f(X(0))},${f(Y(0.6))} ${f(X(0))},${f(Y(0.5))} ${f(X(-0.9))},${f(Y(0.02))}`, '#212121', 'none', 0, 0.8);
+    s += L(X(-0.9), Y(0.16), X(0), Y(0.66), '#90caf9', 3);
+    s += R(X(0), Y(1.4), 0.6 * k, 0.8 * k, '#f3e1c0', { st: '#5d4037', sw: 1.4 });
+    for (let i = 0; i < 6; i++) s += L(X(0.03), Y(0.72 + i * 0.12), X(0.57), Y(0.72 + i * 0.12), '#555', 2);
+    s += R(X(0.05), Y(1.46), 0.5 * k, 6, '#8d6e63', { st: '#3e2723', sw: 0.8 });
+    s += R(X(0.02), Y(0.6), 6, 0.6 * k, '#c9a56a', { st: '#5d4037', sw: 0.8 }) + R(X(0.52), Y(0.6), 6, 0.6 * k, '#c9a56a', { st: '#5d4037', sw: 0.8 });
+    s += L(X(-0.75), Y(0.38), X(-0.15), Y(0.7), RED_, 1.8, true) + L(X(0.3), Y(0.66), X(0.3), Y(1.38), RED_, 1.8, true) + L(X(0.3), Y(1.52), X(0.3), Y(1.78), RED_, 1.8);
+    s += dot(X(-0.5), Y(0.55) - 12, '1') + dot(X(0.3), Y(1.5) - 22, '5') + dot(X(0.3), Y(1.3), '3') + dot(X(-0.78), Y(0.04) - 14, '4') + dot(X(0.3), Y(0.3), '2');
+    s += T(X(-0.38), Y(0.12), '35°', { s: 9, b: 1 });
+    // cotes
+    s += dim(X(-0.9), gy + 14, X(0), gy + 14, '0,90 m') + dim(X(0), gy + 14, X(0.6), gy + 14, '0,60 m');
+    s += dim(X(0.6) + 26, Y(1.4), X(0.6) + 26, Y(0.6), '0,80 m', { v: 1 }) + dim(X(0.6) + 52, Y(1.4), X(0.6) + 52, gy, '1,40 m', { v: 1 });
+    s += dim(X(-0.9) - 12, Y(0.6), X(-0.9) - 12, gy, '0,6 m', { v: 1 });
+    // légende
+    const lg = ['1  Capteur : vitre 6 mm, absorbeur noir mat, isolant', '2  Caisson 0,6 × 0,6 × 0,8 m, contreplaqué 15 mm', '3  6 clayettes de 50 × 50 cm, espacées de 12 cm', '4  Entrée d’air 5 × 50 cm + moustiquaire inox', '5  Sortie d’air 6 × 50 cm + rabat anti-pluie'];
+    lg.forEach((x, i) => { s += T(14, 236 + i * 12, x, { s: 8.5, c: '#333' }); });
+    s += T(160, 296, 'Capteur plein sud, incliné à 35° (latitude + 10°)', { a: 'middle', s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  Schemas.sechoirClayette2d = () => {
+    let s = open(320, 276, 'Clayette du séchoir : cadre, treillis et pièces'); const k = 200, x0 = 42, y0 = 40;
+    s += T(x0 + 50, 18, 'Dessus d’une clayette', { a: 'middle', s: 10, b: 1 }) + T(245, 18, 'Coupe : 6 clayettes', { a: 'middle', s: 10, b: 1 });
+    s += R(x0, y0, 0.5 * k, 0.5 * k, '#e6efe0', { st: '#5d4037', sw: 3 });
+    for (let i = 1; i < 10; i++) s += L(x0 + i * 10, y0, x0 + i * 10, y0 + 0.5 * k, '#aaa', 0.5) + L(x0, y0 + i * 10, x0 + 0.5 * k, y0 + i * 10, '#aaa', 0.5);
+    s += EM(x0 + 30, y0 + 30, '🍎', 14) + EM(x0 + 60, y0 + 40, '🍎', 14) + EM(x0 + 40, y0 + 70, '🥕', 14) + EM(x0 + 75, y0 + 75, '🍅', 14);
+    s += dim(x0, y0 + 0.5 * k + 12, x0 + 0.5 * k, y0 + 0.5 * k + 12, '50 cm') + dim(x0 - 12, y0, x0 - 12, y0 + 0.5 * k, '50 cm', { v: 1 });
+    const cx = 245;
+    s += L(cx - 40, y0, cx - 40, y0 + 130, '#5d4037', 4) + L(cx + 40, y0, cx + 40, y0 + 130, '#5d4037', 4);
+    for (let i = 0; i < 6; i++) { const y = y0 + 12 + i * 22; s += L(cx - 38, y, cx + 38, y, '#444', 2.5) + R(cx - 41, y + 1, 6, 4, '#8d6e63') + R(cx + 35, y + 1, 6, 4, '#8d6e63'); }
+    s += dim(cx + 50, y0 + 12, cx + 50, y0 + 34, '12', { v: 1 }) + T(cx + 58, y0 + 26, 'cm', { s: 8, c: gray });
+    s += T(cx, y0 + 144, 'Taquets 2 × 2 cm', { a: 'middle', s: 8, c: gray }) + T(cx, y0 + 154, 'tous les 12 cm', { a: 'middle', s: 8, c: gray });
+    const ly = y0 + 0.5 * k + 52;
+    s += T(14, ly, 'Cadre : 4 tasseaux 2,5 × 2,5 cm (2 × 50 cm + 2 × 45 cm).', { s: 8.5, c: '#333' });
+    s += T(14, ly + 12, 'Fond : treillis inox alimentaire (maille 5 mm) agrafé,', { s: 8.5, c: '#333' });
+    s += T(14, ly + 24, 'ou toile de coton fine. Jamais de grillage galvanisé.', { s: 8.5, c: '#333' });
+    s += T(14, ly + 36, 'Poignée : 1 tasseau de 15 cm vissé à l’avant.', { s: 8.5, c: '#333' });
+    return s + '</svg>';
+  };
+})();
+
+</script>
+  <script>
+/* Schémas des arbres fruitiers : taille adulte à l'échelle (avec une personne de 1,75 m), zone racinaire,
+   distance de plantation et comparaison des formes (haute-tige, gobelet, fuseau, cordon…). */
+(function () {
+  const { f, open, T, EM, R, L, E, path, dim } = SV;
+  const gray = '#555', LEAF = '#7cb342', LEAF2 = '#558b2f', TRUNK = '#795548';
+
+  /** Silhouette d'une forme d'arbre : x = centre, gy = sol, k = pixels par mètre. Retourne du SVG. */
+  function sil(t, x, gy, h, l, k, emoji) {
+    const H = h * k, W = l * k; let s = '';
+    const fruits = (cx, cy, rx, ry, n) => { let o = ''; for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / n); o += EM(cx + Math.cos(a) * rx * r * 0.8, cy + Math.sin(a) * ry * r * 0.8, emoji, Math.max(7, Math.min(13, W / 9))); } return o; };
+    if (t === 'tige' || t === 'gobelet') {
+      const tr = t === 'gobelet' ? Math.min(0.5, h * 0.3) : Math.max(0.5, Math.min(h * 0.4, 1.8)), cy = gy - tr * k - (H - tr * k) / 2;
+      s += R(x - 2.5, gy - tr * k, 5, tr * k, TRUNK);
+      if (t === 'gobelet') { s += path(`M${f(x)} ${f(gy - tr * k)} L${f(x - W / 2)} ${f(gy - H)} M${f(x)} ${f(gy - tr * k)} L${f(x + W / 2)} ${f(gy - H)}`, 'none', TRUNK, 3); s += E(x, cy + 2, W / 2, (H - tr * k) / 2, LEAF, { op: 0.5, st: LEAF2 }); }
+      else s += E(x, cy, W / 2, (H - tr * k) / 2, LEAF, { op: 0.75, st: LEAF2 });
+      s += fruits(x, cy, W / 2, (H - tr * k) / 2, Math.min(8, Math.round(l * 1.5) + 3));
+    } else if (t === 'fuseau') {
+      s += R(x - 2, gy - 0.5 * k, 4, 0.5 * k, TRUNK) + R(x - 1, gy - H, 2, H - 0.5 * k, TRUNK);
+      s += path(`M${f(x)} ${f(gy - H)} Q${f(x + W * 0.75)} ${f(gy - H * 0.5)} ${f(x)} ${f(gy - 0.45 * k)} Q${f(x - W * 0.75)} ${f(gy - H * 0.5)} ${f(x)} ${f(gy - H)}`, LEAF, LEAF2, 1, 0.7);
+      s += fruits(x, gy - H * 0.55, W / 2, H * 0.28, 6);
+    } else if (t === 'cordon') {
+      s += L(x - W / 2, gy - 0.2 * k, x + W / 2, gy - H, TRUNK, 3);
+      for (let i = 1; i <= 5; i++) { const u = i / 6; s += EM(x - W / 2 + W * u, gy - 0.2 * k - (H - 0.2 * k) * u + 3, emoji, 10); }
+      s += L(x - W / 2 - 5, gy - H, x + W / 2 + 5, gy - H, '#999', 1);
+    } else if (t === 'palmette') {
+      s += L(x - W / 2 - 8, gy - H - 6, x - W / 2 - 8, gy, '#8d6e63', 6);   // mur
+      s += R(x - 3, gy - 0.5 * k, 6, 0.5 * k, TRUNK);
+      for (let i = 0; i < 4; i++) { const yy = gy - 0.5 * k - ((H - 0.5 * k) * (i + 1)) / 4; s += L(x, gy - 0.5 * k, x - W / 2 + i * 2, yy, TRUNK, 2) + L(x, gy - 0.5 * k, x + W / 2 - i * 2, yy, TRUNK, 2); s += EM(x - W / 2 * 0.8, yy + 4, emoji, 10) + EM(x + W / 2 * 0.8, yy + 4, emoji, 10); }
+    } else if (t === 'buisson') {
+      for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.36, tx = x + Math.sin(a) * W * 0.5, ty = gy - H * (0.7 + 0.3 * Math.cos(a)); s += L(x + (i - 2.5) * 2, gy, tx, ty, TRUNK, 2); }
+      s += E(x, gy - H * 0.62, W / 2, H * 0.4, LEAF, { op: 0.7, st: LEAF2 }) + fruits(x, gy - H * 0.62, W / 2, H * 0.4, 6);
+    } else if (t === 'liane') {
+      const p1 = x - W / 2, p2 = x + W / 2;
+      s += R(p1 - 2, gy - H - 6, 4, H + 6, '#8d6e63') + R(p2 - 2, gy - H - 6, 4, H + 6, '#8d6e63');
+      for (let i = 0; i < 3; i++) s += L(p1, gy - H + i * H * 0.12 - 2, p2, gy - H + i * H * 0.12 - 2, '#777', 1);
+      s += path(`M${f(x)} ${f(gy)} L${f(x)} ${f(gy - H * 0.9)} Q${f(x - W / 4)} ${f(gy - H - 8)} ${f(p1)} ${f(gy - H)} M${f(x)} ${f(gy - H * 0.9)} Q${f(x + W / 4)} ${f(gy - H - 8)} ${f(p2)} ${f(gy - H)}`, 'none', LEAF2, 3);
+      s += E(x, gy - H + 8, W / 2, 10, LEAF, { op: 0.6, st: LEAF2 }) + fruits(x, gy - H + 16, W / 2.4, 8, 6);
+    } else { // rampant
+      s += E(x, gy - 4, Math.max(8, W / 2), 6, LEAF, { op: 0.8, st: LEAF2 }) + EM(x - 4, gy - 9, emoji, 10) + EM(x + 5, gy - 8, emoji, 9);
+    }
+    return s;
+  }
+  /** Silhouette d'une personne de 1,75 m (repère d'échelle). */
+  const person = (x, gy, k) => { const H = 1.75 * k; return E(x, gy - H + 5, 4.5, 5, '#8d6e63') + R(x - 5, gy - H + 10, 10, H * 0.42, '#5c6bc0', { r: 3 }) + R(x - 4, gy - H * 0.5, 3.4, H * 0.5, '#37474f') + R(x + 0.6, gy - H * 0.5, 3.4, H * 0.5, '#37474f') + T(x, gy + 10, '1,75 m', { a: 'middle', s: 8, c: gray }); };
+  const m = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' m';
+
+  /** Taille adulte à l'échelle + zone racinaire + distance de plantation. */
+  Schemas.arbre = c => {
+    const t = (c.formes && c.formes[0] && c.formes[0].t) || 'tige', port = c.port;
+    // forme de référence = la plus grande
+    const F = (c.formes || []).slice().sort((a, b) => b.h - a.h)[0] || { t, h: c.h, l: c.l };
+    const H = F.h, Lw = F.l, W = 320, gy = 175;
+    const k = Math.min(135 / Math.max(H, 1.8), 210 / Math.max(Lw + 1, 1.5));
+    let s = open(W, 256, `${c.nom} adulte : hauteur ${m(H)}, envergure ${m(Lw)}`);
+    s += R(0, 0, W, gy, '#eaf4fb', {}) + R(0, gy, W, 256 - gy, '#8d6e50', { op: 0.55 });
+    const cx = 170;
+    // racines : à peu près l'étendue du houppier, profondeur ~ 0,5 à 1 m
+    const rr = Math.max(Lw * k * 0.65, 18), rd = Math.min(38, Math.max(16, H * k * 0.3));
+    s += E(cx, gy, rr, rd, '#a1887f', { op: 0.35, st: '#6d4c41', dash: 1 });
+    s += person(cx - Lw * k / 2 - 28 > 20 ? cx - Lw * k / 2 - 28 : 22, gy, k);
+    s += sil(F.t, cx, gy, H, Lw, k, c.emoji);
+    s += L(0, gy, W, gy, '#4e342e', 1.5);
+    s += dim(cx + Lw * k / 2 + 14, gy, cx + Lw * k / 2 + 14, gy - H * k, m(H), { v: 1 });
+    s += dim(cx - Lw * k / 2, gy + rd + 12, cx + Lw * k / 2, gy + rd + 12, m(Lw));
+    s += T(cx, 250, `Zone racinaire (pointillés) ≈ projection du feuillage · ne pas bêcher dessous`, { a: 'middle', s: 8, c: '#fff' });
+    s += T(6, 12, `${c.emoji} ${c.nom} adulte (forme ${F.n || 'libre'})`, { s: 10, b: 1 });
+    s += T(6, 24, `Plantation : ${m(c.d)} entre pieds${c.port === 'arbre' ? ' · le houppier ne doit pas toucher le voisin' : ''}`, { s: 8.5, c: gray });
+    return s + '</svg>';
+  };
+
+  /** Comparaison des formes (tailles) à la même échelle. */
+  Schemas.arbreFormes = c => {
+    const fs = (c.formes || []).slice(0, 4), gy = 190, W = 320;
+    const totalW = fs.reduce((s, x) => s + x.l, 0) + 0.8 * (fs.length + 1) + 0.6;
+    const maxH = Math.max(1.8, ...fs.map(x => x.h));
+    const k = Math.min(150 / maxH, (W - 56) / (fs.reduce((s, x) => s + x.l, 0) + 0.8 * fs.length));
+    let s = open(W, 250, `Formes possibles de ${c.nom} et tailles comparées`);
+    s += R(0, 0, W, gy, '#eaf4fb', {}) + R(0, gy, W, 250 - gy, '#8d6e50', { op: 0.55 }) + L(0, gy, W, gy, '#4e342e', 1.5);
+    let x = 10 + person(0, 0, 0).length * 0 + 14; s += person(x + 4, gy, k); x += 24;
+    fs.forEach((o, i) => {
+      x += (0.4 * k) + o.l * k / 2; s += sil(o.t, x, gy, o.h, o.l, k, c.emoji);
+      s += T(x, gy + 14, o.n, { a: 'middle', s: 8.5, b: 1 }) + T(x, gy + 25, `${m(o.h)} × ${m(o.l)}`, { a: 'middle', s: 8, c: gray });
+      if (o.e) s += T(x, gy + 36 + (i % 2) * 10, o.e.length > 26 ? o.e.slice(0, 25) + '…' : o.e, { a: 'middle', s: 7, c: '#777' });
+      x += o.l * k / 2 + 0.4 * k;
+    });
+    s += T(6, 12, `Formes de ${c.nom.toLowerCase()} (même échelle, hauteur × largeur)`, { s: 10, b: 1 });
+    return s + '</svg>';
+  };
+})();
+
+</script>
+  <script>
+/* Schémas des méthodes de multiplication des arbres fruitiers (greffes, boutures, marcottes, drageons, stolons, stratification). */
+(function () {
+  const { f, open, T, EM, R, L, E, path, poly } = SV;
+  const gray = '#555', BARK = '#8d6e63', WOOD = '#d7b98a', GREEN = '#66bb6a', SOIL = '#8d6e50', SKY = '#eaf4fb', RED = '#d32f2f';
+  const W = 320;
+  const scene = (h, label, gy) => open(W, h, label) + R(0, 0, W, gy, SKY, {}) + R(0, gy, W, h - gy, SOIL, { op: 0.6 }) + L(0, gy, W, gy, '#4e342e', 1.5);
+  const arrow = (x1, y1, x2, y2, c) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 5;
+    return L(x1, y1, x2, y2, c || RED, 1.4) + poly(`${f(x2)},${f(y2)} ${f(x2 - s * Math.cos(a - 0.45))},${f(y2 - s * Math.sin(a - 0.45))} ${f(x2 - s * Math.cos(a + 0.45))},${f(y2 - s * Math.sin(a + 0.45))}`, c || RED, c || RED, 0.5);
+  };
+  const lab = (x, y, t, o) => T(x, y, t, Object.assign({ s: 8.5, c: '#333' }, o || {}));
+  const title = t => T(6, 13, t, { s: 10.5, b: 1 });
+
+  /* Greffe en fente : porte-greffe fendu, greffon taillé en coin, assemblage, ligature + mastic */
+  Schemas.greffeFente = () => {
+    let s = scene(210, 'Greffe en fente : porte-greffe, greffon, assemblage', 170); s += title('Greffe en fente');
+    // 1. porte-greffe fendu
+    s += R(35, 70, 20, 100, BARK) + path('M45 70 L45 108', 'none', '#3e2723', 1.6) + path('M36 70 L45 90 L54 70', WOOD, '#3e2723', 1);
+    s += lab(45, 60, '1. Porte-greffe', { a: 'middle', b: 1 }) + lab(45, 190, 'recépé à 15 cm', { a: 'middle', s: 8 }) + lab(45, 201, 'fente de 3-4 cm', { a: 'middle', s: 8 });
+    // 2. greffon en coin
+    s += path('M130 55 L138 55 L138 110 L134 140 L130 110 Z', WOOD, '#3e2723', 1) + R(130, 55, 8, 15, '#6d4c41') + E(134, 78, 2.5, 2.5, GREEN, { st: '#2e7d32' }) + E(134, 100, 2.5, 2.5, GREEN, { st: '#2e7d32' });
+    s += lab(134, 46, '2. Greffon', { a: 'middle', b: 1 }) + lab(134, 160, 'coin double de 3 cm', { a: 'middle', s: 8 }) + lab(134, 171, '2-3 yeux', { a: 'middle', s: 8 });
+    // 3. assemblage
+    s += R(205, 90, 20, 80, BARK) + path('M208 90 L215 140 L222 90', WOOD, '#3e2723', 1) + R(210, 40, 10, 55, WOOD, { st: '#3e2723' }) + E(215, 55, 2.5, 2.5, GREEN, { st: '#2e7d32' }) + E(215, 72, 2.5, 2.5, GREEN, { st: '#2e7d32' });
+    s += R(203, 84, 24, 20, '#5d4037', { op: 0.85, r: 3 }) + L(203, 88, 227, 88, '#fdd835', 1.2) + L(203, 93, 227, 93, '#fdd835', 1.2) + L(203, 98, 227, 98, '#fdd835', 1.2);
+    s += lab(215, 30, '3. Assemblage', { a: 'middle', b: 1 }) + lab(262, 80, 'mastic', { s: 8 }) + L(236, 92, 260, 80, '#888', 0.8) + lab(262, 100, 'raphia', { s: 8 }) + L(228, 93, 260, 98, '#888', 0.8);
+    s += lab(236, 135, 'Les couches vertes', { s: 8 }) + lab(236, 146, 'des deux bois', { s: 8 }) + lab(236, 157, 'doivent se toucher', { s: 8 });
+    s += arrow(75, 120, 105, 120, '#2e7d32') + arrow(160, 120, 188, 120, '#2e7d32');
+    return s + '</svg>';
+  };
+
+  /* Greffe en écusson : incision en T, écusson, ligature */
+  Schemas.greffeEcusson = () => {
+    let s = scene(200, 'Greffe en écusson : incision en T, écusson, ligature', 165); s += title('Greffe en écusson (août)');
+    // 1. T
+    s += R(30, 40, 22, 125, BARK) + L(30, 75, 52, 75, '#3e2723', 1.6) + L(41, 75, 41, 112, '#3e2723', 1.6);
+    s += lab(41, 30, '1. Incision en T', { a: 'middle', b: 1 }) + lab(41, 180, 'horizontale 1 cm', { a: 'middle', s: 8 }) + lab(41, 191, 'verticale 2,5 cm', { a: 'middle', s: 8 });
+    // 2. écusson prélevé
+    s += path('M110 45 L125 45 L125 125 L117.5 140 L110 125 Z', '#a1887f', '#3e2723', 0.8);
+    s += E(117.5, 85, 7, 9, GREEN, { st: '#2e7d32' }) + R(116, 76, 3, 18, '#689f38');
+    s += lab(117, 30, '2. Écusson', { a: 'middle', b: 1 }) + lab(117, 155, 'œil + écorce', { a: 'middle', s: 8 }) + lab(117, 166, '+ pétiole 1 cm', { a: 'middle', s: 8 });
+    // 3. inséré, ligaturé
+    s += R(195, 40, 22, 125, BARK) + R(198, 78, 16, 32, '#a1887f', { op: 0.9 }) + E(206, 92, 4, 5, GREEN, { st: '#2e7d32' });
+    for (let i = 0; i < 5; i++) s += L(193, 70 + i * 9, 219, 66 + i * 9, '#fdd835', 1.6);
+    s += L(193, 98, 219, 98, '#fdd835', 0);
+    s += lab(206, 30, '3. Ligaturé', { a: 'middle', b: 1 }) + lab(235, 92, 'l’œil reste libre', { s: 8 }) + L(210, 92, 233, 90, '#888', 0.8);
+    s += lab(235, 140, 'Au printemps :', { s: 8 }) + lab(235, 151, 'couper au-dessus', { s: 8 }) + lab(235, 162, 'de l’écusson (5 cm)', { s: 8 });
+    s += arrow(65, 90, 98, 90, '#2e7d32') + arrow(140, 90, 180, 90, '#2e7d32');
+    return s + '</svg>';
+  };
+
+  /* Greffe en couronne */
+  Schemas.greffeCouronne = () => {
+    let s = scene(190, 'Greffe en couronne sur branche recépée', 160); s += title('Greffe en couronne (avril-mai)');
+    s += R(120, 70, 50, 90, BARK) + E(145, 70, 25, 7, WOOD, { st: '#3e2723' });
+    [[-20, -12], [-8, -22], [8, -22], [20, -12]].forEach(([dx, dy], i) => { s += R(145 + dx - 3, 70 + dy * 0, 6, 0, WOOD) + path(`M${f(145 + dx)} 72 L${f(145 + dx * 1.7)} ${f(36 + Math.abs(dx) * 0.2)}`, 'none', '#6d4c41', 4) + E(145 + dx * 1.7, 36 + Math.abs(dx) * 0.2, 2.5, 3, GREEN, { st: '#2e7d32' }); });
+    s += lab(195, 40, 'Greffons :', { b: 1 }) + lab(195, 51, '3 à 4 par branche', { s: 8.5 });
+    s += lab(190, 92, 'Fente d’écorce de 4 cm', { s: 8.5 }) + L(168, 92, 188, 90, '#888', 0.8) + lab(190, 106, 'Greffon en biseau', { s: 8.5 }) + L(168, 106, 188, 104, '#888', 0.8) + lab(190, 120, 'Mastic sur la coupe', { s: 8.5 }) + L(168, 118, 188, 118, '#888', 0.8);
+    s += lab(20, 100, 'Écorce', { s: 8.5 }) + L(50, 98, 118, 98, '#888', 0.8) + lab(20, 135, 'Bois', { s: 8.5 }) + L(40, 133, 142, 133, '#888', 0.8);
+    s += lab(6, 180, 'Greffons glissés entre l’écorce et le bois, face taillée contre le bois.', { s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  /* Bouture de bois dur */
+  Schemas.bouture = () => {
+    let s = scene(210, 'Bouture : tronçon de rameau planté', 140); s += title('Bouture de rameau (20 à 25 cm)');
+    // rameau avant
+    s += path('M45 20 L45 135', 'none', '#6d4c41', 6) + E(45, 41, 3, 3, GREEN, { st: '#2e7d32' }) + E(45, 70, 3, 3, GREEN, { st: '#2e7d32' }) + E(45, 100, 3, 3, GREEN, { st: '#2e7d32' });
+    s += L(36, 22, 54, 22, RED, 1.5) + L(36, 138, 54, 128, RED, 1.5);
+    s += lab(62, 24, 'coupe droite', { s: 8 }) + lab(62, 138, 'coupe en biais', { s: 8 }) + lab(62, 148, '(sous un œil)', { s: 8 }) + lab(62, 60, '3 à 4 yeux', { s: 8 });
+    // planté
+    s += R(190, 60, 80, 90, SOIL, { op: 0.9, st: '#4e342e' }) + L(190, 60, 270, 60, '#4e342e', 1.5);
+    s += path('M225 30 L225 125', 'none', '#6d4c41', 6) + E(225, 36, 3, 3, GREEN, { st: '#2e7d32' }) + E(236, 48, 4, 3, GREEN, { st: '#2e7d32' }) + E(214, 46, 4, 3, GREEN, { st: '#2e7d32' });
+    s += lab(232, 20, '1 œil hors de terre', { s: 8, a: 'middle' });
+    for (let i = 0; i < 6; i++) { const a = -0.9 + i * 0.36; s += L(225, 124, 225 + Math.sin(a) * 18, 124 + Math.cos(a) * 14, '#efe6d2', 1.2); }
+    s += lab(190, 168, 'Les 2/3 enterrés, terreau', { s: 8 }) + lab(190, 179, 'léger (sable + terreau)', { s: 8 }) + lab(190, 190, 'racines en 3 à 6 mois', { s: 8, c: '#2e7d32' });
+    s += arrow(110, 100, 175, 100, '#2e7d32');
+    return s + '</svg>';
+  };
+
+  /* Marcottage simple (couchage) */
+  Schemas.marcotteSimple = () => {
+    let s = scene(200, 'Marcottage simple : tige couchée et enterrée', 120); s += title('Marcottage simple (couchage)');
+    s += R(40, 70, 12, 50, BARK) + E(46, 62, 28, 24, GREEN, { op: 0.6, st: '#2e7d32' }) + lab(46, 40, 'Plante mère', { a: 'middle', b: 1 });
+    s += path('M52 100 Q100 100 130 128 Q160 140 195 128 Q220 118 240 80', 'none', '#6d4c41', 4);
+    s += E(240, 74, 8, 12, GREEN, { op: 0.7, st: '#2e7d32' });
+    s += L(162, 120, 162, 150, '#5d4037', 2) + L(155, 120, 169, 120, '#5d4037', 2);
+    for (let i = 0; i < 5; i++) s += L(165 + i * 7, 133, 160 + i * 9, 160, '#efe6d2', 1.2);
+    s += lab(140, 176, 'Racines sur la partie enterrée (10-15 cm)', { s: 8, c: '#2e7d32' });
+    s += lab(172, 112, 'crochet', { s: 8 }) + lab(160, 192, 'À l’automne suivant : couper et replanter', { s: 8, c: gray });
+    s += lab(240, 58, 'bout redressé', { a: 'middle', s: 8 });
+    return s + '</svg>';
+  };
+
+  /* Marcottage aérien */
+  Schemas.marcotteAerienne = () => {
+    let s = open(W, 200, 'Marcottage aérien : manchon de sphagnum autour d’une branche') + R(0, 0, W, 200, SKY, {}); s += title('Marcottage aérien');
+    s += path('M30 160 L170 110 L290 60', 'none', '#6d4c41', 9);
+    s += E(100, 118, 7, 5, GREEN, { st: '#2e7d32' }) + E(250, 70, 9, 5, GREEN, { st: '#2e7d32' }) + E(280, 52, 8, 6, GREEN, { st: '#2e7d32' });
+    s += E(170, 108, 32, 17, '#cfd8dc', { op: 0.7, st: '#607d8b', sw: 1.3 }) + E(170, 108, 26, 12, '#8bc34a', { op: 0.7 });
+    s += L(138, 110, 202, 106, '#fdd835', 1.4);
+    for (let i = 0; i < 5; i++) s += L(158 + i * 6, 112, 156 + i * 8, 134, '#efe6d2', 1.2);
+    s += lab(30, 40, 'Anneau d’écorce retiré (2-3 cm)', { s: 8.5 }) + L(100, 44, 162, 100, '#888', 0.8);
+    s += lab(30, 56, 'Sphagnum humide + film transparent', { s: 8.5 }) + L(100, 60, 140, 100, '#888', 0.8);
+    s += lab(150, 160, 'Racines visibles à travers le film', { s: 8.5, c: '#2e7d32' }) + L(172, 130, 190, 150, '#888', 0.8);
+    s += lab(8, 188, 'Sevrer en couvrant : couper sous le manchon quand la motte est pleine de racines.', { s: 7.5, c: gray });
+    return s + '</svg>';
+  };
+
+  /* Marcottage en cépée (buttage) */
+  Schemas.marcotteCepee = () => {
+    let s = scene(200, 'Marcottage en cépée : buttage des jeunes pousses', 150); s += title('Marcottage en cépée (buttage)');
+    s += E(80, 150, 45, 22, '#a47b57', { op: 0.9, st: '#5d4037' });
+    [[-24, 28], [-12, 40], [0, 46], [12, 40], [24, 28]].forEach(([dx, h]) => { s += L(80 + dx * 0.5, 130, 80 + dx, 150 - 18 - h * 0.7, '#6d4c41', 3) + E(80 + dx, 150 - 22 - h * 0.7, 4, 5, GREEN, { st: '#2e7d32' }); });
+    s += lab(80, 30, '1. Recéper à 5 cm,', { a: 'middle', b: 1 }) + lab(80, 42, 'puis butter à 15 cm', { a: 'middle', s: 8.5 });
+    s += lab(80, 185, 'Racines sur la partie enterrée', { a: 'middle', s: 8, c: '#2e7d32' });
+    for (let i = 0; i < 8; i++) s += L(60 + i * 5, 150, 58 + i * 5.4, 166, '#efe6d2', 1.2);
+    s += lab(235, 30, '2. À l’automne', { a: 'middle', b: 1 }) + lab(235, 42, 'on sépare', { a: 'middle', s: 8.5 });
+    [0, 1, 2].forEach(i => { const x = 195 + i * 40; s += L(x, 100, x, 150, '#6d4c41', 3) + E(x, 93, 5, 7, GREEN, { st: '#2e7d32' }); for (let j = 0; j < 4; j++) s += L(x, 150, x + (j - 1.5) * 4, 164, '#efe6d2', 1.2); });
+    s += L(215, 82, 215, 168, RED, 1.2, true) + L(255, 82, 255, 168, RED, 1.2, true);
+    s += lab(235, 185, 'au sécateur', { a: 'middle', s: 8 });
+    return s + '</svg>';
+  };
+
+  /* Drageon */
+  Schemas.drageon = () => {
+    let s = scene(200, 'Drageon : séparer un rejet enraciné de la plante mère', 110); s += title('Drageons et division');
+    s += R(60, 60, 14, 50, BARK) + E(67, 52, 28, 20, GREEN, { op: 0.6, st: '#2e7d32' }) + lab(67, 30, 'Plante mère', { a: 'middle', b: 1 });
+    s += path('M67 120 Q120 140 190 125', 'none', '#bcaaa4', 3);
+    for (let i = 0; i < 6; i++) s += L(190, 125, 184 + i * 3, 150, '#efe6d2', 1.2);
+    s += L(190, 70, 190, 125, '#6d4c41', 3.5) + E(190, 64, 6, 9, GREEN, { st: '#2e7d32' });
+    s += lab(205, 85, 'Drageon', { s: 8.5, b: 1 });
+    // bêche
+    s += R(133, 118, 4, 50, '#757575') + path('M127 168 L143 168 L140 190 L130 190 Z', '#9e9e9e', '#424242', 1) + path('M135 160 L135 170', 'none', '#424242', 1);
+    s += lab(150, 180, 'Trancher net la racine,', { s: 8.5 }) + lab(150, 191, 'côté plante mère', { s: 8.5 });
+    s += lab(210, 150, 'Replanter aussitôt,', { s: 8.5, c: '#2e7d32' }) + lab(210, 161, 'tige raccourcie à 20 cm', { s: 8.5, c: '#2e7d32' });
+    return s + '</svg>';
+  };
+
+  /* Stolons de fraisier */
+  Schemas.stolon = () => {
+    let s = scene(190, 'Fraisier : stolons enracinés dans des godets', 120); s += title('Stolons de fraisier');
+    s += E(50, 115, 20, 8, GREEN, { op: 0.8, st: '#2e7d32' }) + EM(48, 103, '🍓', 13) + lab(50, 80, 'Pied mère', { a: 'middle', b: 1 });
+    s += path('M60 112 Q100 85 135 112', 'none', '#c62828', 1.6) + path('M135 112 Q175 85 215 112', 'none', '#c62828', 1.6);
+    [135, 215].forEach(x => { s += R(x - 16, 118, 32, 36, '#6d4c41', { op: 0.85, st: '#3e2723', r: 3 }) + E(x, 113, 10, 5, GREEN, { op: 0.85, st: '#2e7d32' }); for (let i = 0; i < 4; i++) s += L(x + (i - 1.5) * 4, 118, x + (i - 1.5) * 6, 140, '#efe6d2', 1.2); s += L(x + 12, 106, x + 12, 120, '#555', 1.4); });
+    s += lab(135, 168, 'Plant 1 (le meilleur)', { a: 'middle', s: 8 }) + lab(215, 168, 'Plant 2', { a: 'middle', s: 8 });
+    s += lab(250, 90, 'Crochet', { s: 8 }) + L(250, 94, 227, 108, '#888', 0.8);
+    s += lab(6, 184, 'Couper le stolon après enracinement (1 mois), planter en août-septembre.', { s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  /* Stratification */
+  Schemas.stratification = () => {
+    let s = open(W, 210, 'Stratification : couches de sable et de noyaux') + R(0, 0, W, 210, '#fafafa', {}); s += title('Stratification des noyaux et des noix');
+    s += path('M40 45 L40 175 L130 175 L130 45', 'none', '#546e7a', 2);
+    [[0, '#e6c88f'], [1, '#c9a46a'], [2, '#e6c88f'], [3, '#c9a46a'], [4, '#e6c88f']].forEach(([i, c]) => { s += R(42, 49 + i * 25, 86, 25, c, { op: 0.9 }); });
+    [1, 3].forEach(i => { for (let j = 0; j < 5; j++) s += E(52 + j * 17, 62 + i * 25, 5, 6.5, '#6d4c41', { st: '#3e2723', sw: 0.8 }); });
+    s += lab(85, 38, 'Boîte aérée', { a: 'middle', s: 8.5, b: 1 });
+    s += lab(138, 62, 'Sable humide', { s: 8.5 }) + lab(138, 87, 'Noyaux, noix', { s: 8.5 }) + lab(138, 112, 'Sable humide', { s: 8.5 }) + lab(138, 137, 'Noyaux, noix', { s: 8.5 }) + lab(138, 162, 'Sable humide', { s: 8.5 });
+    s += E(268, 95, 26, 26, '#e3f2fd', { st: '#1976d2', sw: 1.5 }) + lab(268, 99, '3-5 °C', { a: 'middle', b: 1, c: '#1976d2' }) + lab(268, 140, '8 à 12 semaines', { a: 'middle', s: 8.5 }) + lab(268, 151, 'au frigo ou dehors', { a: 'middle', s: 8.5 }) + lab(268, 62, 'Froid humide', { a: 'middle', s: 9, b: 1 });
+    s += arrow(215, 190, 275, 190, '#2e7d32') + lab(240, 200, 'radicule → semer', { a: 'middle', s: 8, c: '#2e7d32' });
+    return s + '</svg>';
+  };
 })();
 
 </script>
@@ -5180,7 +5780,8 @@ const FAB_SCHEMAS = {
   'pyramide-fraisiers': [['Vue 3D', 'pyramide3d'], ['Plan et coupe cotés', 'pyramide2d']],
   'totem-fraisiers': [['Vue 3D', 'totem3d'], ['Dessus et coupe cotés', 'totem2d']],
   espalier: [['Élévation cotée', 'espalier2d']],
-  allees: [['Plan des allées', 'alleePlan2d']]
+  allees: [['Plan des allées', 'alleePlan2d']],
+  'sechoir-solaire': [['Vue 3D', 'sechoir3d'], ['Coupe latérale cotée', 'sechoir2d'], ['Clayettes : dimensions et coupe', 'sechoirClayette2d']]
 };
 
 Object.assign(Views, {
@@ -5704,7 +6305,43 @@ const Custom = (() => {
     Rel.refresh();
     return c;
   }
-  function loadAll() { for (const d of Store.get().custom) { try { apply(d); } catch (e) { /* fiche invalide ignorée */ } } }
+  /* ---- arbres fruitiers et petits fruits personnalisés ---- */
+  const MULTI_PORT = { arbre: ['greffe-fente', 'greffe-ecusson', 'semis-noyau'], buisson: ['marcotte-cepee', 'bouture-hiver', 'drageon'], liane: ['bouture-hiver', 'marcotte-simple'], rampant: ['stolon'] };
+  function applyFruit(d) {
+    const port = MULTI_PORT[d.port] ? d.port : 'arbre';
+    const f = {
+      id: d.id, nom: d.nom, emoji: d.emoji || '🌳', cat: 'fruit', famille: d.famille || 'Famille non précisée', pl: d.pl, ta: d.ta, re: d.re, gr: d.gr || [],
+      nb: d.nb || 1, prod: d.nb || 1, kgPied: d.kgPied || 10, dist: `${String(d.d).replace('.', ',')} m entre pieds`, prod1: d.prod1 || 'Premiers fruits en 3 à 5 ans',
+      sol: d.sol || 'Soleil. Sol profond, frais et bien drainé.', poll: d.poll || 'Se renseigner sur la pollinisation de la variété (planter 2 variétés si besoin).',
+      taille: d.taille || 'Tailler hors gel : supprimer le bois mort et les branches qui se croisent, aérer le centre, garder une forme équilibrée.',
+      variete: d.variete || 'Choisir des variétés rustiques, adaptées à votre région.', parasites: [], conseil: d.conseil || 'Fiche créée par vos soins : complétez-la avec vos observations.',
+      conserv: d.conserv || 'Consommer frais, congeler, transformer en confiture ou en compote, ou sécher.', custom: true, pollinise: false
+    };
+    completeFruit(f, { port, h: d.h, l: d.lg, d: d.d, vie: d.vie || '', porteGreffe: d.porteGreffe || '' });
+    const i = FRUITS.findIndex(x => x.id === f.id); if (i >= 0) FRUITS[i] = f; else FRUITS.push(f);
+    for (const m of MULTI) { m.pour = m.pour.filter(x => x !== f.id); if ((MULTI_PORT[port] || []).includes(m.id)) m.pour.push(f.id); }
+    return f;
+  }
+  function saveFruit(raw) {
+    const st = Store.get();
+    const nom = String(raw.nom || '').trim().slice(0, 40); if (!nom) return { error: 'Donnez un nom à l’arbre.' };
+    const months = a => [...new Set((a || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((x, y) => x - y);
+    const num = (v, lo, hi, def) => { const x = Number(String(v).replace(',', '.')); return isFinite(x) && x >= lo && x <= hi ? x : def; };
+    let id = raw.id;
+    if (!id) { id = 'perso-' + (slug(nom) || Store.uid()); let k = 2; const base = id; while (Logic.byId(id)) id = base + '-' + k++; }
+    const d = {
+      id, fruit: true, nom, emoji: String(raw.emoji || '').trim().slice(0, 4), port: MULTI_PORT[raw.port] ? raw.port : 'arbre', famille: String(raw.famille || '').trim().slice(0, 30),
+      h: num(raw.h, 0.1, 40, 4), lg: num(raw.l, 0.1, 40, 3), d: num(raw.d, 0.2, 40, 4), pl: months(raw.pl), ta: months(raw.ta), re: months(raw.re), gr: months(raw.gr),
+      nb: Math.round(num(raw.nb, 1, 20, 1)), kgPied: num(raw.kgPied, 0.1, 500, 10), prod1: String(raw.prod1 || '').trim().slice(0, 120), poll: String(raw.poll || '').trim().slice(0, 200),
+      sol: String(raw.sol || '').trim().slice(0, 200), taille: String(raw.taille || '').trim().slice(0, 600), variete: String(raw.variete || '').trim().slice(0, 300),
+      conseil: String(raw.conseil || '').trim().slice(0, 600), vie: String(raw.vie || '').trim().slice(0, 40), porteGreffe: String(raw.porteGreffe || '').trim().slice(0, 200)
+    };
+    if (!d.pl.length && !d.re.length) return { error: 'Cochez au moins un mois de plantation ou de récolte.' };
+    const i = st.custom.findIndex(x => x.id === id);
+    if (i >= 0) st.custom[i] = d; else st.custom.push(d);
+    Store.save(); return { crop: applyFruit(d) };
+  }
+  function loadAll() { for (const d of Store.get().custom) { try { if (d.fruit) applyFruit(d); else apply(d); } catch (e) { /* fiche invalide ignorée */ } } }
 
   function save(raw) {
     const st = Store.get();
@@ -5734,10 +6371,12 @@ const Custom = (() => {
     const st = Store.get(); st.custom = st.custom.filter(x => x.id !== id);
     for (const g of st.jardins) for (const b of g.planches) b.cultures = b.cultures.filter(p => p.cropId !== id);
     const i = CROPS.findIndex(x => x.id === id); if (i >= 0) CROPS.splice(i, 1);
+    const j = FRUITS.findIndex(x => x.id === id); if (j >= 0) FRUITS.splice(j, 1);
+    for (const m of MULTI) m.pour = m.pour.filter(x => x !== id);
     delete IMPL[id]; Rel.forget(id); Rel.refresh(); Store.save();
   }
 
-  return { toCrop, apply, loadAll, save, remove, CATS };
+  return { toCrop, apply, loadAll, save, saveFruit, remove, CATS };
 })();
 
 /* ================== Composer mon jardin ================== */
@@ -5893,6 +6532,95 @@ Object.assign(Views, {
 
 </script>
   <script>
+/* Vues des arbres fruitiers : taille adulte, formes, entretien par saison, soins, multiplication ; ajout d'un arbre personnalisé. */
+const mTxt = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' m';
+
+Object.assign(Views, {
+  /** Fiche d'une méthode de multiplication (schéma, principe, matériel, étapes) */
+  multiMethode(m, open, forPrint) {
+    const ul = a => `<ul class="${forPrint ? '' : 'tip-list'}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const ol = a => `<ol class="${forPrint ? '' : 'tip-list'}">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+    const pour = m.pour.map(id => { const c = Logic.byId(id); return c ? `${c.emoji} ${esc(c.nom)}` : ''; }).filter(Boolean).join(', ');
+    const body = `<p class="small muted"><strong>Quand :</strong> ${esc(m.quand)}<br><strong>Difficulté :</strong> ${esc(m.diff)} · <strong>Réussite :</strong> ${esc(m.reussite)} · ${esc(m.delai)}</p>
+      <p class="small"><strong>Pour :</strong> ${pour || 'aucun arbre enregistré'}</p><p>${esc(m.principe)}</p>
+      <figure class="schema"><figcaption>${esc(m.n)}</figcaption>${Schemas[m.schema](m)}</figure>
+      <h3>Matériel</h3>${ul(m.materiel)}<h3>Étapes</h3>${ol(m.etapes)}<h3>Conseils</h3>${ul(m.conseils)}`;
+    return `<details${open ? ' open' : ''}><summary>${m.e} ${esc(m.n)} <span class="small muted">· ${esc(m.diff)}</span></summary>${body}</details>`;
+  },
+
+  /** Taille adulte, formes, entretien, soins, multiplication (fiche d'un arbre fruitier) */
+  arbreBlock(c, forPrint) {
+    if (!c.formes) return '';
+    const kv = [['Hauteur adulte', mTxt(c.h)], ['Envergure', mTxt(c.l)], ['Distance de plantation', mTxt(c.d)], ['Durée de vie', c.vie || '—'], ['Porte-greffe / origine', c.porteGreffe || '—']];
+    let h = `<h2>Taille de l’arbre adulte</h2><dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+    h += `<figure class="schema"><figcaption>Taille adulte à l’échelle (personne de 1,75 m)</figcaption>${Schemas.arbre(c)}</figure>`;
+    if (c.formes.length > 1) h += `<figure class="schema"><figcaption>Formes possibles</figcaption>${Schemas.arbreFormes(c)}</figure>`;
+    h += `<ul class="${forPrint ? '' : 'tip-list'}">${c.formes.map(o => `<li><strong>${esc(o.n)}</strong> : ${mTxt(o.h)} de haut × ${mTxt(o.l)}${o.e ? ' · ' + esc(o.e) : ''}</li>`).join('')}</ul>`;
+    h += '<h2>Entretien au fil des saisons</h2>' + c.entretien.map(s => `<h3>${{ Hiver: '❄️', Printemps: '🌸', 'Été': '☀️', Automne: '🍂' }[s.s]} ${esc(s.s)} <span class="small muted">(${esc(s.mois)})</span></h3><ul class="${forPrint ? '' : 'tip-list'}">${s.t.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+    h += `<h2>Soins et protection</h2><ul class="${forPrint ? '' : 'tip-list'}">${c.soins.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const ms = MULTI.filter(m => m.pour.includes(c.id));
+    if (ms.length) h += `<h2>🌱 Comment le multiplier</h2><p class="small muted">Pour avoir de nouveaux plants sans les acheter. Détail de toutes les méthodes dans Soins › Graines › Arbres.</p>` + ms.map(m => Views.multiMethode(m, forPrint, forPrint)).join('');
+    return h;
+  },
+
+  customFruitForm(id) {
+    const d = id ? Store.get().custom.find(x => x.id === id && x.fruit) : null;
+    const v = d || { port: 'arbre', h: 4, lg: 3, d: 4, nb: 1, kgPied: 10, pl: [11, 12, 1, 2, 3], ta: [], re: [], gr: [] };
+    const MOIS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const mois = (name, sel) => `<div class="pick-grid">${MOIS.map((l, i) => `<label class="pick mini"><input type="checkbox" name="${name}" value="${i + 1}" ${sel.includes(i + 1) ? 'checked' : ''}>${l}</label>`).join('')}</div>`;
+    const PORTS = [['arbre', '🌳 Arbre'], ['buisson', '🫐 Buisson / petit fruit'], ['liane', '🍇 Liane (vigne, kiwi)'], ['rampant', '🍓 Rampant (fraisier)']];
+    return `<h1>${d ? 'Modifier' : '🌳 Ajouter'} un arbre fruitier</h1>
+      <p class="muted small">La fiche, la taille adulte et son schéma, l’entretien par saison, le calendrier et les méthodes de multiplication sont créés automatiquement.</p>
+      <form data-form="customfruit"><input type="hidden" name="id" value="${esc(d ? d.id : '')}">
+      <label>Nom</label><input name="nom" required maxlength="40" value="${esc(d ? d.nom : '')}" placeholder="ex. Cognassier, Néflier, Mûrier…">
+      <label>Emoji (facultatif)</label><input name="emoji" maxlength="4" value="${esc(d ? d.emoji : '')}" placeholder="🌳">
+      <label>Type de plante</label><select name="port">${PORTS.map(([k, l]) => `<option value="${k}" ${v.port === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <label>Famille botanique</label><input name="famille" maxlength="30" value="${esc(d ? d.famille : '')}" placeholder="ex. Rosacées">
+      <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label>Hauteur adulte (m)</label><input name="h" type="number" step="0.1" min="0.1" max="40" value="${esc(v.h)}"></div><div style="flex:1"><label>Envergure (m)</label><input name="l" type="number" step="0.1" min="0.1" max="40" value="${esc(v.lg)}"></div></div>
+      <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label>Distance de plantation (m)</label><input name="d" type="number" step="0.1" min="0.2" max="40" value="${esc(v.d)}"></div><div style="flex:1"><label>Rendement (kg/pied)</label><input name="kgPied" type="number" step="0.5" min="0.1" max="500" value="${esc(v.kgPied)}"></div></div>
+      <label>Nombre de pieds conseillés (famille de 5)</label><input name="nb" type="number" min="1" max="20" value="${esc(v.nb)}">
+      <label>Mois de plantation</label>${mois('pl', v.pl)}
+      <label>Mois de taille</label>${mois('ta', v.ta)}
+      <label>Mois de récolte</label>${mois('re', v.re)}
+      <label>Mois de greffe / multiplication</label>${mois('gr', v.gr)}
+      <label>Première récolte (ex. « 3 à 4 ans après plantation »)</label><input name="prod1" maxlength="120" value="${esc(d ? d.prod1 : '')}">
+      <label>Pollinisation</label><input name="poll" maxlength="200" value="${esc(d ? d.poll : '')}">
+      <label>Porte-greffe / origine</label><input name="porteGreffe" maxlength="200" value="${esc(d ? d.porteGreffe : '')}">
+      <label>Durée de vie</label><input name="vie" maxlength="40" value="${esc(d ? d.vie : '')}" placeholder="ex. 40 à 60 ans">
+      <label>Conseils de taille (facultatif)</label><textarea name="taille" rows="3" maxlength="600">${esc(d ? d.taille : '')}</textarea>
+      <label>Autres conseils (facultatif)</label><textarea name="conseil" rows="3" maxlength="600">${esc(d ? d.conseil : '')}</textarea>
+      <div class="btn-row"><button class="btn primary" type="submit">Enregistrer l’arbre</button>${d ? `<button class="btn danger" type="button" data-act="custom-del" data-id="${esc(d.id)}">🗑️ Supprimer</button>` : ''}<button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+  }
+});
+
+/* Fiche « édition » : un arbre personnalisé s'édite avec son propre formulaire */
+(() => {
+  const old = Views.customForm;
+  Views.customForm = function (id) {
+    const d = id && Store.get().custom.find(x => x.id === id);
+    return d && d.fruit ? Views.customFruitForm(id) : old.call(Views, id);
+  };
+  const oldList = Views.plants;
+  Views.plants = function (UI) {
+    return oldList.call(this, UI).replace('<button class="btn" data-act="custom-new">➕ Ajouter une plante ou une fleur</button>', '<button class="btn" data-act="custom-new">➕ Ajouter une plante ou une fleur</button> <button class="btn" data-act="custom-new-fruit">🌳 Ajouter un arbre fruitier</button>');
+  };
+})();
+
+/* Sous-onglet « Arbres fruitiers » dans Soins › Graines : toutes les méthodes de multiplication */
+(() => {
+  SAVOIR.SUBS_G.push(['arbres', '🌳 Arbres fruitiers']);
+  SAVOIR.TITLES.arbres = 'Multiplier les arbres fruitiers';
+  SAVOIR.BODY_G.arbres = function (open) {
+    const rows = FRUITS.map(f => [`${f.emoji} ${esc(f.nom)}`, esc(MULTI.filter(m => m.pour.includes(f.id)).map(m => m.n).join(' · ') || '—')]);
+    return `<p class="muted small">Un arbre fruitier peut se multiplier de plusieurs façons. Les <strong>greffes</strong> reproduisent exactement une variété ; les <strong>boutures</strong>, <strong>marcottes</strong>, <strong>drageons</strong> et <strong>stolons</strong> donnent des plants identiques à la plante mère ; le <strong>semis</strong> donne un arbre différent (utile pour les porte-greffe). Touchez une méthode pour voir le schéma et les étapes.</p>
+      ${MULTI.map(m => Views.multiMethode(m, open, open)).join('')}
+      <h2>Quelle méthode pour quel arbre ?</h2>
+      <div class="cal-wrap"><table class="cal" style="min-width:0"><thead><tr><th style="text-align:left">Arbre</th><th style="text-align:left">Méthodes possibles</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:left">${r[0]}</td><td style="text-align:left">${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+})();
+
+</script>
+  <script>
 /* Mise à jour de l'application (APK) : au lancement (au plus toutes les 6 h) l'app compare son numéro de version
    (www/version.json, écrit par GitHub Actions) à la dernière version publiée sur GitHub (release « apk-latest »).
    Si une version plus récente existe, un bandeau propose de la télécharger. Android demande ensuite une confirmation
@@ -5935,6 +6663,10 @@ const Update = (() => {
 
   async function run(force, quiet) {
     const box = document.getElementById('update-banner'); if (!box) return;
+    if (!Native.isNative()) {
+      if (!quiet) { const t = document.getElementById('toast'); if (t) { t.textContent = 'Version web : elle se met à jour toute seule à chaque ouverture (connexion internet).'; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); } }
+      return null;
+    }
     try {
       const r = await check(force);
       if (r && r.newer) { box.innerHTML = banner(r); box.hidden = false; return r; }
@@ -5960,6 +6692,44 @@ const Update = (() => {
       <div class="btn-row"><button class="btn" data-act="update-check">🔄 Vérifier les mises à jour</button></div>`;
     return html.replace('<h2>À propos</h2>', card + '<h2>À propos</h2>');
   };
+})();
+
+</script>
+  <script>
+/* Version web (Mac, PC, iPhone, iPad) : application installable (PWA), fonctionnement hors ligne, alerte du jour à l'ouverture. */
+const Web = (() => {
+  const isWeb = () => !Native.isNative();
+  const supported = () => typeof Notification !== 'undefined';
+
+  async function show(title, body) {
+    try {
+      const reg = ('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg && reg.showNotification) { await reg.showNotification(title, { body, icon: 'icons/icon-192.png', tag: 'potager-jour' }); return true; }
+      new Notification(title, { body, icon: 'icons/icon-192.png' }); return true;
+    } catch (e) { return false; }
+  }
+  /** Alerte de test (demande l'autorisation si besoin) */
+  async function test() {
+    if (!supported()) return { ok: false, reason: 'non pris en charge par ce navigateur' };
+    let p = Notification.permission;
+    if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
+    if (p !== 'granted') return { ok: false, reason: 'permission' };
+    const m = Notif.messageForDay(new Date(), Store.get());
+    return { ok: await show(m.title, m.body.split('\n').slice(0, 3).join('\n')) };
+  }
+  /** Une alerte par jour, quand l'application est ouverte (les navigateurs ne permettent pas de programmer des alertes hors ligne) */
+  async function daily() {
+    if (!isWeb() || !supported() || Notification.permission !== 'granted') return;
+    const key = 'potager.webnotif', today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem(key) === today) return; localStorage.setItem(key, today); } catch (e) { return; }
+    const m = Notif.messageForDay(new Date(), Store.get());
+    await show(m.title, m.body.split('\n').slice(0, 3).join('\n'));
+  }
+  function register() {
+    if (!isWeb() || !('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne non disponible */ }); });
+  }
+  return { test, daily, register, isWeb };
 })();
 
 </script>
@@ -6093,6 +6863,7 @@ const Update = (() => {
     'plan-type'() { openSheet(Views.planTypeForm()); },
     compose() { openSheet(Views.composeForm()); const f = $('form[data-form="compose"]'), i = $('#compose-info'); if (f && i) i.innerHTML = Views.composeInfo(f); },
     'custom-new'() { openSheet(Views.customForm()); },
+    'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },
     'custom-del'(el) {
       if (!el.dataset.confirmed) return ask(el, 'Supprimer cette plante et ses cultures dans vos jardins ?', 'Supprimer');
@@ -6176,7 +6947,11 @@ const Update = (() => {
     'print-go'(el) { Print.go(el.dataset.title); },
 
     async 'notif-test'() {
-      if (!Notif.isNative()) { toast('Les alertes fonctionnent dans l’application Android.'); return; }
+      if (!Notif.isNative()) {
+        const w = await Web.test();
+        toast(w.ok ? 'Alerte envoyée. Sur ordinateur et iPhone, l’alerte du jour s’affiche à l’ouverture de l’application.' : (w.reason === 'permission' ? 'Autorisation refusée : autorisez les notifications pour ce site dans votre navigateur.' : 'Alertes indisponibles : ' + w.reason));
+        return;
+      }
       const r = await Notif.test();
       toast(r.ok ? 'Alerte de test dans quelques secondes…' : (r.reason === 'permission' ? 'Autorisation refusée : activez les notifications dans les réglages Android.' : 'Erreur : ' + r.reason));
     },
@@ -6309,6 +7084,13 @@ const Update = (() => {
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté(e) : fiche, calendrier et associations créés.'); break;
       }
+      case 'customfruit': {
+        const res = Custom.saveFruit({ id: fd.get('id'), nom: fd.get('nom'), emoji: fd.get('emoji'), port: fd.get('port'), famille: fd.get('famille'), h: fd.get('h'), l: fd.get('l'), d: fd.get('d'),
+          kgPied: fd.get('kgPied'), nb: fd.get('nb'), pl: fd.getAll('pl'), ta: fd.getAll('ta'), re: fd.getAll('re'), gr: fd.getAll('gr'), prod1: fd.get('prod1'), poll: fd.get('poll'),
+          porteGreffe: fd.get('porteGreffe'), vie: fd.get('vie'), taille: fd.get('taille'), conseil: fd.get('conseil') });
+        if (res.error) { toast(res.error); break; }
+        closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
+      }
       case 'compose': {
         const ids = fd.getAll('c'); if (!ids.length) { toast('Choisissez au moins une plante.'); break; }
         const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
@@ -6341,7 +7123,8 @@ const Update = (() => {
   Store.load();
   Custom.loadAll();
   render();
-  setTimeout(() => { try { Update.run(false, true); } catch (e) { /* hors ligne */ } }, 3000);
+  Web.register();
+  setTimeout(() => { try { Update.run(false, true); Web.daily(); } catch (e) { /* hors ligne */ } }, 3000);
   rescheduleSoon();
   window.PotagerApp = { UI, render, H }; // utile pour les tests
 })();

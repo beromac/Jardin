@@ -36,7 +36,11 @@ const REL_BONS = [
   'cerisier: consoude,lavande',
   'pecher: capucine,consoude,lavande',
   'abricotier: consoude,lavande',
-  'figuier: consoude,lavande'
+  'figuier: consoude,lavande',
+  'citronnier: ail,capucine,lavande,basilic',
+  'oranger: ail,capucine,lavande,basilic',
+  'mandarinier: ail,capucine,lavande',
+  'kumquat: ail,basilic,lavande'
 ];
 
 const REL_MAUVAIS = [

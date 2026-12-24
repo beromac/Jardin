@@ -127,6 +127,7 @@
     'plan-type'() { openSheet(Views.planTypeForm()); },
     compose() { openSheet(Views.composeForm()); const f = $('form[data-form="compose"]'), i = $('#compose-info'); if (f && i) i.innerHTML = Views.composeInfo(f); },
     'custom-new'() { openSheet(Views.customForm()); },
+    'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },
     'custom-del'(el) {
       if (!el.dataset.confirmed) return ask(el, 'Supprimer cette plante et ses cultures dans vos jardins ?', 'Supprimer');
@@ -210,7 +211,11 @@
     'print-go'(el) { Print.go(el.dataset.title); },
 
     async 'notif-test'() {
-      if (!Notif.isNative()) { toast('Les alertes fonctionnent dans l’application Android.'); return; }
+      if (!Notif.isNative()) {
+        const w = await Web.test();
+        toast(w.ok ? 'Alerte envoyée. Sur ordinateur et iPhone, l’alerte du jour s’affiche à l’ouverture de l’application.' : (w.reason === 'permission' ? 'Autorisation refusée : autorisez les notifications pour ce site dans votre navigateur.' : 'Alertes indisponibles : ' + w.reason));
+        return;
+      }
       const r = await Notif.test();
       toast(r.ok ? 'Alerte de test dans quelques secondes…' : (r.reason === 'permission' ? 'Autorisation refusée : activez les notifications dans les réglages Android.' : 'Erreur : ' + r.reason));
     },
@@ -343,6 +348,13 @@
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté(e) : fiche, calendrier et associations créés.'); break;
       }
+      case 'customfruit': {
+        const res = Custom.saveFruit({ id: fd.get('id'), nom: fd.get('nom'), emoji: fd.get('emoji'), port: fd.get('port'), famille: fd.get('famille'), h: fd.get('h'), l: fd.get('l'), d: fd.get('d'),
+          kgPied: fd.get('kgPied'), nb: fd.get('nb'), pl: fd.getAll('pl'), ta: fd.getAll('ta'), re: fd.getAll('re'), gr: fd.getAll('gr'), prod1: fd.get('prod1'), poll: fd.get('poll'),
+          porteGreffe: fd.get('porteGreffe'), vie: fd.get('vie'), taille: fd.get('taille'), conseil: fd.get('conseil') });
+        if (res.error) { toast(res.error); break; }
+        closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
+      }
       case 'compose': {
         const ids = fd.getAll('c'); if (!ids.length) { toast('Choisissez au moins une plante.'); break; }
         const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
@@ -375,7 +387,8 @@
   Store.load();
   Custom.loadAll();
   render();
-  setTimeout(() => { try { Update.run(false, true); } catch (e) { /* hors ligne */ } }, 3000);
+  Web.register();
+  setTimeout(() => { try { Update.run(false, true); Web.daily(); } catch (e) { /* hors ligne */ } }, 3000);
   rescheduleSoon();
   window.PotagerApp = { UI, render, H }; // utile pour les tests
 })();

@@ -16,7 +16,8 @@ const FAB_SCHEMAS = {
   'pyramide-fraisiers': [['Vue 3D', 'pyramide3d'], ['Plan et coupe cotés', 'pyramide2d']],
   'totem-fraisiers': [['Vue 3D', 'totem3d'], ['Dessus et coupe cotés', 'totem2d']],
   espalier: [['Élévation cotée', 'espalier2d']],
-  allees: [['Plan des allées', 'alleePlan2d']]
+  allees: [['Plan des allées', 'alleePlan2d']],
+  'sechoir-solaire': [['Vue 3D', 'sechoir3d'], ['Coupe latérale cotée', 'sechoir2d'], ['Clayettes : dimensions et coupe', 'sechoirClayette2d']]
 };
 
 Object.assign(Views, {

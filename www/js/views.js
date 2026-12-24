@@ -296,6 +296,7 @@ const Views = {
     }
     h += `<dl class="kv" ${forPrint ? 'style="display:grid;grid-template-columns:110px 1fr;gap:2px 8px"' : ''}>${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
     h += Views.relBlock(c, forPrint);
+    if (fr) h += Views.arbreBlock(c, forPrint);
     if (fr) h += `<h2>Taille</h2><p>${esc(c.taille)}</p><h2>Variétés conseillées</h2><p>${esc(c.variete)}</p>`;
     h += `<h2>Conseils de culture</h2><p>${esc(c.conseil)}</p>`;
     if (!fr && c.suivi && c.suivi.length) h += `<h2>Suivi au jardin</h2><ul>${c.suivi.map(s => `<li><b>J+${s.j}</b> : ${esc(s.a)}</li>`).join('')}</ul>`;

@@ -36,7 +36,43 @@ const Custom = (() => {
     Rel.refresh();
     return c;
   }
-  function loadAll() { for (const d of Store.get().custom) { try { apply(d); } catch (e) { /* fiche invalide ignorée */ } } }
+  /* ---- arbres fruitiers et petits fruits personnalisés ---- */
+  const MULTI_PORT = { arbre: ['greffe-fente', 'greffe-ecusson', 'semis-noyau'], buisson: ['marcotte-cepee', 'bouture-hiver', 'drageon'], liane: ['bouture-hiver', 'marcotte-simple'], rampant: ['stolon'] };
+  function applyFruit(d) {
+    const port = MULTI_PORT[d.port] ? d.port : 'arbre';
+    const f = {
+      id: d.id, nom: d.nom, emoji: d.emoji || '🌳', cat: 'fruit', famille: d.famille || 'Famille non précisée', pl: d.pl, ta: d.ta, re: d.re, gr: d.gr || [],
+      nb: d.nb || 1, prod: d.nb || 1, kgPied: d.kgPied || 10, dist: `${String(d.d).replace('.', ',')} m entre pieds`, prod1: d.prod1 || 'Premiers fruits en 3 à 5 ans',
+      sol: d.sol || 'Soleil. Sol profond, frais et bien drainé.', poll: d.poll || 'Se renseigner sur la pollinisation de la variété (planter 2 variétés si besoin).',
+      taille: d.taille || 'Tailler hors gel : supprimer le bois mort et les branches qui se croisent, aérer le centre, garder une forme équilibrée.',
+      variete: d.variete || 'Choisir des variétés rustiques, adaptées à votre région.', parasites: [], conseil: d.conseil || 'Fiche créée par vos soins : complétez-la avec vos observations.',
+      conserv: d.conserv || 'Consommer frais, congeler, transformer en confiture ou en compote, ou sécher.', custom: true, pollinise: false
+    };
+    completeFruit(f, { port, h: d.h, l: d.lg, d: d.d, vie: d.vie || '', porteGreffe: d.porteGreffe || '' });
+    const i = FRUITS.findIndex(x => x.id === f.id); if (i >= 0) FRUITS[i] = f; else FRUITS.push(f);
+    for (const m of MULTI) { m.pour = m.pour.filter(x => x !== f.id); if ((MULTI_PORT[port] || []).includes(m.id)) m.pour.push(f.id); }
+    return f;
+  }
+  function saveFruit(raw) {
+    const st = Store.get();
+    const nom = String(raw.nom || '').trim().slice(0, 40); if (!nom) return { error: 'Donnez un nom à l’arbre.' };
+    const months = a => [...new Set((a || []).map(Number).filter(m => m >= 1 && m <= 12))].sort((x, y) => x - y);
+    const num = (v, lo, hi, def) => { const x = Number(String(v).replace(',', '.')); return isFinite(x) && x >= lo && x <= hi ? x : def; };
+    let id = raw.id;
+    if (!id) { id = 'perso-' + (slug(nom) || Store.uid()); let k = 2; const base = id; while (Logic.byId(id)) id = base + '-' + k++; }
+    const d = {
+      id, fruit: true, nom, emoji: String(raw.emoji || '').trim().slice(0, 4), port: MULTI_PORT[raw.port] ? raw.port : 'arbre', famille: String(raw.famille || '').trim().slice(0, 30),
+      h: num(raw.h, 0.1, 40, 4), lg: num(raw.l, 0.1, 40, 3), d: num(raw.d, 0.2, 40, 4), pl: months(raw.pl), ta: months(raw.ta), re: months(raw.re), gr: months(raw.gr),
+      nb: Math.round(num(raw.nb, 1, 20, 1)), kgPied: num(raw.kgPied, 0.1, 500, 10), prod1: String(raw.prod1 || '').trim().slice(0, 120), poll: String(raw.poll || '').trim().slice(0, 200),
+      sol: String(raw.sol || '').trim().slice(0, 200), taille: String(raw.taille || '').trim().slice(0, 600), variete: String(raw.variete || '').trim().slice(0, 300),
+      conseil: String(raw.conseil || '').trim().slice(0, 600), vie: String(raw.vie || '').trim().slice(0, 40), porteGreffe: String(raw.porteGreffe || '').trim().slice(0, 200)
+    };
+    if (!d.pl.length && !d.re.length) return { error: 'Cochez au moins un mois de plantation ou de récolte.' };
+    const i = st.custom.findIndex(x => x.id === id);
+    if (i >= 0) st.custom[i] = d; else st.custom.push(d);
+    Store.save(); return { crop: applyFruit(d) };
+  }
+  function loadAll() { for (const d of Store.get().custom) { try { if (d.fruit) applyFruit(d); else apply(d); } catch (e) { /* fiche invalide ignorée */ } } }
 
   function save(raw) {
     const st = Store.get();
@@ -66,10 +102,12 @@ const Custom = (() => {
     const st = Store.get(); st.custom = st.custom.filter(x => x.id !== id);
     for (const g of st.jardins) for (const b of g.planches) b.cultures = b.cultures.filter(p => p.cropId !== id);
     const i = CROPS.findIndex(x => x.id === id); if (i >= 0) CROPS.splice(i, 1);
+    const j = FRUITS.findIndex(x => x.id === id); if (j >= 0) FRUITS.splice(j, 1);
+    for (const m of MULTI) m.pour = m.pour.filter(x => x !== id);
     delete IMPL[id]; Rel.forget(id); Rel.refresh(); Store.save();
   }
 
-  return { toCrop, apply, loadAll, save, remove, CATS };
+  return { toCrop, apply, loadAll, save, saveFruit, remove, CATS };
 })();
 
 /* ================== Composer mon jardin ================== */

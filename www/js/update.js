@@ -40,6 +40,10 @@ const Update = (() => {
 
   async function run(force, quiet) {
     const box = document.getElementById('update-banner'); if (!box) return;
+    if (!Native.isNative()) {
+      if (!quiet) { const t = document.getElementById('toast'); if (t) { t.textContent = 'Version web : elle se met à jour toute seule à chaque ouverture (connexion internet).'; t.hidden = false; setTimeout(() => { t.hidden = true; }, 4000); } }
+      return null;
+    }
     try {
       const r = await check(force);
       if (r && r.newer) { box.innerHTML = banner(r); box.hidden = false; return r; }

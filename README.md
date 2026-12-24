@@ -103,3 +103,15 @@ Les notifications des 60 prochains jours sont reprogrammées à chaque ouverture
 À chaque compilation, GitHub Actions publie l'APK dans la release « apk-latest » avec un numéro de version (build). Au lancement (au plus toutes les 6 h), l'application compare ce numéro et affiche un bandeau « Nouvelle version disponible » avec un bouton Télécharger. Android demande ensuite de confirmer l'installation (une installation 100 % silencieuse n'est pas permise hors Google Play) ; les données sont conservées car toutes les versions sont signées avec la même clé (`android-overrides/potager.keystore.b64`, clé de l'application, non secrète).
 Si vous copiez le projet sous un autre nom de dépôt GitHub, modifiez `REPO` dans `www/js/update.js`.
 **Important** : si vous avez déjà installé une ancienne version signée avec une autre clé, désinstallez-la une fois avant d'installer la nouvelle (pensez à utiliser « Copier mes données » dans les réglages avant).
+
+## Mac, PC, iPhone et iPad (version web installable)
+
+L'application existe aussi en version web (PWA), qui fonctionne sur Mac, PC Windows/Linux, iPhone et iPad, y compris sans internet une fois ouverte.
+
+1. Dans le dépôt GitHub : **Settings > Pages > Source : GitHub Actions**. Le workflow « Publier la version web » met le site en ligne à chaque envoi de fichiers : `https://beromac.github.io/Jardin/`.
+2. **iPhone / iPad** : ouvrir l'adresse dans Safari, bouton Partager, **Sur l'écran d'accueil**.
+3. **Mac** : Safari (macOS Sonoma et plus) > Fichier > **Ajouter au Dock**, ou Chrome/Edge > icône « Installer ».
+4. **PC** : Chrome ou Edge > icône « Installer » dans la barre d'adresse, ou simplement ouvrir l'adresse dans le navigateur.
+5. Sans internet ni GitHub Pages : ouvrir le fichier `potager-autonome.html` dans n'importe quel navigateur (les données restent dans ce navigateur).
+
+Limites : sur ordinateur et iPhone, l'alerte du jour s'affiche à l'ouverture de l'application (les navigateurs ne permettent pas de programmer des notifications quand l'application est fermée) ; la version web se met à jour toute seule à chaque ouverture avec internet ; l'APK Android (alertes programmées) reste la version la plus complète sur téléphone Android. Une vraie application iOS dans l'App Store demande un Mac, Xcode et un compte Apple Developer payant.

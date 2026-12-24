@@ -162,4 +162,73 @@
     s += T(160, 305, 'Allées de 40 à 50 cm entre planches, 80 à 100 cm pour la brouette. Passage tous les 5 à 6 m.', { a: 'middle', s: 8.5, c: gray });
     return s + '</svg>';
   };
+
+  /* ===== Séchoir solaire indirect : capteur incliné + caisson à clayettes ===== */
+  const RED_ = '#d32f2f', BLUE_ = '#1976d2';
+  Schemas.sechoir3d = () => {
+    const P = iso(112, 178, 82); let s = open(320, 248, 'Séchoir solaire à clayettes en 3D');
+    s += poly(pts(P, [[-1.1, -0.3, 0], [0.9, -0.3, 0], [0.9, 0.9, 0], [-1.1, 0.9, 0]]), '#cfe8c4', '#9bbf8c', 0.8);
+    s += box(P, 0.02, 0.5, 0, 0.06, 0.06, 0.6, WOOD) + box(P, 0.52, 0.5, 0, 0.06, 0.06, 0.6, WOOD);
+    s += box(P, 0, 0, 0.6, 0.6, 0.6, 0.8, WOOD);
+    s += poly(pts(P, [[0, 0, 0.6], [0.6, 0, 0.6], [0.6, 0, 1.4], [0, 0, 1.4]]), '#c9a56a', '#5d4037', 1);
+    for (let i = 0; i < 6; i++) { const z = 0.72 + i * 0.12; s += poly(pts(P, [[0.04, 0, z], [0.56, 0, z], [0.56, 0, z + 0.015], [0.04, 0, z + 0.015]]), '#9e9e9e', '#555', 0.4); }
+    s += poly(pts(P, [[0, -0.9, 0.0], [0, -0.9, 0.1], [0, 0, 0.6], [0, 0, 0.5]]), '#c9a56a', '#5d4037', 0.8);
+    s += poly(pts(P, [[0, -0.9, 0.0], [0.6, -0.9, 0.0], [0.6, -0.9, 0.1], [0, -0.9, 0.1]]), '#c9a56a', '#5d4037', 0.8);
+    s += poly(pts(P, [[0, -0.9, 0.1], [0.6, -0.9, 0.1], [0.6, 0, 0.6], [0, 0, 0.6]]), '#90caf9', '#37474f', 1, 0.55);
+    s += poly(pts(P, [[0.04, -0.84, 0.13], [0.56, -0.84, 0.13], [0.56, -0.02, 0.58], [0.04, -0.02, 0.58]]), '#212121', 'none', 0, 0.35);
+    s += poly(pts(P, [[-0.02, 0.5, 1.4], [0.62, 0.5, 1.4], [0.62, 0.62, 1.34], [-0.02, 0.62, 1.34]]), '#795548', '#3e2723', 0.8);
+    const a1 = P(0.3, -0.8, 0.18), a2 = P(0.3, -0.1, 0.55), a3 = P(0.3, 0.3, 1.5), a4 = P(0.3, 0.3, 1.85);
+    s += L(a1[0], a1[1] - 8, a2[0], a2[1] - 10, BLUE_, 2, true) + L(a3[0], a3[1], a4[0], a4[1] - 4, RED_, 2, true);
+    s += T(8, 18, 'Air frais : entrée basse', { s: 8.5, c: BLUE_, b: 1 }) + T(8, 29, 'grille anti-insectes', { s: 8, c: BLUE_ });
+    s += T(312, 18, 'Air chaud et humide :', { a: 'end', s: 8.5, c: RED_, b: 1 }) + T(312, 29, 'sortie haute + rabat', { a: 'end', s: 8, c: RED_ });
+    s += T(160, 242, 'Capteur 0,6 × 1,08 m à 35° · caisson 0,6 × 0,6 × 0,8 m · hauteur 1,4 m', { a: 'middle', s: 8.5, c: gray });
+    return s + '</svg>';
+  };
+
+  Schemas.sechoir2d = () => {
+    let s = open(320, 300, 'Séchoir solaire : coupe latérale cotée'); const k = 92, gx = 40, gy = 196;
+    const X = y => gx + (y + 0.9) * k, Y = z => gy - z * k;
+    const dot = (x, y, n) => `<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#fff8e1" stroke="#5d4037" stroke-width="1"/>` + T(x, y + 3, n, { a: 'middle', s: 8.5, b: 1 });
+    s += T(160, 14, 'Coupe latérale : l’air chaud monte à travers les clayettes', { a: 'middle', s: 9.5, b: 1 });
+    s += L(0, gy, 320, gy, '#795548', 1.5);
+    s += poly(`${f(X(-0.9))},${f(Y(0.0))} ${f(X(-0.9))},${f(Y(0.1))} ${f(X(0))},${f(Y(0.6))} ${f(X(0))},${f(Y(0.5))}`, '#c9a56a', '#5d4037', 1);
+    s += poly(`${f(X(-0.9))},${f(Y(0.1))} ${f(X(0))},${f(Y(0.6))} ${f(X(0))},${f(Y(0.5))} ${f(X(-0.9))},${f(Y(0.02))}`, '#212121', 'none', 0, 0.8);
+    s += L(X(-0.9), Y(0.16), X(0), Y(0.66), '#90caf9', 3);
+    s += R(X(0), Y(1.4), 0.6 * k, 0.8 * k, '#f3e1c0', { st: '#5d4037', sw: 1.4 });
+    for (let i = 0; i < 6; i++) s += L(X(0.03), Y(0.72 + i * 0.12), X(0.57), Y(0.72 + i * 0.12), '#555', 2);
+    s += R(X(0.05), Y(1.46), 0.5 * k, 6, '#8d6e63', { st: '#3e2723', sw: 0.8 });
+    s += R(X(0.02), Y(0.6), 6, 0.6 * k, '#c9a56a', { st: '#5d4037', sw: 0.8 }) + R(X(0.52), Y(0.6), 6, 0.6 * k, '#c9a56a', { st: '#5d4037', sw: 0.8 });
+    s += L(X(-0.75), Y(0.38), X(-0.15), Y(0.7), RED_, 1.8, true) + L(X(0.3), Y(0.66), X(0.3), Y(1.38), RED_, 1.8, true) + L(X(0.3), Y(1.52), X(0.3), Y(1.78), RED_, 1.8);
+    s += dot(X(-0.5), Y(0.55) - 12, '1') + dot(X(0.3), Y(1.5) - 22, '5') + dot(X(0.3), Y(1.3), '3') + dot(X(-0.78), Y(0.04) - 14, '4') + dot(X(0.3), Y(0.3), '2');
+    s += T(X(-0.38), Y(0.12), '35°', { s: 9, b: 1 });
+    // cotes
+    s += dim(X(-0.9), gy + 14, X(0), gy + 14, '0,90 m') + dim(X(0), gy + 14, X(0.6), gy + 14, '0,60 m');
+    s += dim(X(0.6) + 26, Y(1.4), X(0.6) + 26, Y(0.6), '0,80 m', { v: 1 }) + dim(X(0.6) + 52, Y(1.4), X(0.6) + 52, gy, '1,40 m', { v: 1 });
+    s += dim(X(-0.9) - 12, Y(0.6), X(-0.9) - 12, gy, '0,6 m', { v: 1 });
+    // légende
+    const lg = ['1  Capteur : vitre 6 mm, absorbeur noir mat, isolant', '2  Caisson 0,6 × 0,6 × 0,8 m, contreplaqué 15 mm', '3  6 clayettes de 50 × 50 cm, espacées de 12 cm', '4  Entrée d’air 5 × 50 cm + moustiquaire inox', '5  Sortie d’air 6 × 50 cm + rabat anti-pluie'];
+    lg.forEach((x, i) => { s += T(14, 236 + i * 12, x, { s: 8.5, c: '#333' }); });
+    s += T(160, 296, 'Capteur plein sud, incliné à 35° (latitude + 10°)', { a: 'middle', s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  Schemas.sechoirClayette2d = () => {
+    let s = open(320, 276, 'Clayette du séchoir : cadre, treillis et pièces'); const k = 200, x0 = 42, y0 = 40;
+    s += T(x0 + 50, 18, 'Dessus d’une clayette', { a: 'middle', s: 10, b: 1 }) + T(245, 18, 'Coupe : 6 clayettes', { a: 'middle', s: 10, b: 1 });
+    s += R(x0, y0, 0.5 * k, 0.5 * k, '#e6efe0', { st: '#5d4037', sw: 3 });
+    for (let i = 1; i < 10; i++) s += L(x0 + i * 10, y0, x0 + i * 10, y0 + 0.5 * k, '#aaa', 0.5) + L(x0, y0 + i * 10, x0 + 0.5 * k, y0 + i * 10, '#aaa', 0.5);
+    s += EM(x0 + 30, y0 + 30, '🍎', 14) + EM(x0 + 60, y0 + 40, '🍎', 14) + EM(x0 + 40, y0 + 70, '🥕', 14) + EM(x0 + 75, y0 + 75, '🍅', 14);
+    s += dim(x0, y0 + 0.5 * k + 12, x0 + 0.5 * k, y0 + 0.5 * k + 12, '50 cm') + dim(x0 - 12, y0, x0 - 12, y0 + 0.5 * k, '50 cm', { v: 1 });
+    const cx = 245;
+    s += L(cx - 40, y0, cx - 40, y0 + 130, '#5d4037', 4) + L(cx + 40, y0, cx + 40, y0 + 130, '#5d4037', 4);
+    for (let i = 0; i < 6; i++) { const y = y0 + 12 + i * 22; s += L(cx - 38, y, cx + 38, y, '#444', 2.5) + R(cx - 41, y + 1, 6, 4, '#8d6e63') + R(cx + 35, y + 1, 6, 4, '#8d6e63'); }
+    s += dim(cx + 50, y0 + 12, cx + 50, y0 + 34, '12', { v: 1 }) + T(cx + 58, y0 + 26, 'cm', { s: 8, c: gray });
+    s += T(cx, y0 + 144, 'Taquets 2 × 2 cm', { a: 'middle', s: 8, c: gray }) + T(cx, y0 + 154, 'tous les 12 cm', { a: 'middle', s: 8, c: gray });
+    const ly = y0 + 0.5 * k + 52;
+    s += T(14, ly, 'Cadre : 4 tasseaux 2,5 × 2,5 cm (2 × 50 cm + 2 × 45 cm).', { s: 8.5, c: '#333' });
+    s += T(14, ly + 12, 'Fond : treillis inox alimentaire (maille 5 mm) agrafé,', { s: 8.5, c: '#333' });
+    s += T(14, ly + 24, 'ou toile de coton fine. Jamais de grillage galvanisé.', { s: 8.5, c: '#333' });
+    s += T(14, ly + 36, 'Poignée : 1 tasseau de 15 cm vissé à l’avant.', { s: 8.5, c: '#333' });
+    return s + '</svg>';
+  };
 })();

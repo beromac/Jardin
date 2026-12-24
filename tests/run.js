@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-relations', 'data-perma', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'views-carres', 'views-savoir', 'views-jardin', 'custom', 'update'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'custom', 'views-arbres', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation };', ctx);
+  vm.runInContext(src + '\n;this.__x = { CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES };', ctx);
   return ctx.__x;
 }
 
@@ -74,6 +74,29 @@ X.MONTHS.forEach((m, i) => { ok(m.m === i + 1, 'mois ' + i); ['potager', 'verger
   const pr = X.Update.parse(rel);
   ok(pr && pr.build === 42 && pr.url === 'https://x/a.apk', 'analyse de la release');
   ok(X.Update.isNewer(pr, 41) && !X.Update.isNewer(pr, 42) && !X.Update.parse({ name: 'x', assets: [] }), 'comparaison de versions');
+}
+
+// --- arbres : taille, entretien, multiplication ---
+{
+  for (const f of X.FRUITS) {
+    ok(f.h > 0 && f.l > 0 && f.d > 0 && f.formes.length >= 1 && f.entretien.length === 4 && f.entretien.every(s => s.t.length >= 2) && f.soins.length >= 2, f.id + ' : fiche arbre complète');
+    const svg1 = X.Schemas.arbre(f), svg2 = X.Schemas.arbreFormes(f);
+    for (const s of [svg1, svg2]) ok(/^<svg/.test(s) && !/NaN|undefined/.test(s), f.id + ' : schéma arbre valide');
+    ok(X.MULTI.some(m => m.pour.includes(f.id)), f.id + ' : au moins une méthode de multiplication');
+  }
+  for (const m of X.MULTI) {
+    const s = X.Schemas[m.schema](m);
+    ok(/^<svg/.test(s) && !/NaN|undefined/.test(s), m.id + ' : schéma valide');
+    ok(m.etapes.length >= 5 && m.materiel.length >= 3 && m.conseils.length >= 1 && m.pour.every(id => X.Logic.byId(id)), m.id + ' : fiche méthode complète');
+  }
+  const r = X.Custom.saveFruit({ nom: 'Cognassier test', port: 'arbre', h: 4, l: 3.5, d: 4, pl: [11, 12], ta: [1, 2], re: [10], kgPied: 25 });
+  ok(r.crop && X.FRUITS.some(f => f.id === 'perso-cognassier-test') && r.crop.entretien.length === 4, 'arbre perso créé');
+  ok(X.MULTI.some(m => m.pour.includes('perso-cognassier-test')), 'méthodes de multiplication de l’arbre perso');
+  ok(!/NaN|undefined/.test(X.Views.fiche('perso-cognassier-test', { year: 2027 })) && X.Views.fiche('perso-cognassier-test', {}).includes('Entretien au fil des saisons'), 'fiche arbre perso');
+  ok(X.Custom.saveFruit({ nom: 'x' }).error, 'validation arbre perso');
+  X.Custom.remove('perso-cognassier-test');
+  ok(!X.FRUITS.some(f => f.id === 'perso-cognassier-test') && !X.MULTI.some(m => m.pour.includes('perso-cognassier-test')), 'arbre perso supprimé');
+  ok(X.FAB.some(f => f.id === 'sechoir-solaire'), 'plan du séchoir solaire');
 }
 
 // --- lune : nouvelle lune 2026-12-09 et pleine lune 2026-12-24 ---
