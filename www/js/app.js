@@ -167,6 +167,8 @@
       Store.save(); render(true); $('#sheet-body').innerHTML = Views.arrosageSheet(g.id, b.id);
     },
     'print-bed'(el) { openPrint(Views.printBed(el.dataset.gid, el.dataset.bid), 'Planche'); },
+    'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
+    'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
     'plan-show'() { openSheet(Views.planDetail()); },
     'perma-tab'(el) { UI.tab = 'perma'; UI.permaTab = el.dataset.v; closeSheet(); render(); $('#view').scrollTop = 0; },
@@ -331,16 +333,18 @@
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
         const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
+        const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
         let g; const modsChosen = fd.getAll('mod').slice();
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen });
+          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut });
           g = r.garden; g.nom = nom;
           st.jardins.push(g);
-          toast(`Jardin créé : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
+          toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
           g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
+          if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
         UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;

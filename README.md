@@ -131,3 +131,11 @@ Limites : sur ordinateur et iPhone, l'alerte du jour s'affiche à l'ouverture de
 ## Styles de culture de la permaculture
 
 Dans **Composer / Créer mon jardin › 4. Styles de culture** (et dans Mon jardin › ➕ Ajouter un style ou un module eau) : spirale aromatique, butte en lasagne, pyramide de fraisiers, totem, tipi à grimpants, mare. Ils se placent avec les planches et carrés, reprennent les plans de l’onglet Perma, et reçoivent les plantes choisies qui leur conviennent.
+
+## Planning du jardin
+
+À la création du jardin, choisissez le **mois de départ**. Les semis et plantations commencent à partir de ce mois et l’application génère un **planning** (📋 dans Mon jardin, imprimable) : tracé du terrain, préparation du sol, construction des planches, carrés, styles et modules, arrosage, puis semis, plantations, soins et premières récoltes mois par mois, avec cases à cocher.
+
+## Tisanes et infusions
+
+Nouvelles plantes (camomille, verveine citronnelle, mélisse, monarde, agastache, hysope, mauve, stévia) et un guide dans **Soins › Graines › 🍵 Tisanes et infusions** : récolte, séchage, conservation, préparation, fiche par plante avec précautions, et recettes de mélanges, sirops et thés glacés.

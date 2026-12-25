@@ -1,0 +1,83 @@
+/* Plantes à tisanes et infusions : fiches de culture (ajoutées au catalogue) + récolte, séchage, préparation, recettes. */
+(() => {
+  const base = { cat: 'aromatique', rot: 'D', assoc: [], eviter: [], parasites: [], suivi: [], tisane: true };
+  CROPS.push(
+    Object.assign({}, base, { id: 'camomille', nom: 'Camomille (matricaire)', emoji: '🌼', type: 'fleur', famille: 'Astéracées',
+      sa: [], st: [3, 4, 5, 9], pl: [4, 5], re: [6, 7, 8], jS: 70, jP: 40, fen: 60, kg: 0.5, rend: 1, esp: '20 cm', prof: 'Graines en surface, à peine recouvertes',
+      sol: 'Plein soleil. Sol léger, pauvre à ordinaire. Annuelle qui se ressème seule.', eau: 10,
+      suivi: [{ j: 50, a: 'Récolter les fleurs dès que les pétales sont bien étalés, par temps sec, tous les 2 à 3 jours : la floraison se prolonge.' }],
+      conseil: 'Semer très clair et ne pas recouvrir : la graine a besoin de lumière. Laissez quelques pieds monter en graines pour qu’elle se ressème.', conserv: 'Séchage des fleurs à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'verveine', nom: 'Verveine citronnelle', emoji: '🍋', type: 'feuille', famille: 'Verbénacées',
+      sa: [3], st: [], pl: [5], re: [7, 8, 9, 10], jS: 0, jP: 60, fen: 100, kg: 0.5, rend: 1, esp: '50 cm', prof: 'Bouture ou plant ; en pot sous abri l’hiver',
+      sol: 'Plein soleil, abri du vent. Sol léger, drainé. Craint le gel sous −5 °C : pailler ou rentrer.', eau: 5,
+      suivi: [{ j: 60, a: 'Pincer les tiges pour faire ramifier ; récolter les feuilles en continu.' }, { j: 150, a: 'Avant les premiers gels : pailler épais ou rentrer le pot au clair.' }],
+      conseil: 'Taillez en mars-avril : elle repart du pied. Feuilles très parfumées toute la saison.', conserv: 'Séchage à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'melisse', nom: 'Mélisse', emoji: '🍃', type: 'feuille', famille: 'Lamiacées',
+      sa: [], st: [4, 5], pl: [3, 4, 5, 9, 10], re: [5, 6, 7, 8, 9], jS: 90, jP: 50, fen: 120, kg: 1, rend: 2, esp: '40 cm', prof: 'Graines en surface',
+      sol: 'Mi-ombre à soleil. Sol frais, riche. Vivace qui se ressème facilement.', eau: 5,
+      suivi: [{ j: 70, a: 'Couper à 10 cm avant la floraison pour renouveler les feuilles et éviter le ressemis.' }],
+      conseil: 'Récoltez avant la floraison : les feuilles sont plus parfumées. Les abeilles l’adorent.', conserv: 'Séchage à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'monarde', nom: 'Monarde (thé d’Oswego)', emoji: '🌺', type: 'fleur', famille: 'Lamiacées',
+      sa: [], st: [4, 5], pl: [3, 4, 5, 10], re: [6, 7, 8, 9], jS: 120, jP: 60, fen: 90, kg: 0.5, rend: 1, esp: '50 cm', prof: 'Graines en surface',
+      sol: 'Soleil ou mi-ombre. Sol frais, riche. Vivace très mellifère, au goût de bergamote.', eau: 5,
+      suivi: [{ j: 90, a: 'Récolter fleurs et feuilles en pleine floraison ; diviser la touffe tous les 3 ans.' }],
+      conseil: 'Fleurs rouges, roses ou violettes comestibles. Le thé d’Oswego sent la bergamote (comme l’Earl Grey).', conserv: 'Séchage des fleurs et feuilles à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'agastache', nom: 'Agastache (hysope anisée)', emoji: '💜', type: 'fleur', famille: 'Lamiacées',
+      sa: [3], st: [], pl: [5], re: [7, 8, 9], jS: 0, jP: 60, fen: 70, kg: 0.5, rend: 1, esp: '40 cm', prof: 'Graines en surface, sous abri',
+      sol: 'Plein soleil. Sol drainé, plutôt sec. Vivace parfumée à l’anis, très mellifère.', eau: 10,
+      suivi: [{ j: 70, a: 'Récolter les épis fleuris et les feuilles par temps sec, avant que les fleurs ne fanent.' }],
+      conseil: 'Goût d’anis et de réglisse, délicieux avec la menthe. Supporte bien la sécheresse une fois installée.', conserv: 'Séchage à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'hysope', nom: 'Hysope', emoji: '💙', type: 'fleur', famille: 'Lamiacées',
+      sa: [], st: [4, 5], pl: [4, 5, 9], re: [6, 7, 8, 9], jS: 120, jP: 50, fen: 90, kg: 0.5, rend: 1, esp: '35 cm', prof: 'Graines en surface',
+      sol: 'Plein soleil. Sol sec, léger, calcaire apprécié. Vivace.', eau: 15,
+      suivi: [{ j: 70, a: 'Récolter les sommités fleuries en début de floraison ; tailler court après la floraison.' }],
+      conseil: 'Saveur marquée, un peu amère et mentholée : à doser avec parcimonie dans les mélanges.', conserv: 'Séchage à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'mauve', nom: 'Mauve sylvestre', emoji: '🌸', type: 'fleur', famille: 'Malvacées',
+      sa: [], st: [4, 5, 9], pl: [4, 5], re: [6, 7, 8, 9], jS: 90, jP: 50, fen: 90, kg: 0.5, rend: 1, esp: '40 cm', prof: 'Graines à 1 cm',
+      sol: 'Soleil. Sol ordinaire à pauvre. Bisannuelle qui se ressème.', eau: 10,
+      suivi: [{ j: 70, a: 'Cueillir les fleurs fraîchement ouvertes, au fur et à mesure.' }],
+      conseil: 'Les fleurs bleu-violet donnent une infusion douce et une jolie couleur qui vire au rose avec un trait de citron.', conserv: 'Séchage des fleurs à l’ombre, tisane.' }),
+    Object.assign({}, base, { id: 'stevia', nom: 'Stévia', emoji: '🍬', type: 'feuille', famille: 'Astéracées',
+      sa: [3], st: [], pl: [5], re: [8, 9, 10], jS: 0, jP: 80, fen: 60, kg: 0.5, rend: 1, esp: '30 cm', prof: 'Bouture ou plant ; en pot sous abri l’hiver',
+      sol: 'Soleil, sol léger, frais mais drainé. Craint le gel : à rentrer.', eau: 4,
+      suivi: [{ j: 90, a: 'Pincer les tiges ; cueillir les feuilles avant la floraison, moment où elles sont les plus sucrées.' }],
+      conseil: 'Une feuille sucre une tasse de tisane. Fleurir fait perdre le sucre : pincez les boutons.', conserv: 'Séchage à l’ombre, tisane.' })
+  );
+})();
+
+/* Une entrée par plante : partie utilisée, récolte, séchage, préparation. */
+const TISANES = [
+  { id: 'camomille', partie: 'Fleurs', recolte: 'Pétales bien étalés, par temps sec en milieu de matinée. Cueillir uniquement les capitules, tous les 2 à 3 jours.', sechage: 'À plat sur une claie ou un tamis, à l’ombre et à l’air, 3 à 5 jours (capitules entiers).', dose: '1 c. à soupe de fleurs séchées pour 250 ml', temps: '5 à 10 min', gout: 'Doux, pommé, légèrement miellé', melanges: ['mélisse', 'verveine', 'tilleul'], precautions: 'Éviter en cas d’allergie aux Astéracées (ambroisie, armoise).' },
+  { id: 'verveine', partie: 'Feuilles', recolte: 'Feuilles cueillies avant la floraison, le matin par temps sec. Couper les tiges au-dessus de 2 paires de feuilles.', sechage: 'En petits bouquets suspendus à l’ombre ou sur claie, 5 à 8 jours ; les feuilles doivent rester vertes.', dose: '1 c. à café de feuilles séchées (ou 3 feuilles fraîches) pour 250 ml', temps: '5 à 8 min', gout: 'Frais, citronné, très parfumé', melanges: ['menthe', 'camomille', 'mélisse'], precautions: 'Pas de précaution particulière à dose normale.' },
+  { id: 'melisse', partie: 'Feuilles', recolte: 'Avant la floraison, par temps sec. Couper les tiges à 10 cm du sol ; une seconde coupe est possible en août.', sechage: 'Bouquets suspendus à l’ombre ou sur claie, 5 à 7 jours.', dose: '1 c. à soupe de feuilles fraîches ou 1 c. à café séchées pour 250 ml', temps: '8 à 10 min', gout: 'Citronné, doux', melanges: ['camomille', 'verveine', 'menthe'], precautions: 'Demander l’avis d’un médecin en cas de traitement de la thyroïde.' },
+  { id: 'menthe', partie: 'Feuilles', recolte: 'Juste avant la floraison, quand l’arôme est maximal. Couper les tiges à 10 cm : la plante repart.', sechage: 'Bouquets suspendus à l’ombre, 5 à 7 jours.', dose: '1 c. à soupe fraîche ou 1 c. à café séchée pour 250 ml', temps: '5 à 7 min', gout: 'Frais, mentholé', melanges: ['verveine', 'mélisse', 'fenouil', 'thé vert'], precautions: 'La menthe poivrée est déconseillée aux enfants de moins de 6 ans et en cas de reflux ; éviter en grande quantité.' },
+  { id: 'monarde', partie: 'Fleurs et feuilles', recolte: 'En pleine floraison, par temps sec. Cueillir les fleurs et les feuilles du haut de la tige.', sechage: 'À plat sur claie, à l’ombre, 4 à 7 jours.', dose: '1 c. à soupe de fleurs et feuilles séchées pour 250 ml', temps: '5 à 8 min', gout: 'Bergamote, légèrement épicé', melanges: ['thé noir', 'menthe', 'verveine'], precautions: 'Éviter pendant la grossesse faute de données.' },
+  { id: 'agastache', partie: 'Fleurs et feuilles', recolte: 'Épis fleuris et feuilles par temps sec en début de floraison.', sechage: 'Bouquets suspendus à l’ombre, 5 à 8 jours.', dose: '1 c. à soupe de fleurs et feuilles séchées pour 250 ml', temps: '5 à 7 min', gout: 'Anisé, réglissé, doux', melanges: ['menthe', 'mélisse', 'camomille'], precautions: 'Pas de précaution particulière à dose normale.' },
+  { id: 'hysope', partie: 'Sommités fleuries', recolte: 'En début de floraison, couper les 15 cm du haut des tiges, par temps sec.', sechage: 'Bouquets suspendus à l’ombre, 6 à 9 jours.', dose: '1/2 c. à café de sommités séchées pour 250 ml (à doser avec prudence)', temps: '5 min', gout: 'Marqué, amer, mentholé', melanges: ['thym', 'miel', 'citron'], precautions: 'Déconseillée aux femmes enceintes ou allaitantes, aux enfants et aux personnes épileptiques.' },
+  { id: 'mauve', partie: 'Fleurs', recolte: 'Fleurs fraîchement ouvertes, par temps sec, une à une.', sechage: 'À plat sur papier, à l’ombre, 3 à 5 jours : elles se conservent bien bleues.', dose: '1 c. à soupe de fleurs séchées pour 250 ml', temps: '5 à 8 min', gout: 'Doux, légèrement mucilagineux', melanges: ['souci', 'bourrache', 'tilleul', 'citron'], precautions: 'Pas de précaution particulière à dose normale.' },
+  { id: 'stevia', partie: 'Feuilles', recolte: 'Avant la floraison, par temps sec, de fin août à octobre.', sechage: 'Feuilles étalées sur une claie à l’ombre, 3 à 5 jours (pas de plein soleil).', dose: '1 à 2 feuilles séchées ajoutées à une tisane de 250 ml', temps: '5 min', gout: 'Très sucré, légèrement réglissé', melanges: ['menthe', 'camomille', 'verveine'], precautions: 'À éviter pendant la grossesse faute de données ; ne remplace pas un avis médical en cas de diabète.' },
+  { id: 'aromatiques-vivaces', nom: 'Thym, romarin, sauge', partie: 'Feuilles et sommités', recolte: 'Avant la floraison, par temps sec, tiges de 10 à 15 cm.', sechage: 'Petits bouquets suspendus à l’ombre, 8 à 14 jours ; feuilles cassantes.', dose: '1 c. à café de feuilles séchées pour 250 ml', temps: '8 à 10 min', gout: 'Thym : puissant, camphré ; romarin : résineux ; sauge : marquée, légèrement amère', melanges: ['citron', 'miel', 'menthe'], precautions: 'Sauge et romarin déconseillés pendant la grossesse et l’allaitement ; sauge : pas plus de 3 tasses par jour ni en cure prolongée.' },
+  { id: 'lavande', partie: 'Fleurs', recolte: 'Quand 1/3 des fleurs sont ouvertes, le matin par temps sec. Couper la tige à 10 cm.', sechage: 'Bouquets suspendus à l’ombre, 7 à 10 jours ; égrener ensuite les fleurs.', dose: '1/2 c. à café de fleurs séchées pour 250 ml', temps: '5 min', gout: 'Floral, intense', melanges: ['camomille', 'verveine', 'mélisse'], precautions: 'Modération : saveur très forte, à ne pas boire en grande quantité ; éviter pendant la grossesse.' },
+  { id: 'souci', partie: 'Pétales', recolte: 'Cueillir les fleurs complètement ouvertes le matin, par temps sec ; détacher les pétales.', sechage: 'Pétales étalés sur un tamis à l’ombre, 3 à 5 jours.', dose: '1 c. à soupe de pétales séchés pour 250 ml', temps: '5 à 8 min', gout: 'Léger, un peu salé', melanges: ['mauve', 'bourrache', 'camomille'], precautions: 'Éviter pendant la grossesse ; allergie possible aux Astéracées.' },
+  { id: 'bourrache', partie: 'Fleurs', recolte: 'Fleurs bleues fraîchement ouvertes, par temps sec.', sechage: 'À plat, à l’ombre, 3 à 4 jours (très fragiles).', dose: '1 c. à soupe de fleurs pour 250 ml', temps: '5 min', gout: 'Léger, rappelle le concombre', melanges: ['mauve', 'souci', 'menthe'], precautions: 'Utiliser les fleurs seulement (les feuilles contiennent des alcaloïdes) et en modération ; déconseillée pendant la grossesse.' }
+];
+
+const TIS_GUIDE = {
+  intro: 'Une tisane ou infusion se fait avec des fleurs, feuilles ou sommités ; un thé vrai vient du théier (Camellia sinensis), qui ne pousse que dans des régions très douces. Votre jardin peut fournir presque toutes les tisanes de l’année.',
+  regles: ['Cueillez par temps sec, le matin après l’évaporation de la rosée et avant la grande chaleur : l’arôme est maximal.', 'N’utilisez que des plantes cultivées sans produit chimique, loin des routes et des chiens.', 'Ne lavez pas les plantes : secouez-les doucement ; si besoin, rincez-les très vite et séchez-les dans un linge.', 'Ne cueillez jamais une plante que vous ne reconnaissez pas à 100 % ; en cas de doute, ne consommez pas.', 'Cueillez à la bonne période : fleurs en début de floraison, feuilles avant la floraison.', 'Les tisanes sont un plaisir traditionnel et pas un traitement : en cas de maladie, grossesse, allaitement, médicaments ou enfant de moins de 6 ans, demandez l’avis d’un médecin ou d’un pharmacien.'],
+  sechage: [['Bouquets suspendus', 'Tiges rassemblées en petits bouquets de 10 à 15 cm de diamètre, tête en bas, à l’ombre, dans un endroit aéré, sec et à moins de 35 °C.', 'Menthe, mélisse, hysope, thym, sauge, verveine'], ['Claies à plat', 'Fleurs et pétales étalés en une seule couche sur un tamis ou un filet, à l’ombre.', 'Camomille, mauve, bourrache, souci, monarde'], ['Séchoir solaire', 'Un séchoir solaire à claies (voir le plan dans Perma) sèche en 1 à 3 jours à 35–40 °C.', 'Toutes, surtout en cas d’été humide'], ['Déshydrateur', 'À 35 °C maximum, 2 à 6 heures selon la plante.', 'Feuilles et fleurs fines']],
+  test: 'La plante est sèche quand les feuilles se brisent et les fleurs s’effritent entre les doigts, tout en gardant leur couleur. Trop sèche = poussière ; pas assez = moisissure.',
+  stockage: ['Mettre dans des bocaux en verre propres et secs, fermés, à l’abri de la lumière ; étiqueter avec le nom et la date.', 'Garder les feuilles et fleurs entières le plus longtemps possible : elles gardent mieux leur arôme.', 'Durée : 12 mois ; renouveler chaque année avec la nouvelle récolte.', 'Si de la condensation apparaît dans le bocal, ressécher la plante avant de refermer.'],
+  methodes: [['Infusion', 'Verser de l’eau à 90–95 °C sur les fleurs et feuilles, couvrir, laisser 5 à 10 minutes, filtrer.', 'Fleurs, feuilles, plantes aromatiques'], ['Décoction', 'Faire bouillir 10 à 15 minutes à couvert, puis filtrer.', 'Racines, écorces, graines dures (fenouil, gingembre)'], ['Macération à froid', 'Laisser 4 à 8 h au frais dans de l’eau froide, filtrer : thé glacé sans amertume.', 'Menthe, verveine, mélisse, fruits'], ['Sirop', 'Infuser 24 h, filtrer, ajouter 1 kg de sucre ou de miel pour 1 L de liquide, chauffer 5 minutes, mettre en bouteilles stérilisées.', 'Monarde, mauve, verveine, menthe']],
+  dosage: 'Repère général : 1 c. à café de plante séchée (ou 1 c. à soupe de fraîche) pour 250 ml d’eau. Réduire de moitié pour les plantes fortes (hysope, lavande, sauge).',
+  recettes: [
+    { nom: 'Nuit douce', emoji: '🌙', ingr: '2 c. à café de camomille, 1 c. à café de mélisse, 1 c. à café de verveine', prep: 'Infuser 8 minutes dans 500 ml d’eau chaude, filtrer, sucrer au miel.' },
+    { nom: 'Digestive du soir', emoji: '🍵', ingr: '2 c. à café de menthe, 1 c. à café de mélisse, 1/2 c. à café de fenouil (graines écrasées)', prep: 'Infuser 7 minutes dans 500 ml d’eau frémissante.' },
+    { nom: 'Fraîcheur d’été (thé glacé)', emoji: '🧊', ingr: '1 poignée de verveine, 1 poignée de menthe, 1 tranche de citron, 1 L d’eau', prep: 'Macérer 6 heures au frais, filtrer, servir avec glaçons et un peu de miel.' },
+    { nom: 'Bergamote du jardin', emoji: '🌺', ingr: '1 c. à soupe de monarde (fleurs et feuilles), 1 c. à café de thé noir ou de menthe', prep: 'Infuser 5 minutes à 90 °C.' },
+    { nom: 'Fleurs d’été', emoji: '🌸', ingr: '1 c. à soupe de mauve, 1 c. à café de souci, 1 c. à café de bourrache', prep: 'Infuser 5 minutes ; quelques gouttes de citron font virer la couleur au rose.' },
+    { nom: 'Hiver doux', emoji: '❄️', ingr: '1 brin de thym, 1 feuille de sauge, 1 tranche de citron, 1 c. à café de miel', prep: 'Infuser 8 minutes à couvert dans 250 ml d’eau frémissante.' },
+    { nom: 'Sirop de monarde ou de verveine', emoji: '🍯', ingr: '2 poignées de fleurs et feuilles, 1 L d’eau, 800 g de sucre, 1 citron', prep: 'Infuser 24 h, filtrer, ajouter le sucre et le jus de citron, chauffer 5 minutes, mettre en bouteilles stérilisées ; 6 mois au frais.' },
+    { nom: 'Mélange sec « maison »', emoji: '🫙', ingr: '3 parts de menthe, 2 de mélisse, 2 de verveine, 1 de camomille, 1 de stévia (feuilles)', prep: 'Mélanger les plantes sèches entières dans un bocal ; 1 c. à soupe pour 250 ml, 7 minutes.' }
+  ]
+};

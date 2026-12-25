@@ -116,10 +116,14 @@ const Compose = (() => {
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
+  let START = 1;   // mois de départ du jardin : les semis et plantations commencent à partir de ce mois
   function dateFor(c, year) {
     const mode = c.pl.length ? 'plantation' : 'semis';
     const arr = mode === 'plantation' ? c.pl : (c.st.length ? c.st : c.sa);
-    return { mode, date: `${year}-${String(arr[0] || 4).padStart(2, '0')}-15` };
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const m = sorted.find(x => x >= START);
+    if (m) return { mode, date: `${year}-${String(m).padStart(2, '0')}-15` };
+    return { mode, date: `${year + (START > 1 ? 1 : 0)}-${String(sorted[0] || 4).padStart(2, '0')}-15` };
   }
   const mkCulture = (c, year, extra) => Object.assign({ id: Store.uid(), cropId: c.id, qte: '', note: '' }, dateFor(c, year), extra || {});
 
@@ -191,7 +195,8 @@ const Compose = (() => {
 
   /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
-    opts = opts || {}; const year = opts.year || new Date().getFullYear(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
+    opts = opts || {}; const debut = opts.debut && opts.debut.month ? { year: Number(opts.debut.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.debut.month)))) } : null;
+    START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
     /* Modules eau (aquaculture / hydroculture) : choisis ou proposés ; les plantes qu'ils portent quittent les planches */
@@ -232,8 +237,9 @@ const Compose = (() => {
       texte = `Je vous propose : ${nom[out.m]}. ` + essais.map(e => `${nom[e.m]} : ${Math.round(e.scale * e.placed * 100)} % des besoins sur votre terrain`).join(' · ') + '.';
       mode = out.m;
     } else out = run(mode);
-    Layout.setYear(prevYear);
+    Layout.setYear(prevYear); START = 1;
     const g = out.g;
+    if (debut) { g.debut = debut; g.setup = Planning.setup(g, debut); }
     return { garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
       nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
@@ -341,6 +347,8 @@ Object.assign(Views, {
       <div class="shape-libre" hidden><input type="hidden" name="poly" value="[]"><div class="drawpad-box"></div>
         <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
         <p class="small muted">La zone de dessin correspond aux dimensions ci-dessus (largeur × longueur maximales du terrain).</p></div>
+      <label>Mois de départ du jardin</label><select name="debut">${(() => { const d = new Date(), o = []; for (let i = 0; i < 12; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(`<option value="${x.getFullYear()}-${x.getMonth() + 1}">${MOIS_NOMS[x.getMonth()]} ${x.getFullYear()}${i === 0 ? ' (ce mois-ci)' : ''}</option>`); } return o.join(''); })()}</select>
+      <p class="small muted">Les semis et plantations commencent à partir de ce mois. L’application génère un planning : création du jardin, préparation du sol, construction, puis semis, plantations, soins et récoltes mois par mois.</p>
       <h2>2. Planches, carrés et styles de culture</h2>
       <div class="pick-grid">${radio('amenag', 'auto', '✨ L’appli me propose', true)}${radio('amenag', 'planches', '🧱 Planches', false)}${radio('amenag', 'carres', '🔲 Carrés potagers', false)}${radio('amenag', 'mixte', '🔀 Panaché', false)}</div>
       <p class="small muted">Planches : longs rangs, pour les grandes cultures (pommes de terre, haricots…). Carrés de 1,2 m : petites cultures soignées (salades, radis, aromates…). Panaché : planches pour les grandes surfaces, carrés pour le reste. « L’appli me propose » compare les trois sur votre terrain et choisit celui qui place le mieux vos plantes.</p>

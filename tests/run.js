@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'planning', 'views-tisanes', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -213,6 +213,12 @@ for (const c of X.CARRES) {
 }
 for (const [id, list] of Object.entries(X.FAB_SCHEMAS)) { ok(X.FAB.some(f => f.id === id), 'schéma sans plan : ' + id); list.forEach(([t, k]) => { const svg = X.Schemas[k](X.CARRES[0].grille); ok(/^<svg[\s\S]*<\/svg>$/.test(svg), 'svg invalide ' + k); ok(!/NaN|undefined|\[object/.test(svg), 'valeur invalide dans le schéma ' + k); }); }
 X.FAB.forEach(f => ok(X.FAB_SCHEMAS[f.id], 'plan sans schéma : ' + f.id));
+/* Tisanes */
+ok(X.CROPS.filter(c => c.tisane).length >= 8, 'plantes à tisane ajoutées');
+X.TISANES.forEach(t => { ok(X.Logic.byId(t.id) || t.nom, 'tisane : plante inconnue ' + t.id); ok(t.partie && t.recolte && t.sechage && t.dose && t.temps && t.precautions && t.melanges.length, 'fiche tisane incomplète ' + t.id); });
+ok(X.TIS_GUIDE.recettes.length >= 6, 'recettes de tisanes');
+{ const th = X.Views.tisanesGuide(); ok(th.includes('Recettes et mélanges') && th.includes('Camomille') && !/NaN|undefined/.test(th), 'guide des tisanes'); const sv = X.Schemas.tisaneSechage2d(); ok(/<\/svg>$/.test(sv) && !/NaN|undefined/.test(sv), 'schéma séchage tisanes'); }
+
 /* Aquaculture et hydroculture */
 ok(X.HYDRO.length >= 6, 'modules eau');
 X.HYDRO.forEach(m => { ok(X.FAB.some(f => f.id === m.fab), 'plan du module ' + m.id); ok(typeof X.Schemas[m.schema] === 'function', 'schéma du module ' + m.id); m.plantes.forEach(id => ok(X.Logic.byId(id), 'plante inconnue ' + id + ' (' + m.id + ')')); ok(m.avantages.length && m.limites.length && m.entretien.length, 'fiche module incomplète ' + m.id); });
@@ -372,6 +378,15 @@ if (jsdom) {
     ['carotte', 'persil', 'basilic', 'ciboulette'].forEach(id => { f.querySelector('input[name="c"][value="' + id + '"]').checked = true; });
     f.querySelector('input[name="mod"][value="spirale"]').checked = true; f.querySelector('input[name="mod"][value="mare"]').checked = true;
     f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  { const dd = new Date(); const sm = ((dd.getMonth() + 4) % 12) + 1, sy = dd.getFullYear() + (dd.getMonth() + 4 >= 12 ? 1 : 0);
+    const rp = X.Compose.build(['carotte', 'tomate', 'salade', 'persil'], 5, { debut: { year: sy, month: sm }, mode: 'planches', largeur: 15, longueur: 15, modules: ['spirale', 'nft'] });
+    ok(rp.garden.debut.month === sm && rp.garden.setup.length >= 5, 'planning de création généré');
+    ok(rp.garden.setup.every(t => t.date.startsWith(sy + '-' + String(sm).padStart(2, '0'))), 'tâches de création dans le mois de départ');
+    ok(rp.garden.setup.some(t => /Construire/.test(t.titre)) && rp.garden.setup.some(t => /Mettre en culture/.test(t.titre)), 'construction des modules planifiée');
+    const cs = rp.garden.planches.flatMap(b => b.cultures); ok(cs.length && cs.every(c => Number(c.date.slice(5, 7)) >= sm || Number(c.date.slice(0, 4)) > sy), 'semis et plantations à partir du mois de départ');
+    const it = X.Planning.items(rp.garden); ok(it.length > 10 && it.some(t => t.kind === 'creation') && it.some(t => t.kind === 'semis' || t.kind === 'plantation'), 'planning complet');
+    ok(it.every((t, i) => i === 0 || it[i - 1].date <= t.date), 'planning trié par date');
+    const hh = X.Views.planning(rp.garden); ok(hh.includes('Construire') && !/NaN|undefined/.test(hh), 'vue du planning'); }
   ok(view().includes('Jardin styles') && view().includes('Spirale aromatique') && view().includes('Mare naturelle'), 'jardin créé avec styles depuis le formulaire');
   click('[data-act="sheet-close"]');
 
