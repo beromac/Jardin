@@ -113,8 +113,8 @@ Object.assign(Views, {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';
     return `<h1>Modifier le jardin</h1><form data-form="garden-edit"><input type="hidden" name="gid" value="${esc(gid)}">
       <label>Nom</label><input name="nom" value="${esc(g.nom)}" required maxlength="40">
-      <label>Largeur du terrain (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="${esc(g.largeur)}" required>
-      <label>Longueur du terrain (m)</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="${esc(g.longueur)}" required>
+      ${g.forme === 'libre' ? `<p class="small muted">Terrain dessiné : ${num(Shape.surface(g))} m² (le contour ne se modifie pas ; créez un nouveau jardin pour le redessiner).</p><input type="hidden" name="largeur" value="${esc(g.largeur)}"><input type="hidden" name="longueur" value="${esc(g.longueur)}">` : `<label>${g.forme === 'rond' ? 'Diamètre est-ouest (m)' : 'Largeur du terrain (m)'}</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="${esc(g.largeur)}" required>
+      <label>${g.forme === 'rond' ? 'Diamètre nord-sud (m)' : 'Longueur du terrain (m)'}</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="${esc(g.longueur)}" required>`}
       <label>Largeur des allées entre planches (cm)</label><input name="allee" type="number" min="30" max="200" step="5" value="${Math.round((g.allee == null ? 0.5 : g.allee) * 100)}">
       <p class="small muted">30 cm minimum pour passer à pied, 50 cm confortable, 80 à 100 cm si vous utilisez une brouette. Les allées sont dessinées sur le plan.</p>
       <div class="btn-row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;

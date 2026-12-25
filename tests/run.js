@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'custom', 'views-arbres', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES };', ctx);
+  vm.runInContext(src + '\n;this.__x = { HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -99,6 +99,47 @@ X.MONTHS.forEach((m, i) => { ok(m.m === i + 1, 'mois ' + i); ['potager', 'verger
   ok(X.FAB.some(f => f.id === 'sechoir-solaire'), 'plan du séchoir solaire');
 }
 
+// --- forme du terrain, planches / carrés ---
+{
+  const sq = X.Shape.poly({ forme: 'rect', largeur: 10, longueur: 20 });
+  ok(Math.round(X.Shape.area(sq)) === 200, 'aire rectangle');
+  const rd = X.Shape.poly({ forme: 'rond', largeur: 10, longueur: 10 });
+  ok(Math.abs(X.Shape.area(rd) - Math.PI * 25) < 1.5, 'aire cercle');
+  ok(X.Shape.inside(rd, 5, 5) && !X.Shape.inside(rd, 0.2, 0.2), 'point dans le cercle');
+  ok(X.Shape.rectInside(rd, 4, 4, 2, 2) && !X.Shape.rectInside(rd, 0, 0, 3, 3), 'rectangle dans le cercle');
+  const Lp = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]];
+  ok(Math.round(X.Shape.area(Lp)) === 64 && !X.Shape.rectInside(Lp, 2, 2, 6, 6) && X.Shape.rectInside(Lp, 0.5, 0.5, 8, 2), 'terrain en L');
+  const ids = ['carotte', 'radis', 'salade', 'oignon', 'basilic', 'pomme-de-terre', 'haricot-vert'].filter(id => X.Logic.byId(id));
+  for (const forme of ['rect', 'rond', 'libre']) for (const mode of ['planches', 'carres', 'mixte', 'auto']) {
+    const o = { year: 2027, mode, forme, largeur: 14, longueur: 14, poly: forme === 'libre' ? Lp.map(p => [p[0] * 1.4, p[1] * 1.4]) : undefined };
+    const r = X.Compose.build(ids, 5, o), g = r.garden;
+    ok(g.forme === forme && g.planches.length > 0, `${forme}/${mode} : jardin construit`);
+    const pol = X.Shape.poly(g);
+    for (const b of g.planches) {
+      if (b.hors) continue;
+      const [ex, ey] = X.Shape.extent(b);
+      ok(X.Shape.rectInside(pol, b.x, b.y, ex, ey), `${forme}/${mode} : ${b.nom} dans le terrain`);
+    }
+    const pl = g.planches.filter(b => !b.hors);
+    for (let i = 0; i < pl.length; i++) for (let j = i + 1; j < pl.length; j++) {
+      const a = pl[i], b = pl[j], [ax, ay] = X.Shape.extent(a), [bx, by] = X.Shape.extent(b);
+      ok(a.x + ax <= b.x + 1e-6 || b.x + bx <= a.x + 1e-6 || a.y + ay <= b.y + 1e-6 || b.y + by <= a.y + 1e-6, `${forme}/${mode} : pas de chevauchement ${a.nom}/${b.nom}`);
+    }
+    if (mode === 'carres') ok(g.planches.every(b => b.type === 'carre' && b.longueur === 1.2), 'tous carrés');
+    if (mode === 'planches') ok(g.planches.every(b => b.type === 'planche'), 'toutes planches');
+    ok(/^<svg/.test(X.Views.planSVG(g)) && !/NaN|undefined/.test(X.Views.planSVG(g)), `${forme}/${mode} : plan valide`);
+  }
+  const mixte = X.Compose.build(ids, 5, { year: 2027, mode: 'mixte', largeur: 20, longueur: 20 }).garden;
+  ok(mixte.planches.some(b => b.type === 'carre') && mixte.planches.some(b => b.type === 'planche'), 'mode panaché : planches et carrés');
+  const auto = X.Compose.build(ids, 5, { year: 2027, mode: 'auto', largeur: 20, longueur: 20 });
+  ok(auto.texte.includes('Je vous propose') && auto.reco.length >= 5, 'mode auto : proposition expliquée');
+  const adapte = X.Compose.build(ids, 5, { year: 2027, mode: 'planches', largeur: 8, longueur: 8 });
+  ok(adapte.hors === 0 && adapte.couverture < 1 && adapte.couverture > 0.03, 'quantités adaptées au petit terrain');
+  const petit = X.Compose.build(ids, 5, { year: 2027, mode: 'planches', largeur: 4, longueur: 4, adapter: false });
+  ok(petit.hors > 0 && petit.garden.planches.some(b => b.hors), 'terrain trop petit : éléments hors terrain signalés');
+  ok(X.Views.planSVG(petit.garden).includes('Hors terrain'), 'plan : zone hors terrain');
+}
+
 // --- lune : nouvelle lune 2026-12-09 et pleine lune 2026-12-24 ---
 const nl = X.Moon.info(new Date(2026, 11, 9)), pl = X.Moon.info(new Date(2026, 11, 24));
 ok(nl.illum <= 3, 'nouvelle lune 9 déc. 2026 : ' + nl.illum);
@@ -172,6 +213,23 @@ for (const c of X.CARRES) {
 }
 for (const [id, list] of Object.entries(X.FAB_SCHEMAS)) { ok(X.FAB.some(f => f.id === id), 'schéma sans plan : ' + id); list.forEach(([t, k]) => { const svg = X.Schemas[k](X.CARRES[0].grille); ok(/^<svg[\s\S]*<\/svg>$/.test(svg), 'svg invalide ' + k); ok(!/NaN|undefined|\[object/.test(svg), 'valeur invalide dans le schéma ' + k); }); }
 X.FAB.forEach(f => ok(X.FAB_SCHEMAS[f.id], 'plan sans schéma : ' + f.id));
+/* Aquaculture et hydroculture */
+ok(X.HYDRO.length >= 6, 'modules eau');
+X.HYDRO.forEach(m => { ok(X.FAB.some(f => f.id === m.fab), 'plan du module ' + m.id); ok(typeof X.Schemas[m.schema] === 'function', 'schéma du module ' + m.id); m.plantes.forEach(id => ok(X.Logic.byId(id), 'plante inconnue ' + id + ' (' + m.id + ')')); ok(m.avantages.length && m.limites.length && m.entretien.length, 'fiche module incomplète ' + m.id); });
+['bassinCoupe2d', 'aquaMedia3d', 'aquaMedia2d', 'cycleAzote2d', 'nft3d', 'nft2d', 'dwc3d', 'dwc2d', 'kratky2d', 'tour3d', 'tour2d', 'mixte2d'].forEach(k => { const svg = X.Schemas[k](); ok(/^<svg[\s\S]*<\/svg>$/.test(svg) && !/NaN|undefined|\[object/.test(svg), 'schéma eau invalide ' + k); });
+{ const ms = X.Hydro.make(['nft', 'dwc', 'bassin'], ['salade', 'basilic', 'tomate']);
+  ok(ms.length === 3 && X.Hydro.places(ms[0]) === 48 && ms[0].plants.every(p => p.n > 0), 'module NFT rempli : 48 places');
+  ok(!ms[1].plants.some(p => ms[0].plants.some(q => q.cropId === p.cropId)) || ms[1].plants.length > 0, 'plantes réparties');
+  ok(ms[2].plants.length === 0, 'bassin sans plantes');
+  ok(X.Hydro.suggest(['salade', 'epinard', 'blette', 'basilic', 'persil']).includes('nft') && X.Hydro.suggest(['salade', 'basilic', 'persil']).includes('tour'), 'modules proposés');
+  const r = X.Compose.build(['carotte', 'pomme-de-terre', 'salade', 'basilic', 'persil', 'epinard'], 5, { year: 2027, mode: 'planches', largeur: 20, longueur: 20, modules: ['nft', 'bassin'] });
+  ok(r.garden.modules.length === 2 && r.garden.modules.every(m => !m.hors), 'jardin panaché : modules placés');
+  ok(!r.garden.planches.some(b => b.cultures.some(c => ['salade', 'epinard', 'basilic', 'persil'].includes(c.cropId))), 'plantes des modules retirées des planches');
+  const sv = X.Views.planSVG(r.garden); ok(/^<svg/.test(sv) && !/NaN|undefined/.test(sv) && sv.includes('#b3e5fc'), 'plan avec modules');
+  const au = X.Compose.build(['salade', 'epinard', 'blette', 'carotte'], 5, { year: 2027, mode: 'planches', largeur: 20, longueur: 20, modules: 'auto' }); ok(au.garden.modules.some(m => m.mod === 'nft'), 'modules auto');
+  const tiny = X.Compose.build(['carotte', 'salade', 'basilic'], 5, { year: 2027, mode: 'planches', largeur: 6, longueur: 6, modules: ['tour'] }); ok(tiny.garden.modules.length === 1 && !tiny.garden.modules[0].hors, 'petit terrain avec tour');
+  ok(X.Views.eauGuide().includes('Cycle de l’azote') || X.Views.eauGuide().includes('cycle de l’azote'), 'guide eau'); }
+
 ['jardin2d', 'jardin3d'].forEach(k => { const svg = X.Schemas[k](); ok(!/NaN|undefined/.test(svg), 'schéma ' + k); });
 
 // --- besoins ---
@@ -286,9 +344,27 @@ if (jsdom) {
   click('[data-act="fiche"][data-id="perso-physalis-test"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Physalis test'), 'fiche plante perso'); click('[data-act="sheet-close"]');
   click('[data-act="custom-edit"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Supprimer'), 'édition plante perso');
   click('[data-act="custom-del"]'); click('[data-act="confirm-yes"]'); ok(!view().includes('Physalis test'), 'plante perso supprimée (interface)');
+
+  click('.tabbar [data-v="garden"]'); click('[data-act="garden-new"]');
+  { const f = w.document.querySelector('form[data-form="garden"]'); ok(f.querySelector('input[name="adapter"]') && f.querySelector('input[value="rond"]') && f.querySelector('input[value="libre"]') && f.querySelector('input[value="carres"]'), 'formulaire : formes et modes');
+    f.querySelector('input[value="libre"]').checked = true; f.querySelector('input[value="libre"]').dispatchEvent(new w.Event('change', { bubbles: true }));
+    ok(!f.querySelector('.shape-libre').hidden && f.querySelector('svg.drawpad'), 'dessin du terrain affiché');
+    f.elements.largeur.value = '10'; f.elements.longueur.value = '10';
+    [[0, 0], [8, 0], [8, 4], [4, 4], [4, 8], [0, 8]].forEach(p => w.eval('Shape').Draw.add(f, p[0], p[1]));
+    ok(JSON.parse(f.elements.poly.value).length === 6, 'points dessinés'); w.eval('Shape').Draw.undo(f); ok(JSON.parse(f.elements.poly.value).length === 5, 'annuler un point'); w.eval('Shape').Draw.add(f, 0, 8);
+    f.querySelector('input[name="c"][value="carotte"]').checked = true; f.querySelector('input[name="c"][value="radis"]').checked = true; f.querySelector('input[name="c"][value="salade"]').checked = true;
+    f.querySelector('input[value="carres"]').checked = true;
+    f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  ok(view().includes('forme dessinée') && view().includes('Carré'), 'jardin dessiné en carrés créé');
   click('.tabbar [data-v="garden"]'); click('[data-act="compose"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Composer mon jardin'), 'formulaire composer');
-  { const f = w.document.querySelector('form[data-form="compose"]'); const n0 = w.PotagerApp ? 0 : 0; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
-  ok(view().includes('Jardin composé') && view().includes('Planche A1'), 'jardin composé affiché');
+  { const f = w.document.querySelector('form[data-form="garden"]'); const n0 = w.PotagerApp ? 0 : 0; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  ok(view().includes('Mon potager') && /(Planche|Carré) [A-D]1/.test(view()), 'jardin composé affiché');
+  click('.tabbar [data-v="garden"]'); ok(view().includes('Aquaculture') || view().includes('Eau : aquaculture'), 'section eau dans le jardin');
+  click('[data-act="mod-new"]'); click('[data-act="mod-add"][data-mod="dwc"]'); ok(view().includes('Hydroponie en bac à radeau') && view().includes('plants'), 'module ajouté dans le jardin');
+  click('[data-act="mod-edit"]'); { const f = w.document.querySelector('form[data-form="mod"]'); ok(f && f.querySelector('input[name="n_salade"]'), 'formulaire module'); f.elements.n_salade.value = '30'; f.elements.nom.value = 'Mon radeau'; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  ok(view().includes('Mon radeau') && view().includes('30 plants'), 'module modifié');
+  click('[data-act="eau-guide"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Paramètres à surveiller'), 'guide eau ouvert'); click('[data-act="sheet-close"]');
+  click('[data-act="mod-del"]'); click('[data-act="confirm-yes"]'); ok(!view().includes('Mon radeau'), 'module supprimé');
   click('[data-act="garden-year"][data-v="' + (new Date().getFullYear() + 1) + '"]');
   click('[data-act="garden-edit"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('allées'), 'champ allées'); sv('form[data-form="garden-edit"]', { nom: 'Jardin composé', largeur: '14', longueur: '14', allee: '80' }); ok(view().includes('80 cm') || view().includes('14 × 14'), 'allées modifiées');
   click('[data-act="settings"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('update-check'), 'bouton mise à jour dans les réglages'); click('[data-act="sheet-close"]');

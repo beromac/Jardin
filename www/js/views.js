@@ -26,12 +26,15 @@ function rangeText(arr) {
 function isFruit(c) { return c.cat === 'fruit'; }
 
 function minibar(c) {
+  /* un mois avec plusieurs actions est partagé en bandes de couleur (ex. plantation orange + taille rouge) */
   let h = '<div class="minibar" aria-hidden="true">';
   for (let m = 1; m <= 12; m++) {
-    let cls = '';
-    if (isFruit(c)) cls = c.re.includes(m) ? 'on-re' : c.pl.includes(m) ? 'on-pl' : c.ta.includes(m) ? 'on-ta' : '';
-    else cls = c.re.includes(m) ? 'on-re' : c.pl.includes(m) ? 'on-pl' : c.st.includes(m) ? 'on-st' : c.sa.includes(m) ? 'on-sa' : '';
-    h += `<i class="${cls}"></i>`;
+    const k = [];
+    if (isFruit(c)) { if (c.pl.includes(m)) k.push('pl'); if (c.ta.includes(m)) k.push('ta'); if (c.re.includes(m)) k.push('re'); if (c.gr && c.gr.includes(m)) k.push('gr'); }
+    else { if (c.sa.includes(m)) k.push('sa'); if (c.st.includes(m)) k.push('st'); if (c.pl.includes(m)) k.push('pl'); if (c.re.includes(m)) k.push('re'); }
+    if (!k.length) h += '<i></i>';
+    else if (k.length === 1) h += `<i class="on-${k[0]}"></i>`;
+    else { const n = k.length; h += `<i style="background:linear-gradient(to right,${k.map((x, i) => `var(--c-${x}) ${Math.round(i * 100 / n)}% ${Math.round((i + 1) * 100 / n)}%`).join(',')})"></i>`; }
   }
   return h + '</div>';
 }
@@ -358,26 +361,36 @@ const Views = {
 
   /* ================== JARDIN ================== */
   planSVG(g) {
-    const emojis3 = (p, k) => (p.b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, 4).map((c, i) => { const cc = Logic.byId(c.cropId); return cc ? `<text x="${(p.x * k + 2).toFixed(1)}" y="${(p.y * k + 24 + i * 12).toFixed(1)}" font-size="10">${cc.emoji}</text>` : ''; }).join('');
-    const W = Math.max(1, Number(g.largeur) || 10), H = Math.max(1, Number(g.longueur) || 10);
-    const gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5)), off = gap;   // allées entre planches et autour du jardin
-    let x = off, y = off, rowH = 0; const placed = [];
-    for (const b of g.planches || []) {
-      const bw = Math.min(Math.max(0.3, Number(b.largeur) || 1), Math.max(0.3, W - 2 * off)), bh = Math.max(0.3, Number(b.longueur) || 1);
-      if (x + bw > W - off + 0.001 && x > off) { x = off; y += rowH + gap; rowH = 0; }
-      placed.push({ b, x, y, w: bw, h: bh }); x += bw + gap; rowH = Math.max(rowH, bh);
-    }
-    const totalH = Math.max(H, y + rowH + off);
-    const k = 320 / W, svgH = Math.max(80, totalH * k) + 16;
-    let s = `<svg class="plan" viewBox="0 0 320 ${svgH.toFixed(1)}" role="img" aria-label="Plan du jardin"><rect x="0.5" y="0.5" width="319" height="${(totalH * k - 1).toFixed(1)}" fill="#e9dcc0" stroke="#8a9a80" stroke-dasharray="4 3"/>`;
-    for (const p of placed) {
-      const emojis = (p.b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, 6).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; }).join('');
-      const large = p.w > 1.45;
-      s += `<g><rect x="${(p.x * k).toFixed(1)}" y="${(p.y * k).toFixed(1)}" width="${(p.w * k).toFixed(1)}" height="${(p.h * k).toFixed(1)}" rx="4" fill="#a5d6a7" fill-opacity=".85" stroke="${large ? '#e65100' : '#2e7d32'}" stroke-width="${large ? 2 : 1}"/>
-        ${(p.b.arrosage === 'oya' || p.b.arrosage === 'goutte') ? Irrig.overlay(Irrig.plan(p.b, g, p.b.arrosage), p.x * k, p.y * k, k, true) : ''}
-        ${(p.w * k < 60) ? `<text x="${(p.x * k + 2).toFixed(1)}" y="${(p.y * k + 10).toFixed(1)}" font-size="8" fill="#14340f">${esc(String(p.b.nom).split(' · ')[0].replace('Planche ', ''))}</text>${emojis3(p, k)}` : `<text x="${(p.x * k + 4).toFixed(1)}" y="${(p.y * k + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(p.b.nom)}</text>
-        <text x="${(p.x * k + 4).toFixed(1)}" y="${(p.y * k + 28).toFixed(1)}" font-size="13">${emojis}</text>`}</g>`;
-    }
+    Shape.ensure(g);
+    const gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5));
+    const pol = Shape.poly(g), bb = Shape.bbox(pol), W = Math.max(1, bb.x1), H = Math.max(1, bb.y1);
+    const k = 320 / W;
+    const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
+    const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    // planches hors du terrain : rangées sous le plan
+    const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
+    let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
+    for (const b of hors) { const [ex, ey] = [Math.min(b.largeur, W), b.longueur]; if (hx + ex > W + 0.001 && hx > 0) { hx = 0; hy += hrow + gap; hrow = 0; } horsPos.push({ b, x: hx, y: hy, w: ex, h: ey }); hx += ex + gap; hrow = Math.max(hrow, ey); }
+    const totalH = hors.length ? hy + hrow + gap : H;
+    const svgH = totalH * k + 18;
+    const outline = pol.map(p => `${(p[0] * k).toFixed(1)},${(p[1] * k).toFixed(1)}`).join(' ');
+    let s = `<svg class="plan" viewBox="0 0 320 ${svgH.toFixed(1)}" role="img" aria-label="Plan du jardin"><polygon points="${outline}" fill="#e9dcc0" stroke="#8a9a80" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    const bedSvg = (b, x, y, w, h, rot, isHors) => {
+      const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
+      const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
+      const px = x * k, py = y * k;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? '#b3e5fc' : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? '#0277bd' : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
+      const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
+      const lab = narrow
+        ? `<text x="${(px + 2).toFixed(1)}" y="${(py + 10).toFixed(1)}" font-size="8" fill="#14340f">${short(b)}</text>${em.slice(0, Math.max(1, Math.floor((h * k - 12) / 12))).map((e, i) => `<text x="${(px + 2).toFixed(1)}" y="${(py + 24 + i * 12).toFixed(1)}" font-size="10">${e}</text>`).join('')}`
+        : `<text x="${(px + 4).toFixed(1)}" y="${(py + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(b.nom)}</text><text x="${(px + 4).toFixed(1)}" y="${(py + 28).toFixed(1)}" font-size="13">${em.join('')}</text>`;
+      return `<g><g transform="${tr}">${body}</g>${lab}</g>`;
+    };
+    for (const b of (g.planches || []).concat(g.modules || [])) { if (b.hors) continue; const [ex, ey] = Shape.extent(b); s += bedSvg(b, b.x, b.y, ex, ey, b.rot || 0, false); }
+    for (const p of horsPos) s += bedSvg(p.b, p.x, p.y, p.w, p.h, 0, true);
+    if (hors.length) s += `<text x="2" y="${((H + gap) * k - 3).toFixed(1)}" font-size="9" fill="#c62828">⚠ Hors terrain (pas de place) :</text>`;
     s += `<text x="6" y="${(totalH * k + 12).toFixed(1)}" font-size="9" fill="#5d4037">Allées : ${Math.round(gap * 100)} cm (fond beige) · cadre orange : planche trop large pour récolter sans marcher dessus</text>`;
     return s + '</svg>';
   },
@@ -392,7 +405,7 @@ const Views = {
       const g = st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0];
       UI.gardenId = g.id; Layout.setYear(UI.gardenYear || new Date().getFullYear());
       if (st.jardins.length > 1) h += `<div class="chips">${st.jardins.map(j => `<span class="chip ${j.id === g.id ? 'active' : ''}" data-act="garden-select" data-id="${esc(j.id)}">${esc(j.nom)}</span>`).join('')}</div>`;
-      h += `<div class="card"><strong>${esc(g.nom)}</strong> <span class="muted small">· ${num(g.largeur)} × ${num(g.longueur)} m (${num(Math.round(g.largeur * g.longueur))} m²)</span>${Views.planSVG(g)}
+      h += `<div class="card"><strong>${esc(g.nom)}</strong> <span class="muted small">· ${Shape.FORMES[g.forme] || 'rectangle'} · ${num(g.largeur)} × ${num(g.longueur)} m (${num(Shape.surface(g))} m²)</span>${Views.planSVG(g)}${Views.horsAlerte(g)}
         <div class="btn-row"><button class="btn primary small" data-act="bed-new" data-gid="${esc(g.id)}">➕ Planche</button>
         <button class="btn small" data-act="garden-edit" data-gid="${esc(g.id)}">✏️ Modifier</button><button class="btn small" data-act="print-garden" data-gid="${esc(g.id)}">🖨️ Imprimer</button>
         <button class="btn small" data-act="garden-new">Nouveau jardin</button><button class="btn small danger" data-act="garden-del" data-id="${esc(g.id)}">Supprimer</button></div></div>`;

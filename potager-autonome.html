@@ -17,7 +17,7 @@
 :root {
   --bg: #f4f6ef; --surface: #ffffff; --surface2: #eef2e6; --text: #1f2a1c; --muted: #5c6b56;
   --primary: #2e7d32; --primary-ink: #ffffff; --accent: #e8a317; --danger: #c0392b; --line: #dfe5d6;
-  --c-sa: #4aa3df; --c-st: #7cc576; --c-pl: #f0a43a; --c-re: #c0507c; --c-ta: #8a8f99; --c-gr: #7b6cc9;
+  --c-sa: #4aa3df; --c-st: #7cc576; --c-pl: #f0a43a; --c-re: #c0507c; --c-ta: #e53935; --c-gr: #7b6cc9;
   --radius: 14px; --shadow: 0 1px 3px rgba(20, 40, 10, .12);
 }
 @media (prefers-color-scheme: dark) {
@@ -82,7 +82,7 @@ label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 3
 .tip-list li { margin: .3em 0; }
 
 .minibar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-top: 4px; }
-.minibar i { height: 8px; border-radius: 2px; background: var(--surface2); display: block; }
+.minibar i { height: 12px; border-radius: 2px; background: var(--surface2); display: block; }
 .minibar i.on-sa { background: var(--c-sa); } .minibar i.on-st { background: var(--c-st); }
 .minibar i.on-pl { background: var(--c-pl); } .minibar i.on-re { background: var(--c-re); }
 .minibar i.on-ta { background: var(--c-ta); } .minibar i.on-gr { background: var(--c-gr); }
@@ -95,8 +95,8 @@ table.cal th, table.cal td { border-bottom: 1px solid var(--line); padding: 3px 
 table.cal th { background: var(--surface2); position: sticky; top: 0; font-weight: 600; }
 table.cal th.cur, table.cal td.cur { background: rgba(46, 125, 50, .09); }
 table.cal td.name { text-align: left; white-space: nowrap; padding-left: 6px; position: sticky; left: 0; background: var(--surface); font-weight: 600; cursor: pointer; }
-.cell { display: flex; flex-direction: column; gap: 2px; padding: 1px; min-height: 18px; justify-content: center; }
-.cell i { display: block; height: 5px; border-radius: 3px; }
+.cell { display: flex; flex-direction: row; gap: 1px; padding: 1px; min-height: 22px; justify-content: center; }
+.cell i { display: block; flex: 1; height: 16px; border-radius: 2px; }
 .cell .sa { background: var(--c-sa); } .cell .st { background: var(--c-st); } .cell .pl { background: var(--c-pl); }
 .cell .re { background: var(--c-re); } .cell .ta { background: var(--c-ta); } .cell .gr { background: var(--c-gr); }
 
@@ -1854,6 +1854,106 @@ const FAB = [
       'Vérifier le séchage : les fruits doivent être souples et sans jus apparent quand on les presse ; les légumes cassants et secs. Laisser refroidir, puis ranger en bocaux hermétiques et conditionner au sec.'],
     conseils: ['Température idéale dans le caisson : 45 à 60 °C. Au-dessus de 65 °C, la surface durcit et l’intérieur reste humide : ouvrir un peu la sortie d’air.', 'Préparer les produits : laver, trancher en tranches de 3 à 5 mm. Pommes et poires : tremper 5 minutes dans de l’eau citronnée pour qu’elles ne noircissent pas. Tomates : couper en deux, retirer les graines, saler légèrement.', 'Herbes aromatiques (thym, romarin, menthe, origan, sauge) : séchage en 1 jour, à l’ombre du caisson (couvrir d’un tissu fin) pour garder l’arôme.', 'Champignons : uniquement des espèces comestibles certaines. Séchage 1 à 2 jours ; vérifier avec un pharmacien mycologue.', 'Ne pas sécher par temps pluvieux ou humide (humidité de l’air supérieure à 80 %) : les produits moisissent. Un séchage de 2 jours, avec rentrée des clayettes la nuit, est parfaitement possible.', 'Conservation après séchage : bocaux en verre bien secs, rangés à l’abri de la lumière ; contrôler après 48 h : de la buée = séchage insuffisant, il faut remettre au séchoir.', 'Nettoyer les clayettes à l’eau chaude vinaigrée entre deux séries ; sécher le séchoir au soleil porte ouverte en fin de saison.'] }
 ];
+
+</script>
+  <script>
+/* Aquaculture (élevage de poissons) et hydroculture (cultures sans terre) :
+   modules à placer dans le jardin, plans de fabrication, guide.
+   Les chiffres sont des ordres de grandeur couramment admis (FAO, guides d'aquaponie) : toujours ajuster à votre installation. */
+const HYDRO = [
+  { id: 'bassin', nom: 'Bassin à poissons', emoji: '🐟', kind: 'aqua', w: 2, l: 3, cap: 0, plantes: [], schema: 'bassinCoupe2d', fab: 'bassin-poissons',
+    resume: 'Un bassin d’élevage ou d’ornement empoissonné (carpes, tanches, gardons, truites en eau fraîche) qui fournit des poissons et surtout une eau riche en nutriments pour arroser les planches.',
+    eau: '5 400 L (3 × 2 × 0,9 m)', energie: 'Pompe/aérateur 10 à 30 W', cout: '300 à 900 €',
+    avantages: ['Eau de bassin = excellent engrais liquide pour le potager', 'Réserve d’eau de secours et micro-habitat pour grenouilles et libellules', 'Quelques kilos de poisson et un jardin vivant'],
+    limites: ['Risque de noyade : clôture ou grille obligatoire avec de jeunes enfants', 'Quantité de poissons limitée (5 à 10 kg par m³ sans aération forte)', 'Réglementation à vérifier avant d’empoissonner'],
+    entretien: ['Chaque jour : nourrir une fois (ce que les poissons mangent en 5 minutes), regarder les poissons', 'Chaque semaine : retirer les feuilles, contrôler le niveau, vérifier la pompe', 'Au printemps et à l’automne : nettoyer le préfiltre, retirer la vase excédentaire'] },
+  { id: 'media', nom: 'Aquaponie : bac à média', emoji: '🐟🌱', kind: 'aquaponie', w: 1.2, l: 3.4, cap: 24, plantes: ['tomate', 'poivron', 'concombre', 'blette', 'chou-kale', 'salade', 'basilic', 'persil', 'menthe', 'ciboulette', 'coriandre'], schema: 'aquaMedia3d', fab: 'aquaponie-media',
+    resume: 'Les poissons nourrissent les plantes et les plantes épurent l’eau des poissons. Le bac à média (billes d’argile) filtre, héberge les bactéries et porte les plantes : le système aquaponique le plus simple pour débuter.',
+    eau: '≈ 1 000 L de bassin + 2 lits de 150 L', energie: 'Pompe 25 à 40 W (≈ 50 €/an)', cout: '400 à 900 €',
+    avantages: ['Un seul système donne poissons + légumes, sans engrais', 'Très robuste : le média filtre et tamponne', 'Convient aux plantes à fruits (tomate, poivron, concombre)'],
+    limites: ['Cycle de démarrage de 4 à 6 semaines avant les premiers poissons nombreux', 'Pas d’insecticide ni de cuivre : les poissons y sont sensibles', 'Dépend du courant (secours : air-pump à pile ou solaire)'],
+    entretien: ['Chaque jour : nourrir les poissons, contrôler le débit, le niveau et la température', 'Chaque semaine : mesurer pH, ammoniaque, nitrites, nitrates ; retirer les plantes mortes', 'Chaque mois : rincer le préfiltre, compléter en fer chélaté, contrôler le siphon'] },
+  { id: 'nft', nom: 'Hydroponie NFT (gouttières)', emoji: '💧', kind: 'hydro', w: 1, l: 3.2, cap: 48, plantes: ['salade', 'epinard', 'blette', 'mache', 'basilic', 'persil', 'menthe', 'ciboulette', 'coriandre', 'aneth', 'chou-kale'], schema: 'nft3d', fab: 'hydro-nft',
+    resume: 'Un mince film de solution nutritive circule en continu dans des gouttières légèrement inclinées : les racines y baignent à moitié et respirent à moitié. Idéal pour salades, herbes et jeunes pousses.',
+    eau: '≈ 60 L de solution (bac de 40 L + gouttières)', energie: 'Pompe 15 à 25 W', cout: '150 à 400 €',
+    avantages: ['Très économe en eau et en place (4 gouttières sur 3 m²)', 'Récolte propre, rapide (salade en 4 à 6 semaines), sans désherbage', 'Facile à surélever : travail sans se baisser'],
+    limites: ['Dépend de la pompe : sans circulation, les racines sèchent en quelques heures', 'Convient mal aux grosses plantes à fruits', 'Demande de mesurer le pH et la conductivité (EC)'],
+    entretien: ['Chaque jour : vérifier que l’eau coule dans chaque gouttière, niveau du bac', 'Chaque semaine : mesurer pH (5,8 à 6,3) et EC, compléter en solution', 'Toutes les 2 à 3 semaines : vidanger et renouveler la solution, rincer les gouttières'] },
+  { id: 'dwc', nom: 'Hydroponie en bac à radeau (DWC)', emoji: '🥬', kind: 'hydro', w: 1.2, l: 1.2, cap: 36, plantes: ['salade', 'epinard', 'blette', 'mache', 'basilic', 'persil', 'menthe', 'coriandre', 'aneth', 'ciboulette'], schema: 'dwc3d', fab: 'hydro-dwc',
+    resume: 'Les plantes flottent sur un panneau de polystyrène posé sur un bac d’eau nutritive, les racines plongent dans l’eau aérée par un diffuseur. Le module le plus simple et le plus productif pour les salades et les herbes.',
+    eau: '≈ 250 L (1,2 × 1,2 × 0,2 m)', energie: 'Pompe à air 5 à 10 W', cout: '60 à 180 €',
+    avantages: ['Construction très simple', 'Grande réserve d’eau : stable en cas de coupure de courant courte', 'Récolte continue de salades en remplaçant les plantes une à une'],
+    limites: ['Eau à garder sous 22 °C (été : ombrage, bac isolé)', 'Aération indispensable : sans bulles, pourriture des racines', 'Peu adapté aux plantes hautes ou lourdes'],
+    entretien: ['Chaque jour : vérifier que l’air bulle, regarder les racines (blanches = saines)', 'Chaque semaine : pH 5,8 à 6,3, EC, niveau à compléter', 'Toutes les 3 semaines : renouveler la solution'] },
+  { id: 'kratky', nom: 'Hydroponie passive Kratky', emoji: '🪣', kind: 'hydro', w: 0.6, l: 1.2, cap: 18, plantes: ['salade', 'epinard', 'blette', 'basilic', 'persil', 'menthe', 'coriandre', 'ciboulette'], schema: 'kratky2d', fab: 'hydro-kratky',
+    resume: 'Sans pompe ni électricité : les plantes sont posées sur un bac de solution nutritive ; en pompant l’eau, le niveau baisse et laisse une lame d’air pour les racines supérieures. Parfait pour apprendre.',
+    eau: '3 bacs de 15 L', energie: 'Aucune', cout: '15 à 40 €',
+    avantages: ['Aucun courant, aucun entretien quotidien', 'Coût minimal, recyclage de bacs et de seaux', 'Idéal pour la cuisine ou le balcon'],
+    limites: ['Une récolte par remplissage (cycle salade ≈ 5 semaines)', 'Plantes de petite taille uniquement', 'Bac opaque obligatoire (sinon algues)'],
+    entretien: ['Remplir une fois à la plantation ; ne plus ajouter d’eau après 2 semaines, pour garder la lame d’air', 'Contrôler une fois par semaine l’état des feuilles', 'Récolter, rincer le bac, recommencer'] },
+  { id: 'tour', nom: 'Tour hydroponique verticale', emoji: '🗼', kind: 'hydro', w: 0.6, l: 0.6, cap: 30, plantes: ['salade', 'basilic', 'persil', 'ciboulette', 'menthe', 'coriandre', 'epinard'], schema: 'tour3d', fab: 'hydro-tour',
+    resume: 'Une colonne verticale de pots où la solution nutritive ruisselle du haut vers le bas : jusqu’à 30 plants sur 0,36 m² au sol. Idéale à la porte de la cuisine pour herbes et salades.',
+    eau: '≈ 40 L', energie: 'Pompe 15 à 25 W', cout: '80 à 250 €',
+    avantages: ['Densité maximale sur très peu de surface', 'Les herbes sont à portée de main de la cuisine', 'Fait de la place pour d’autres cultures'],
+    limites: ['Poids et prise au vent : fixer au sol', 'Plantes du haut mieux exposées que celles du bas : permuter', 'Toujours dépendante de la pompe'],
+    entretien: ['Chaque jour : vérifier que l’eau ruisselle en haut', 'Chaque semaine : pH, EC, niveau du bac', 'Toutes les 2 semaines : vidange et rinçage du bac'] }
+];
+
+const HYDRO_BY = Object.fromEntries(HYDRO.map(m => [m.id, m]));
+const HYDRO_KINDS = { aqua: 'Aquaculture', aquaponie: 'Aquaponie', hydro: 'Hydroponie' };
+
+/* Plans de fabrication (ajoutés à la liste des plans) */
+FAB.push(
+  { id: 'bassin-poissons', nom: 'Bassin à poissons sécurisé', emoji: '🐟', niveau: 'Moyen', duree: '2 jours', cout: '300 à 900 €', schema: null,
+    resume: 'Un bassin enterré de 3 × 2 m à bords en pente douce et zone profonde, avec préfiltre, pompe et grille de sécurité : poissons, réserve d’eau et engrais liquide pour le potager.',
+    dims: '3 × 2 m en surface · profondeur 0,9 m (zone profonde 1,0 × 1,0 m) · pente douce de 30° sur un côté · volume ≈ 5 m³ · grille de sécurité à 5 cm sous l’eau ou clôture de 1,10 m',
+    materiel: ['Bâche EPDM de 1,0 à 1,2 mm (≈ 4,5 × 3,5 m) + feutre de protection dessous et dessus', 'Sable de lit de 5 cm', 'Pierres plates pour le bord', 'Pompe immergée de 3 000 à 5 000 L/h avec préfiltre mousse', 'Pompe à air ou aérateur à membrane de 5 à 10 W avec diffuseur', 'Plantes d’eau : joncs, iris d’eau, nénuphar, plantes oxygénantes (élodée, cératophylle)', 'Grille galvanisée ou treillis soudé 5 × 5 cm sur cadre (sécurité enfants)', 'Test de pH, ammoniaque et nitrites'],
+    etapes: ['Choisir un emplacement mi-ombragé (au moins 4 h de soleil, éviter les arbres à feuilles tombantes), loin des réseaux, avec accès au courant protégé par un disjoncteur différentiel 30 mA.', 'Tracer le contour à la corde, puis creuser en étages : étagère plantée à 20 cm, palier à 50 cm, fosse profonde de 0,9 m au centre. Garder une pente de 30° sur un côté pour la faune (sortie des animaux).', 'Régler les bords parfaitement à niveau avec un niveau à bulle et une règle.', 'Tapisser de 5 cm de sable, poser le feutre, puis déployer la bâche EPDM sans la tendre ; la laisser s’assouplir au soleil.', 'Remplir lentement (de préférence avec de l’eau de pluie), poser les pierres de bordure sur la bâche en laissant un débord de 15 cm.', 'Installer la pompe sur un support de brique à mi-profondeur avec préfiltre, et le diffuseur d’air au point le plus profond.', 'Poser la grille de sécurité à 5 cm sous la surface ou une clôture de 1,10 m avec portillon verrouillable.', 'Planter les plantes d’eau (1 pot par m²), attendre 2 à 3 semaines que l’eau s’équilibre, mesurer le pH (7 à 8) et l’ammoniaque.', 'Introduire les poissons progressivement : mettre le sac 30 minutes à la surface, puis ajouter de l’eau du bassin par petites quantités avant de les relâcher.'],
+    conseils: ['Densité de départ : 3 à 5 kg de poisson par m³ ; n’augmentez pas sans aération renforcée.', 'Choisissez des espèces adaptées à votre région : carpe, tanche, gardon, rotengle en eau tempérée ; truite arc-en-ciel seulement si l’eau reste sous 18 °C et très oxygénée.', 'Ne jamais relâcher dans la nature des poissons du bassin ni importer d’espèces non autochtones sans autorisation.', 'Un plan d’eau peut être soumis à déclaration (prélèvement, rejet, empoissonnement) : renseignez-vous auprès de la mairie et de la DDT avant de commencer.', 'L’eau du bassin peut arroser directement les planches : riche en azote et potassium, elle remplace une partie des engrais.', 'Hiver : laisser un trou dans la glace (ballon flottant ou aérateur), ne pas nourrir sous 8 °C.', 'Sécurité : un enfant peut se noyer dans 10 cm d’eau. Grille ou clôture avec portillon sont obligatoires si de jeunes enfants fréquentent le jardin.'] },
+  { id: 'aquaponie-media', nom: 'Aquaponie : bac à poissons et lits de culture', emoji: '🐟', niveau: 'Moyen', duree: '2 à 3 jours', cout: '400 à 900 €', schema: null,
+    resume: 'Une cuve IBC de 1 000 L (poissons) alimente deux lits de culture en billes d’argile, qui vident l’eau par un siphon de marée ; l’eau purifiée retourne aux poissons. Pas d’engrais : les déjections nourrissent les plantes.',
+    dims: 'Cuve poissons ≈ 1,0 × 1,2 m (IBC de 1 000 L, hauteur 1,0 m) · 2 lits de culture 1,2 × 1,0 m, profondeur 30 cm, posés à 1,0 m du sol · débit de la pompe ≈ 1 000 L/h · emprise 1,2 × 3,4 m',
+    materiel: ['1 cuve IBC de 1 000 L propre (jamais ayant contenu des produits chimiques) ; 1 IBC supplémentaire coupé en deux dans la hauteur pour les 2 lits de culture de 30 cm', 'Billes d’argile expansée 8–16 mm, ≈ 0,7 m³ (bien rincées)', 'Pompe immergée de 800 à 1 200 L/h (hauteur de refoulement 1,5 m)', '2 siphons à cloche (tuyau PVC 32 mm) et tubes d’alimentation en PEHD 25 mm', 'Bidon ou structure en bois ou métal pour porter les lits à 1,0 m', 'Aérateur à air avec 2 diffuseurs', 'Poissons (20 à 30 pour 1 000 L en démarrage), granulés adaptés', 'Chélate de fer, test pH / NH₃ / NO₂ / NO₃, thermomètre', 'Peinture noire opaque ou bâche pour cacher la lumière sur la cuve (pas d’algues)'],
+    etapes: ['Placer la cuve sur un sol bien plan, à mi-ombre en été, abri des vents violents, avec protection hors gel si besoin.', 'Construire la structure qui porte les 2 lits de culture à 1,0 m, à côté de la cuve : elle doit supporter ≈ 400 kg chacun (billes + eau).', 'Poser les lits de culture, y installer les siphons à cloche : le lit se remplit jusqu’à 5 cm sous le niveau du média puis se vide d’un coup (flux et reflux).', 'Relier la pompe à la cuve par un tuyau qui monte vers les lits ; chaque lit est alimenté par un robinet de réglage.', 'Faire revenir l’eau des lits à la cuve par gravité par un tuyau de 40 mm à pente continue.', 'Remplir de billes lavées ; remplir la cuve en eau déchlorée (laisser dégazer 48 h ou utiliser de l’eau de pluie).', 'Cycler 4 à 6 semaines avec un peu de nourriture (sans poissons ou avec 3 à 5 poissons) : le pic d’ammoniaque puis de nitrites doit retomber à zéro, les nitrates monter.', 'Planter des salades et herbes d’abord ; ajouter des plantes à fruits après 2 mois.', 'Introduire les poissons progressivement jusqu’à 10 à 20 kg par m³, vérifier l’eau chaque jour la première semaine.'],
+    conseils: ['Ratio d’alimentation de départ : 60 à 100 g de granulés par m² de lit et par jour (à ajuster).', 'Température : truite < 18 °C ; carpe, tanche, gardon 10 à 25 °C ; tilapia ≥ 22 °C (serre chauffée, réglementation stricte).', 'pH : viser 6,5 à 7,0 (compromis poissons, plantes et bactéries) ; baisser avec un peu d’acide phosphorique, monter avec du carbonate de calcium.', 'Carences fréquentes : fer (feuilles jaunes), potassium, calcium : compléter avec chélate de fer et carbonate de potassium ou de calcium, jamais d’engrais du commerce.', 'Aucun insecticide ni fongicide chimique : filets anti-insectes, auxiliaires, coccinelles ; Bacillus thuringiensis est toléré.', 'Sans courant, les poissons meurent en quelques heures : prévoir une pompe à air sur pile ou panneau solaire.', 'Disjoncteur différentiel 30 mA et prises étanches (IP65) obligatoires à proximité de l’eau.'] },
+  { id: 'hydro-nft', nom: 'Hydroponie NFT : table à 4 gouttières', emoji: '💧', niveau: 'Moyen', duree: '1 journée', cout: '150 à 400 €', schema: null,
+    resume: 'Un bac de 40 L, une petite pompe et 4 gouttières de 3 m inclinées de 1 à 2 % : la solution nutritive y circule en film mince. Capacité : 48 salades ou herbes.',
+    dims: '4 gouttières de 3 m (largeur 10 cm) espacées de 25 cm · pente 1 à 2 % (3 à 6 cm sur 3 m) · trous de 5 cm tous les 25 cm (12 plants par gouttière) · hauteur de travail 90 cm · bac de 40 L · emprise 1,0 × 3,2 m',
+    materiel: ['4 gouttières PVC de 100 mm ou gouttières NFT du commerce de 3 m, avec bouchons d’extrémité', 'Structure bois ou métal de 90 cm de haut, avec tasseau inclinable', 'Bac opaque de 40 L (poubelle foncée ou bac de maçon) + couvercle', 'Pompe de 600 à 1 000 L/h (≈ 15 W) avec réducteur de débit', 'Tuyau 16 mm, 4 raccords en T ou une rampe, 4 robinets de réglage', 'Paniers de culture de 50 mm et laine de roche ou fibre de coco', 'Solution nutritive hydroponique 2 composants, pH-mètre, mesureur d’EC', 'Programmateur (mode continu conseillé en été)'],
+    etapes: ['Construire le support à 90 cm de haut, avec une pente réglable de 1 à 2 % (3 à 6 cm sur 3 m), plus bas du côté de retour au bac.', 'Percer chaque gouttière avec une scie cloche de 50 mm, centres espacés de 25 cm, en laissant 20 cm aux extrémités.', 'Bloquer l’extrémité haute avec un bouchon percé d’un tuyau d’alimentation de 16 mm ; laisser l’extrémité basse ouverte vers une gouttière collectrice ou directement dans le bac.', 'Placer le bac sous le point bas, y installer la pompe, relier au tuyau principal et aux 4 arrivées avec robinets.', 'Remplir le bac de solution à 1,2 mS/cm d’EC pour les salades et à pH 5,8 à 6,3, puis lancer la pompe et régler 1 à 2 L/min par gouttière.', 'Semer en cubes de laine de roche ou de coco, repiquer dans les paniers quand les racines sortent du cube (2 à 3 semaines).', 'Contrôler que le film d’eau couvre le bas de la gouttière sans noyer le collet des plantes.', 'Vérifier les fuites, le niveau du bac et l’EC chaque jour la première semaine.'],
+    conseils: ['Débit trop fort = racines noyées ; trop faible = zones sèches et bouchons de racines.', 'Gouttières peintes en blanc ou couvertes d’un film réfléchissant : évite la surchauffe et les algues.', 'EC : 0,8 à 1,2 mS/cm pour les herbes, 1,2 à 1,8 pour salades, 2,0 à 3,0 pour les plantes à fruits (non adaptées au NFT).', 'Température de la solution : sous 22 °C. Enterrer ou isoler le bac l’été.', 'Tous les deux à trois semaines, renouveler la solution. Ne la jetez pas : elle peut arroser des planches (diluer de moitié).', 'En cas de coupure de courant de plus de 2 heures en été, arroser à la main avec de l’eau claire.'] },
+  { id: 'hydro-dwc', nom: 'Bac à radeau (culture en eau profonde)', emoji: '🥬', niveau: 'Facile', duree: '3 heures', cout: '60 à 180 €', schema: null,
+    resume: 'Un bac de 1,2 × 1,2 m rempli de 20 cm de solution nutritive, un radeau de polystyrène percé de trous, une pompe à air : 36 salades ou herbes qui poussent sans terre.',
+    dims: 'Bac 1,2 × 1,2 m profondeur 25 cm (eau : 20 cm ≈ 290 L) · radeau en polystyrène extrudé de 3 cm, 36 trous de 5 cm à 20 cm d’écartement · diffuseur d’air 15 cm',
+    materiel: ['Bac étanche 1,2 × 1,2 m de 25 à 30 cm de profondeur (bâche EPDM dans un cadre bois, ou bac de maçon, ou cuve coupée)', 'Panneau de polystyrène extrudé de 3 cm (qualité alimentaire/non traité au feu), ou plaque de PVC expansé', 'Pompe à air 5 à 10 W et 2 diffuseurs', 'Paniers de culture 50 mm et substrat (billes d’argile, laine de roche, fibre de coco)', 'Solution nutritive pour légumes-feuilles', 'Peinture blanche ou bâche blanche pour la face supérieure du radeau', 'pH-mètre, mesureur d’EC'],
+    etapes: ['Choisir un emplacement à l’abri du plein soleil l’été (ombre l’après-midi) et du vent.', 'Monter le cadre en bois sur un sol bien plan ; poser la bâche en l’enfonçant dans les angles.', 'Remplir à 20 cm avec de l’eau de pluie ou du robinet laissée 24 h à l’air.', 'Découper le radeau aux dimensions intérieures −1 cm et percer 36 trous de 50 mm à 20 cm d’écartement ; peindre la face haute en blanc.', 'Installer les diffuseurs d’air au fond : les bulles doivent être visibles sur toute la surface.', 'Ajouter la solution nutritive (EC 1,2 à 1,6 mS/cm pour les salades) et ajuster le pH à 5,8 à 6,3.', 'Repiquer les plants en cubes de culture dans les paniers : le bas du cube doit toucher l’eau.', 'Contrôler chaque semaine, remplacer les plantes récoltées par de nouvelles pousses pour une production continue.'],
+    conseils: ['Racines blanches et fermes = saines ; brunes et visqueuses = manque d’oxygène ou eau trop chaude.', 'Un couvercle ou un film noir sous le radeau évite la lumière et les algues.', 'Compléter régulièrement avec de l’eau : les plantes absorbent près d’1 L par plante et par semaine.', 'Pour les herbes, utilisez une EC plus basse (0,8 à 1,2).', 'Ne jamais utiliser de bois traité autoclave ni de bâche non alimentaire.'] },
+  { id: 'hydro-kratky', nom: 'Kratky : hydroponie sans pompe', emoji: '🪣', niveau: 'Facile', duree: '1 heure', cout: '15 à 40 €', schema: null,
+    resume: 'Un bac opaque de 15 L, un couvercle percé, des paniers de culture : la plante boit, le niveau baisse, une lame d’air se forme et nourrit les racines. Aucun courant.',
+    dims: 'Bac opaque de 60 × 40 cm, profondeur 20 cm (≈ 15 L de solution), 6 trous de 5 cm à 15 cm d’écartement pour des laitues, ou 1 trou pour une plante à fruit dans un seau de 20 L',
+    materiel: ['3 bacs opaques avec couvercle (60 × 40 × 20 cm environ) ou seaux de 20 L', 'Paniers de culture de 50 mm', 'Cubes de laine de roche ou de coco, plants de salade ou d’herbes', 'Solution nutritive (2 parties)', 'pH-mètre ou bandelettes', 'Ruban adhésif noir ou peinture opaque'],
+    etapes: ['Percer les couvercles de 6 trous de 50 mm, à 15 cm d’écartement.', 'Rendre le bac opaque : peinture noire ou ruban, sinon les algues se développent.', 'Préparer la solution (EC 1,0 à 1,4) et pH 5,8 à 6,3 ; remplir de façon que l’eau soit à 1 cm sous le fond des paniers.', 'Insérer les plants dans les cubes et les paniers : seule la base du cube touche l’eau.', 'Poser les bacs dans un endroit lumineux, à 15 à 22 °C.', 'N’ajouter de l’eau qu’au début ; laisser le niveau descendre pour créer la lame d’air.', 'Récolter les salades à 5 ou 6 semaines ; rincer et recommencer.'],
+    conseils: ['Évitez le plein soleil direct : l’eau surchauffe.', 'Pour une tomate-cerise, utilisez un seau de 20 L et complétez le niveau à la floraison.', 'Les herbes (basilic, menthe) réussissent très bien.', 'Remplacer l’eau en cas d’odeur ou de racines brunes.'] },
+  { id: 'hydro-tour', nom: 'Tour hydroponique verticale', emoji: '🗼', niveau: 'Moyen', duree: '1 journée', cout: '80 à 250 €', schema: null,
+    resume: 'Une colonne verticale de 1,6 m alimentée en solution nutritive par le haut : 30 plants (herbes, salades, fraisiers) sur 0,36 m² au sol.',
+    dims: 'Colonne de 1,6 m de haut, diamètre 16 cm · 6 étages de 5 pots de 50 mm tournés tous les 72° · bac de 40 L de 0,6 × 0,6 m · emprise 0,6 × 0,6 m',
+    materiel: ['Tuyau PVC d’évacuation de diamètre 125 à 160 mm, longueur 1,6 m', 'Bac opaque de 40 L avec couvercle', 'Pompe de 600 à 1 000 L/h avec réducteur de débit', 'Tube d’alimentation de 16 mm jusqu’en haut de la colonne et pommeau de distribution', 'Paniers de culture 50 mm, billes d’argile, laine de roche', 'Poteau ou mât de maintien avec haubans ou scellement', 'Solution nutritive, pH-mètre, EC-mètre'],
+    etapes: ['Tracer 6 étages tous les 22 cm ; marquer 5 trous par étage tournés de 72°.', 'Percer chaque trou à la scie cloche de 50 mm, incliné de 20° vers le haut pour retenir le panier.', 'Fermer le bas de la colonne et le placer dans le bac avec une ouverture de vidange de 4 cm.', 'Installer la pompe dans le bac, le tube de 16 mm monte au centre de la colonne jusqu’à un pommeau percé.', 'Fixer la colonne à un support rigide (prise au vent).', 'Remplir le bac de solution (pH 5,8 à 6,3, EC 1,2), tester le ruissellement : il doit toucher tous les étages.', 'Repiquer de petits plants : herbes et fraisiers en haut, salades en bas.', 'Programmer la pompe : 15 minutes toutes les heures le jour, arrêt la nuit ; en été, 15 minutes toutes les 30 minutes.'],
+    conseils: ['Chaque semaine, tourner la tour d’un quart de tour pour une lumière équitable.', 'Orienter plein sud, à l’abri du vent.', 'Contrôler que les pots du haut ne s’assèchent pas : augmenter la durée de pompage.', 'Compléter régulièrement le niveau d’eau du bac.', 'Éviter les plantes lourdes ou grimpantes.'] }
+);
+
+/* Guide général : principes, cycle, paramètres, espèces, réglementation, sécurité */
+const EAU_GUIDE = {
+  intro: 'L’<strong>hydroculture</strong> (ou hydroponie) fait pousser des plantes sans terre dans une solution d’eau et de nutriments. L’<strong>aquaculture</strong> élève des poissons. Leur association, l’<strong>aquaponie</strong>, utilise les déjections des poissons comme engrais pour les plantes ; les plantes épurent l’eau qui retourne aux poissons. Pour une famille de 5, ces modules sont un <strong>complément</strong> du potager (salades, herbes, quelques tomates, un peu de poisson) et non un remplacement : la terre reste la base de l’autosuffisance.',
+  methodes: [['Aquaculture (bassin)', 'Poissons + eau', 'Facile', 'Poisson, eau d’arrosage fertile'], ['Aquaponie (média)', 'Poissons + plantes', 'Moyen', 'Poisson + légumes feuilles et fruits'], ['NFT (gouttières)', 'Plantes seules', 'Moyen', 'Salades, herbes, jeunes pousses'], ['Radeau (DWC)', 'Plantes seules', 'Facile', 'Salades, herbes'], ['Kratky', 'Plantes seules', 'Très facile', 'Salades, herbes, petite culture'], ['Tour verticale', 'Plantes seules', 'Moyen', 'Herbes et salades sur peu de place']],
+  azote: ['Les poissons produisent de l’ammoniac (NH₃/NH₄⁺), toxique.', 'Les bactéries Nitrosomonas le transforment en nitrites (NO₂⁻), toujours toxiques.', 'Les bactéries Nitrobacter transforment les nitrites en nitrates (NO₃⁻), peu toxiques et utilisés par les plantes.', 'Le « cyclage » du système dure 4 à 6 semaines : ammoniaque puis nitrites montent, puis retombent à 0 tandis que les nitrates apparaissent.'],
+  params: [['pH', 'Aquaponie 6,5 à 7,0 · hydroponie 5,8 à 6,3', 'Mesurer chaque semaine'], ['Ammoniaque (NH₃/NH₄⁺)', '0 mg/L (au-dessus de 0,5 : agir)', 'Réduire la nourriture, changer 30 % de l’eau'], ['Nitrites (NO₂⁻)', '0 mg/L', 'Idem, ajouter de l’aération'], ['Nitrates (NO₃⁻)', '5 à 150 mg/L en aquaponie', 'Au-dessus de 150 : ajouter des plantes'], ['Oxygène dissous', 'Plus de 5 mg/L', 'Aérer, surtout l’été'], ['Température de l’eau', 'Poissons : voir espèces · solution hydroponique 18 à 22 °C', 'Ombrager, isoler'], ['EC (conductivité)', 'Herbes 0,8–1,2 · salades 1,2–1,8 · fruits 2,0–3,0 mS/cm', 'Compléter la solution']],
+  poissons: [['Truite arc-en-ciel', 'Eau fraîche, moins de 18 °C et très oxygénée', 'Exigeante, bonne chair, croissance en 12 mois environ'], ['Carpe commune / koï', '4 à 28 °C', 'Très robuste, croissance lente (2 à 3 ans pour 1 à 2 kg)'], ['Tanche', '5 à 27 °C', 'Robuste, nettoie le fond, croissance lente'], ['Gardon, rotengle', '4 à 26 °C', 'Rustiques, petits : pour bassin d’ornement ou pour l’eau d’arrosage'], ['Perche', '8 à 24 °C', 'Carnivore : aliments spécifiques, cannibalisme possible'], ['Tilapia', '22 à 30 °C', 'Croissance rapide (6 à 8 mois), exige serre chauffée ; espèce non autochtone, jamais de rejet']],
+  plantes: [['Excellentes', 'Salades, épinards, blettes, mâche, basilic, persil, menthe, coriandre, ciboulette, aneth, chou kale, fraisiers'], ['Bonnes (aquaponie/bac profond)', 'Tomates, poivrons, concombres, courgettes (supports et bacs profonds, besoin en potassium)'], ['À éviter', 'Pommes de terre, carottes, oignons, maïs, arbres : racines ou gabarit incompatibles']],
+  regles: ['Disjoncteur différentiel 30 mA et prises étanches IP65 près de l’eau.', 'Grille de sécurité ou clôture avec portillon dès qu’il y a de jeunes enfants.', 'Aucun insecticide chimique ni cuivre dans un système avec poissons.', 'Lavez les légumes et mains après manipulation de l’eau des poissons ; ne pas utiliser sur des légumes consommés crus une eau non maîtrisée.', 'Réglementation (France) : un bassin ou un empoissonnement peut nécessiter une déclaration (prélèvement d’eau, plan d’eau, rejets). Renseignez-vous auprès de la mairie, de la DDT et de la fédération de pêche. La vente de poissons demande un statut spécifique. Ne jamais relâcher de poissons dans le milieu naturel. Je ne suis pas juriste : faites vérifier votre projet.', 'Culture hors-sol : elle n’est pas certifiée « bio » dans l’UE, ce qui n’empêche pas une démarche naturelle pour votre consommation familiale.'],
+  mixte: ['Récupérez l’eau du bassin ou la solution usagée (diluée de moitié) pour arroser les planches : engrais liquide gratuit.', 'Placez une tour ou un bac à radeau à la porte de la cuisine : les herbes et salades du quotidien sont à portée de main.', 'Gardez en terre les cultures qui occupent la place et le temps : pommes de terre, haricots, courges, racines.', 'Utilisez l’ombre du bassin ou d’une serre pour éviter la surchauffe de l’eau l’été.', 'Un panneau solaire de 100 à 200 W et une batterie peuvent alimenter une pompe de secours (à dimensionner par un professionnel).'],
+  saisons: [['Printemps', 'Cycler ou redémarrer le système, installer les plants, nettoyer les filtres'], ['Été', 'Ombrager, aérer, surveiller la température (moins de 22–25 °C), compléter l’eau tous les jours'], ['Automne', 'Récolter, réduire la nourriture des poissons sous 12 °C, retirer les feuilles'], ['Hiver', 'Ne pas nourrir sous 8 °C, hors-gel (aérateur, couvercle isolant), culture sous abri pour salades']]
+};
 
 </script>
   <script>
@@ -3864,12 +3964,15 @@ function rangeText(arr) {
 function isFruit(c) { return c.cat === 'fruit'; }
 
 function minibar(c) {
+  /* un mois avec plusieurs actions est partagé en bandes de couleur (ex. plantation orange + taille rouge) */
   let h = '<div class="minibar" aria-hidden="true">';
   for (let m = 1; m <= 12; m++) {
-    let cls = '';
-    if (isFruit(c)) cls = c.re.includes(m) ? 'on-re' : c.pl.includes(m) ? 'on-pl' : c.ta.includes(m) ? 'on-ta' : '';
-    else cls = c.re.includes(m) ? 'on-re' : c.pl.includes(m) ? 'on-pl' : c.st.includes(m) ? 'on-st' : c.sa.includes(m) ? 'on-sa' : '';
-    h += `<i class="${cls}"></i>`;
+    const k = [];
+    if (isFruit(c)) { if (c.pl.includes(m)) k.push('pl'); if (c.ta.includes(m)) k.push('ta'); if (c.re.includes(m)) k.push('re'); if (c.gr && c.gr.includes(m)) k.push('gr'); }
+    else { if (c.sa.includes(m)) k.push('sa'); if (c.st.includes(m)) k.push('st'); if (c.pl.includes(m)) k.push('pl'); if (c.re.includes(m)) k.push('re'); }
+    if (!k.length) h += '<i></i>';
+    else if (k.length === 1) h += `<i class="on-${k[0]}"></i>`;
+    else { const n = k.length; h += `<i style="background:linear-gradient(to right,${k.map((x, i) => `var(--c-${x}) ${Math.round(i * 100 / n)}% ${Math.round((i + 1) * 100 / n)}%`).join(',')})"></i>`; }
   }
   return h + '</div>';
 }
@@ -4196,26 +4299,36 @@ const Views = {
 
   /* ================== JARDIN ================== */
   planSVG(g) {
-    const emojis3 = (p, k) => (p.b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, 4).map((c, i) => { const cc = Logic.byId(c.cropId); return cc ? `<text x="${(p.x * k + 2).toFixed(1)}" y="${(p.y * k + 24 + i * 12).toFixed(1)}" font-size="10">${cc.emoji}</text>` : ''; }).join('');
-    const W = Math.max(1, Number(g.largeur) || 10), H = Math.max(1, Number(g.longueur) || 10);
-    const gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5)), off = gap;   // allées entre planches et autour du jardin
-    let x = off, y = off, rowH = 0; const placed = [];
-    for (const b of g.planches || []) {
-      const bw = Math.min(Math.max(0.3, Number(b.largeur) || 1), Math.max(0.3, W - 2 * off)), bh = Math.max(0.3, Number(b.longueur) || 1);
-      if (x + bw > W - off + 0.001 && x > off) { x = off; y += rowH + gap; rowH = 0; }
-      placed.push({ b, x, y, w: bw, h: bh }); x += bw + gap; rowH = Math.max(rowH, bh);
-    }
-    const totalH = Math.max(H, y + rowH + off);
-    const k = 320 / W, svgH = Math.max(80, totalH * k) + 16;
-    let s = `<svg class="plan" viewBox="0 0 320 ${svgH.toFixed(1)}" role="img" aria-label="Plan du jardin"><rect x="0.5" y="0.5" width="319" height="${(totalH * k - 1).toFixed(1)}" fill="#e9dcc0" stroke="#8a9a80" stroke-dasharray="4 3"/>`;
-    for (const p of placed) {
-      const emojis = (p.b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, 6).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; }).join('');
-      const large = p.w > 1.45;
-      s += `<g><rect x="${(p.x * k).toFixed(1)}" y="${(p.y * k).toFixed(1)}" width="${(p.w * k).toFixed(1)}" height="${(p.h * k).toFixed(1)}" rx="4" fill="#a5d6a7" fill-opacity=".85" stroke="${large ? '#e65100' : '#2e7d32'}" stroke-width="${large ? 2 : 1}"/>
-        ${(p.b.arrosage === 'oya' || p.b.arrosage === 'goutte') ? Irrig.overlay(Irrig.plan(p.b, g, p.b.arrosage), p.x * k, p.y * k, k, true) : ''}
-        ${(p.w * k < 60) ? `<text x="${(p.x * k + 2).toFixed(1)}" y="${(p.y * k + 10).toFixed(1)}" font-size="8" fill="#14340f">${esc(String(p.b.nom).split(' · ')[0].replace('Planche ', ''))}</text>${emojis3(p, k)}` : `<text x="${(p.x * k + 4).toFixed(1)}" y="${(p.y * k + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(p.b.nom)}</text>
-        <text x="${(p.x * k + 4).toFixed(1)}" y="${(p.y * k + 28).toFixed(1)}" font-size="13">${emojis}</text>`}</g>`;
-    }
+    Shape.ensure(g);
+    const gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5));
+    const pol = Shape.poly(g), bb = Shape.bbox(pol), W = Math.max(1, bb.x1), H = Math.max(1, bb.y1);
+    const k = 320 / W;
+    const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
+    const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    // planches hors du terrain : rangées sous le plan
+    const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
+    let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
+    for (const b of hors) { const [ex, ey] = [Math.min(b.largeur, W), b.longueur]; if (hx + ex > W + 0.001 && hx > 0) { hx = 0; hy += hrow + gap; hrow = 0; } horsPos.push({ b, x: hx, y: hy, w: ex, h: ey }); hx += ex + gap; hrow = Math.max(hrow, ey); }
+    const totalH = hors.length ? hy + hrow + gap : H;
+    const svgH = totalH * k + 18;
+    const outline = pol.map(p => `${(p[0] * k).toFixed(1)},${(p[1] * k).toFixed(1)}`).join(' ');
+    let s = `<svg class="plan" viewBox="0 0 320 ${svgH.toFixed(1)}" role="img" aria-label="Plan du jardin"><polygon points="${outline}" fill="#e9dcc0" stroke="#8a9a80" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    const bedSvg = (b, x, y, w, h, rot, isHors) => {
+      const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
+      const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
+      const px = x * k, py = y * k;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? '#b3e5fc' : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? '#0277bd' : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
+      const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
+      const lab = narrow
+        ? `<text x="${(px + 2).toFixed(1)}" y="${(py + 10).toFixed(1)}" font-size="8" fill="#14340f">${short(b)}</text>${em.slice(0, Math.max(1, Math.floor((h * k - 12) / 12))).map((e, i) => `<text x="${(px + 2).toFixed(1)}" y="${(py + 24 + i * 12).toFixed(1)}" font-size="10">${e}</text>`).join('')}`
+        : `<text x="${(px + 4).toFixed(1)}" y="${(py + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(b.nom)}</text><text x="${(px + 4).toFixed(1)}" y="${(py + 28).toFixed(1)}" font-size="13">${em.join('')}</text>`;
+      return `<g><g transform="${tr}">${body}</g>${lab}</g>`;
+    };
+    for (const b of (g.planches || []).concat(g.modules || [])) { if (b.hors) continue; const [ex, ey] = Shape.extent(b); s += bedSvg(b, b.x, b.y, ex, ey, b.rot || 0, false); }
+    for (const p of horsPos) s += bedSvg(p.b, p.x, p.y, p.w, p.h, 0, true);
+    if (hors.length) s += `<text x="2" y="${((H + gap) * k - 3).toFixed(1)}" font-size="9" fill="#c62828">⚠ Hors terrain (pas de place) :</text>`;
     s += `<text x="6" y="${(totalH * k + 12).toFixed(1)}" font-size="9" fill="#5d4037">Allées : ${Math.round(gap * 100)} cm (fond beige) · cadre orange : planche trop large pour récolter sans marcher dessus</text>`;
     return s + '</svg>';
   },
@@ -4230,7 +4343,7 @@ const Views = {
       const g = st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0];
       UI.gardenId = g.id; Layout.setYear(UI.gardenYear || new Date().getFullYear());
       if (st.jardins.length > 1) h += `<div class="chips">${st.jardins.map(j => `<span class="chip ${j.id === g.id ? 'active' : ''}" data-act="garden-select" data-id="${esc(j.id)}">${esc(j.nom)}</span>`).join('')}</div>`;
-      h += `<div class="card"><strong>${esc(g.nom)}</strong> <span class="muted small">· ${num(g.largeur)} × ${num(g.longueur)} m (${num(Math.round(g.largeur * g.longueur))} m²)</span>${Views.planSVG(g)}
+      h += `<div class="card"><strong>${esc(g.nom)}</strong> <span class="muted small">· ${Shape.FORMES[g.forme] || 'rectangle'} · ${num(g.largeur)} × ${num(g.longueur)} m (${num(Shape.surface(g))} m²)</span>${Views.planSVG(g)}${Views.horsAlerte(g)}
         <div class="btn-row"><button class="btn primary small" data-act="bed-new" data-gid="${esc(g.id)}">➕ Planche</button>
         <button class="btn small" data-act="garden-edit" data-gid="${esc(g.id)}">✏️ Modifier</button><button class="btn small" data-act="print-garden" data-gid="${esc(g.id)}">🖨️ Imprimer</button>
         <button class="btn small" data-act="garden-new">Nouveau jardin</button><button class="btn small danger" data-act="garden-del" data-id="${esc(g.id)}">Supprimer</button></div></div>`;
@@ -5503,6 +5616,236 @@ const Schemas = (() => {
 
 </script>
   <script>
+/* Schémas de l'aquaculture et de l'hydroculture (2D, 3D). Mêmes conventions que schemas.js. */
+(function () {
+  const { f, open, T, EM, R, L, E, poly, path, iso, pts, box, cyl, PLAST, WOOD, SOIL, dim, arrowDefs } = SV;
+  const gray = '#555', WATER = '#9ad0ec', WATER2 = '#6fb3da', DARK = '#33474f';
+  const mid = { a: 'middle' };
+  const arrow = (x1, y1, x2, y2, id, c) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c || '#2e7d32'}" stroke-width="2" marker-end="url(#${id})"/>`;
+  const dots = (x, y, w, h, n, c) => { let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${f(x + 4 + ((i * 37) % (w - 8)))}" cy="${f(y + 4 + ((i * 53) % (h - 8)))}" r="3" fill="${c}" opacity=".8"/>`; return s; };
+
+  /* ---- Bassin : coupe ---- */
+  Schemas.bassinCoupe2d = () => {
+    let s = open(320, 236, 'Coupe d’un bassin à poissons : zones, profondeur et sécurité') + arrowDefs('ba');
+    s += T(160, 14, 'Coupe du bassin (3 m de large, 0,9 m de profondeur)', { a: 'middle', s: 10, b: 1 });
+    s += R(10, 60, 300, 130, '#8d6e63', { op: 0.55 });
+    s += poly('30,60 91,95 110,123 200,123 212,74 240,74 240,60', WATER, '#33474f', 2.5);
+    s += L(30, 62, 240, 62, WATER2, 2);
+    s += L(30, 67, 240, 67, '#c62828', 2, 1) + T(248, 70, 'Grille de sécurité', { s: 8, c: '#c62828' }) + T(248, 80, 'à 5 cm sous l’eau', { s: 8, c: '#c62828' });
+    s += EM(110, 108, '🐟', 16) + EM(150, 100, '🐟', 14) + EM(175, 112, '🐟', 15);
+    s += EM(224, 66, '🌿', 14) + EM(232, 66, '🌿', 12);
+    s += R(142, 114, 24, 9, '#5d4037', { st: '#333' }) + T(154, 111, '', {}) + E(190, 119, 5, 3, '#fff', { op: 0.9, st: '#555' });
+    s += T(37, 50, 'Pente douce 30°', { s: 8, c: gray }) + T(37, 41, '(sortie des animaux)', { s: 8, c: gray });
+    s += T(222, 54, 'Étagère plantée 20 cm', { a: 'middle', s: 8, c: gray });
+    s += T(155, 156, 'Fosse profonde 0,9 m', { a: 'middle', s: 9, c: '#14340f' });
+    s += T(205, 138, 'diffuseur d’air', { s: 8, c: gray });
+    s += T(100, 138, 'pompe + préfiltre', { s: 8, c: gray });
+    s += dim(30, 176, 240, 176, '3 m en surface') + dim(262, 60, 262, 123, '0,9 m', { v: 1, dx: 6, a: 'start', dy: 3 });
+    s += T(160, 206, 'Bâche EPDM sur feutre et lit de sable 5 cm', { a: 'middle', s: 9, c: gray });
+    s += T(160, 220, 'Poissons : 3 à 5 kg par m³ au départ · jamais plus de 10 kg/m³', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Aquaponie à média : 3D ---- */
+  Schemas.aquaMedia3d = () => {
+    const P = iso(48, 78, 40); let s = open(320, 220, 'Aquaponie à bac média en 3D : cuve à poissons et deux lits de culture') + arrowDefs('aq');
+    s += box(P, 0, 0, 0, 1, 1.2, 1, PLAST);
+    s += poly(pts(P, [[0.05, 0.05, 1], [0.95, 0.05, 1], [0.95, 1.15, 1], [0.05, 1.15, 1]]), WATER, '#33474f', 0.5);
+    const bed = x0 => {
+      let b = '';
+      [[0.05, 0.05], [x0 + 1.1, 0.05], [0.05, 1.05], [x0 + 1.1, 1.05]].slice(0, 4).forEach(([lx, ly]) => { /* pieds */ });
+      for (const [lx, ly] of [[x0 + 0.05, 0.05], [x0 + 1.05, 0.05], [x0 + 0.05, 1.1], [x0 + 1.05, 1.1]]) b += box(P, lx, ly, 0, 0.06, 0.06, 0.7, WOOD);
+      b += box(P, x0, 0, 0.7, 1.15, 1.2, 0.3, PLAST);
+      b += poly(pts(P, [[x0 + 0.04, 0.04, 1], [x0 + 1.11, 0.04, 1], [x0 + 1.11, 1.16, 1], [x0 + 0.04, 1.16, 1]]), '#c9a56a', '#8d6e63', 0.5);
+      return b;
+    };
+    s += bed(1.3) + bed(2.5);
+    for (const [x, y, e] of [[1.5, 0.3, '🥬'], [1.9, 0.5, '🌿'], [1.6, 0.9, '🥬'], [2.1, 0.9, '🍅'], [2.7, 0.3, '🌿'], [3.1, 0.5, '🍅'], [2.8, 0.9, '🥬'], [3.2, 0.9, '🫑']]) { const p = P(x, y, 1.15); s += EM(p[0], p[1] - 4, e, 14); }
+    const fp = P(0.5, 0.6, 1); s += EM(fp[0] - 10, fp[1], '🐟', 13) + EM(fp[0] + 8, fp[1] + 3, '🐟', 11);
+    const a = P(0.95, 0.3, 0.9), b = P(1.3, 0.3, 1.1); s += arrow(a[0], a[1], b[0], b[1] - 12, 'aq');
+    s += T(30, 28, 'Cuve IBC 1 000 L', { s: 9, b: 1 }) + T(30, 39, 'poissons', { s: 9, c: gray });
+    s += T(168, 30, '2 lits de culture 30 cm', { s: 9, b: 1 }) + T(168, 41, 'billes d’argile + plantes', { s: 9, c: gray });
+    s += T(160, 192, 'Emprise 1,2 × 3,4 m · lits à 1,0 m du sol · pompe 1 000 L/h', { a: 'middle', s: 9, c: gray });
+    s += T(160, 206, 'Flèche verte : l’eau monte aux lits, puis retourne par gravité', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Aquaponie : coupe avec siphon ---- */
+  Schemas.aquaMedia2d = () => {
+    let s = open(320, 252, 'Coupe d’une aquaponie à bac média : pompe, siphon, retour') + arrowDefs('am');
+    s += T(160, 14, 'Le trajet de l’eau', { a: 'middle', s: 10, b: 1 });
+    s += R(14, 140, 88, 80, WATER, { st: DARK, sw: 3 }) + EM(44, 190, '🐟', 16) + EM(74, 170, '🐟', 14);
+    s += T(58, 232, 'Cuve poissons 1 000 L', { a: 'middle', s: 9, c: gray });
+    s += R(150, 70, 140, 50, '#e8d8b2', { st: DARK, sw: 3 }); for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) s += `<circle cx="${156 + i * 11.5 + (j % 2) * 5}" cy="${80 + j * 11}" r="4" fill="#d9a45b" stroke="#a9732f" stroke-width=".6"/>`;
+    s += L(150, 66, 150, 120, '#222', 3) + L(290, 66, 290, 120, '#222', 3);
+    s += EM(185, 56, '🥬', 16) + EM(225, 54, '🍅', 16) + EM(262, 56, '🌿', 16);
+    s += L(190, 120, 190, 132, '#555', 6) + R(184, 132, 12, 6, '#555');
+    s += L(255, 82, 255, 128, '#c62828', 6, 0) + E(255, 82, 10, 7, 'none', { st: '#c62828', sw: 2 });
+    s += T(262, 144, 'siphon à cloche', { s: 8, c: '#c62828' });
+    s += L(150, 73, 290, 73, WATER2, 1.5, 1) + T(220, 32, '- - - niveau max : 5 cm sous le média', { a: 'middle', s: 8, c: gray });
+    s += L(70, 170, 70, 100, '#2e7d32', 2) + L(70, 100, 160, 100, '#2e7d32', 2);
+    s += arrow(120, 100, 148, 100, 'am') + T(44, 120, 'pompe', { a: 'end', s: 9, b: 1 }) + T(44, 131, '↑ 1 000 L/h', { a: 'end', s: 8, c: gray });
+    s += L(190, 138, 190, 178, '#1976d2', 2) + L(190, 178, 102, 178, '#1976d2', 2) + arrow(150, 178, 104, 178, 'am', '#1976d2');
+    s += T(210, 164, 'retour par gravité', { s: 9, c: '#1976d2' }) + T(210, 175, 'tuyau 40 mm', { s: 8, c: gray });
+    s += dim(300, 70, 300, 120, '30', { v: 1, dx: 4, a: 'start', dy: 3 });
+    s += T(190, 244, 'Flux et reflux : le lit se remplit, puis se vide d’un coup (oxygénation)', { a: 'middle', s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Cycle de l'azote ---- */
+  Schemas.cycleAzote2d = () => {
+    let s = open(320, 226, 'Le cycle de l’azote en aquaponie') + arrowDefs('cz');
+    const node = (x, y, w, h, t1, t2, fill) => R(x, y, w, h, fill, { st: '#546e7a', sw: 1.5, r: 8 }) + T(x + w / 2, y + 15, t1, { a: 'middle', s: 10, b: 1 }) + T(x + w / 2, y + 28, t2, { a: 'middle', s: 8, c: gray });
+    s += node(10, 20, 88, 38, '🐟 Poissons', 'déjections', '#b3e5fc') + node(116, 20, 88, 38, 'Ammoniac NH₃', 'toxique', '#ffcdd2');
+    s += node(222, 20, 88, 38, 'Nitrites NO₂⁻', 'toxiques', '#ffe0b2') + node(222, 100, 88, 38, 'Nitrates NO₃⁻', 'engrais', '#dcedc8');
+    s += node(116, 100, 88, 38, '🌱 Plantes', 'absorbent', '#c8e6c9') + node(10, 100, 88, 38, 'Eau propre', 'retour aux poissons', '#e1f5fe');
+    s += arrow(98, 39, 114, 39, 'cz') + arrow(204, 39, 220, 39, 'cz') + arrow(266, 58, 266, 98, 'cz') + arrow(220, 119, 206, 119, 'cz') + arrow(114, 119, 100, 119, 'cz') + arrow(54, 98, 54, 60, 'cz');
+    s += T(210, 78, 'Nitrosomonas', { a: 'end', s: 8, c: '#bf360c' }) + T(272, 80, 'Nitrobacter', { s: 8, c: '#bf360c' });
+    s += T(160, 168, '1. Les bactéries transforment l’ammoniac en nitrites puis en nitrates.', { a: 'middle', s: 9, c: gray });
+    s += T(160, 182, '2. Les plantes absorbent les nitrates : l’eau est épurée.', { a: 'middle', s: 9, c: gray });
+    s += T(160, 196, '3. Cyclage de démarrage : 4 à 6 semaines.', { a: 'middle', s: 9, c: gray });
+    s += T(160, 212, 'Cibles : NH₃ 0 · NO₂ 0 · NO₃ 5 à 150 mg/L · pH 6,5 à 7,0', { a: 'middle', s: 9, b: 1 });
+    return s + '</svg>';
+  };
+
+  /* ---- NFT ---- */
+  Schemas.nft3d = () => {
+    const P = iso(240, 44, 34); let s = open(320, 206, 'Table hydroponique NFT en 3D : 4 gouttières inclinées et bac de récupération') + arrowDefs('nf');
+    const zh = 1.1, zl = 0.98;
+    for (const x of [0.02, 0.98]) s += box(P, x, 0.0, 0, 0.05, 0.05, zh, WOOD) + box(P, x, 3.0, 0, 0.05, 0.05, zl, WOOD);
+    for (let i = 0; i < 4; i++) {
+      const x = 0.1 + i * 0.25;
+      s += poly(pts(P, [[x, 0, zh], [x + 0.1, 0, zh], [x + 0.1, 3, zl], [x, 3, zl]]), '#eceff1', '#78909c', 0.8);
+      s += poly(pts(P, [[x + 0.1, 0, zh], [x + 0.1, 3, zl], [x + 0.1, 3, zl - 0.07], [x + 0.1, 0, zh - 0.07]]), '#b0bec5', '#78909c', 0.5);
+      for (let j = 0; j < 4; j++) { const p = P(x + 0.05, 0.35 + j * 0.78, zh - (zh - zl) * (0.35 + j * 0.78) / 3 + 0.02); s += EM(p[0], p[1] - 5, j % 2 ? '🌿' : '🥬', 12); }
+    }
+    s += box(P, 0.1, 3.1, 0, 0.9, 0.6, 0.5, PLAST);
+    const a = P(0.1, 3.3, 0.35), b = P(-0.2, 0.1, 1.15); s += L(a[0], a[1], b[0], b[1], '#2e7d32', 2, 1) + arrow(b[0] + 3, b[1] + 8, b[0], b[1] - 4, 'nf');
+    s += T(10, 14, 'Tuyau d’alimentation (flèche = sens du flux)', { s: 9, c: gray }) + T(10, 26, '1–2 L/min par gouttière', { s: 8, c: gray });
+    s += T(215, 150, 'Bac 40 L + pompe', { s: 9, c: gray }) + T(215, 162, 'solution nutritive', { s: 8, c: gray });
+    s += T(160, 178, 'Gouttières de 3 m espacées de 25 cm · pente 1 à 2 % (dessin exagéré)', { a: 'middle', s: 9, c: gray });
+    s += T(160, 192, 'Hauteur de travail 90 cm · 12 plants par gouttière = 48', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+  Schemas.nft2d = () => {
+    let s = open(320, 290, 'Table NFT : coupe latérale, coupe d’une gouttière et plan des trous') + arrowDefs('n2');
+    s += T(110, 14, 'Coupe latérale', { a: 'middle', s: 10, b: 1 }) + T(262, 14, 'Une gouttière', { a: 'middle', s: 10, b: 1 });
+    s += L(40, 60, 200, 72, '#546e7a', 6) + L(50, 60, 50, 150, '#8d6e63', 4) + L(190, 72, 190, 150, '#8d6e63', 4);
+    for (const x of [60, 85, 110, 135, 160, 185]) { const y = 60 + (x - 40) * 12 / 160; s += L(x, y, x, y - 8, '#2e7d32', 2) + EM(x, y - 14, '🌿', 12); }
+    s += R(120, 124, 100, 28, WATER, { st: DARK, sw: 2 }) + T(170, 142, 'bac 40 L', { a: 'middle', s: 9 });
+    s += arrow(48, 44, 84, 52, 'n2') + T(40, 34, 'flux', { s: 9, c: '#2e7d32' });
+    s += dim(60, 106, 200, 106, '3 m') + T(110, 88, 'pente 1–2 % (3 à 6 cm)', { a: 'middle', s: 8, c: '#c62828' });
+    s += dim(24, 60, 24, 150, '90 cm', { v: 1, dx: 4, a: 'start', dy: 3 });
+    s += R(235, 46, 54, 36, '#eceff1', { st: '#546e7a', sw: 2 }) + R(237, 76, 50, 4, WATER2) + R(256, 28, 14, 24, '#e6ee9c', { st: '#8d6e63' }) + EM(263, 32, '🥬', 14);
+    s += L(263, 52, 263, 78, '#bf8a4a', 1.5) + L(258, 52, 255, 74, '#bf8a4a', 1) + L(268, 52, 272, 74, '#bf8a4a', 1);
+    s += T(262, 98, 'largeur 10 cm', { a: 'middle', s: 8, c: gray }) + T(262, 109, 'film d’eau 1 cm', { a: 'middle', s: 8, c: gray });
+    s += T(160, 184, 'Vue du dessus d’une gouttière', { a: 'middle', s: 10, b: 1 });
+    s += R(20, 194, 270, 18, '#eceff1', { st: '#546e7a', sw: 1.5 });
+    for (let i = 0; i < 12; i++) s += E(36 + i * 22, 203, 6, 6, '#e6ee9c', { st: '#8d6e63' });
+    s += dim(36, 224, 58, 224, '25 cm');
+    s += T(160, 246, '12 trous de 5 cm tous les 25 cm = 12 plants par gouttière', { a: 'middle', s: 9, c: gray });
+    s += T(160, 260, '4 gouttières × 12 = 48 plants', { a: 'middle', s: 9, b: 1 });
+    s += T(160, 276, 'EC : herbes 0,8–1,2 · salades 1,2–1,8 mS/cm · pH 5,8 à 6,3', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Radeau (DWC) ---- */
+  Schemas.dwc3d = () => {
+    const P = iso(160, 54, 90); let s = open(320, 232, 'Bac à radeau en 3D : bac, radeau percé et diffuseur d’air');
+    s += box(P, 0, 0, 0, 1.2, 1.2, 0.25, WOOD);
+    s += poly(pts(P, [[0.04, 0.04, 0.25], [1.16, 0.04, 0.25], [1.16, 1.16, 0.25], [0.04, 1.16, 0.25]]), WATER, '#33474f', 0.5);
+    s += poly(pts(P, [[0.06, 0.06, 0.27], [1.14, 0.06, 0.27], [1.14, 1.14, 0.27], [0.06, 1.14, 0.27]]), '#f5f5f5', '#9e9e9e', 0.8);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const p = P(0.2 + i * 0.27, 0.2 + j * 0.27, 0.27); s += E(p[0], p[1], 4, 2, '#78909c') + EM(p[0], p[1] - 5, (i + j) % 2 ? '🥬' : '🌿', 12); }
+    const a = P(1.2, 1.1, 0.1);
+    s += box(P, 1.35, 1.0, 0, 0.2, 0.2, 0.15, PLAST) + L(a[0], a[1], a[0] + 12, a[1] + 6, '#555', 2);
+    s += T(160, 188, 'Bac 1,2 × 1,2 m, hauteur 25 cm (eau : 20 cm ≈ 290 L)', { a: 'middle', s: 9, c: gray });
+    s += T(160, 202, 'Radeau de polystyrène 3 cm : 36 trous de 5 cm à 20 cm', { a: 'middle', s: 9, c: gray });
+    s += T(160, 216, 'Diffuseur d’air au fond · pompe à air 5–10 W', { a: 'middle', s: 9, c: gray });
+    s += T(240, 70, 'Pompe', { s: 9, b: 1 }) + T(240, 81, 'à air', { s: 9, c: gray });
+    return s + '</svg>';
+  };
+  Schemas.dwc2d = () => {
+    let s = open(320, 236, 'Coupe d’un bac à radeau : radeau, paniers, racines et bulles');
+    s += T(160, 14, 'Coupe du bac', { a: 'middle', s: 10, b: 1 });
+    s += R(30, 60, 240, 100, WATER, { st: DARK, sw: 4 }) + R(30, 60, 240, 20, '#fff', { op: 0.001 });
+    s += R(30, 54, 240, 12, '#f5f5f5', { st: '#9e9e9e', sw: 1.5 });
+    for (const x of [60, 110, 160, 210]) { s += R(x - 8, 50, 16, 20, '#bf8a4a', { st: '#6d4c41' }) + EM(x, 38, '🥬', 16); for (const d of [-6, 0, 6]) s += L(x + d, 70, x + d * 1.6, 112, '#fafafa', 1.2); }
+    for (const x of [150, 170]) s += `<circle cx="${x}" cy="150" r="2.5" fill="#fff" stroke="#546e7a"/><circle cx="${x + 5}" cy="132" r="3" fill="#fff" stroke="#546e7a"/><circle cx="${x - 4}" cy="118" r="2" fill="#fff" stroke="#546e7a"/>`;
+    s += R(150, 154, 30, 6, '#78909c') + L(215, 150, 258, 150, '#555', 3) + T(150, 174, 'diffuseur d’air', { s: 8, c: gray });
+    s += R(258, 140, 28, 20, '#78909c', { st: '#37474f' }) + T(272, 174, 'pompe à air', { a: 'middle', s: 8, c: gray });
+    s += dim(30, 192, 270, 192, '1,2 m') + dim(286, 60, 286, 160, '25 cm', { v: 1, dx: 5, a: 'start', dy: 3 });
+    s += dim(60, 208, 110, 208, '20 cm');
+    s += T(160, 228, 'Racines blanches dans l’eau aérée · le bas du cube touche l’eau', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Kratky ---- */
+  Schemas.kratky2d = () => {
+    let s = open(320, 236, 'Hydroponie Kratky : le niveau baisse et laisse une lame d’air aux racines');
+    s += T(160, 14, 'Une plante sur 5 semaines, sans pompe', { a: 'middle', s: 10, b: 1 });
+    const etats = [[20, 'Semaine 0', 22, 0.85], [115, 'Semaine 3', 40, 0.55], [210, 'Semaine 5', 58, 0.35]];
+    for (const [x0, t, lame, niv] of etats) {
+      s += R(x0, 70, 90, 100, '#cfd8dc', { st: DARK, sw: 3 });
+      s += R(x0 + 3, 70 + 100 * (1 - niv), 84, 100 * niv - 3, WATER);
+      s += R(x0 - 4, 62, 98, 8, '#eceff1', { st: '#78909c', sw: 1.5 }) + R(x0 + 36, 56, 18, 16, '#bf8a4a', { st: '#6d4c41' }) + EM(x0 + 45, 44, '🥬', 20 + (x0 - 20) / 20);
+      for (const d of [-6, 0, 6]) s += L(x0 + 45 + d, 72, x0 + 45 + d * 1.5, 72 + 100 * (1 - niv) + 30 * niv, '#fafafa', 1.2);
+      s += T(x0 + 45, 190, t, { a: 'middle', s: 9, b: 1 });
+      s += T(x0 + 45, 202, 'niveau ' + Math.round(niv * 100) + ' %', { a: 'middle', s: 8, c: gray });
+    }
+    s += T(160, 222, 'Lame d’air = racines hautes respirent · racines basses boivent', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Tour verticale ---- */
+  Schemas.tour3d = () => {
+    const P = iso(160, 150, 62); let s = open(320, 236, 'Tour hydroponique verticale en 3D') + arrowDefs('t3');
+    s += box(P, -0.3, -0.3, 0, 0.6, 0.6, 0.25, PLAST);
+    s += cyl(P, 0, 0, 0.25, 1.85, 0.16, ['#f5f5f5', '#cfd8dc', '#b0bec5']);
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) {
+      const z = 0.5 + i * 0.22, a = Math.PI / 4 + (k + (i % 2) * 0.5) * (2 * Math.PI / 5) * 0.8;
+      const p = P(0.16 * Math.cos(a), 0.16 * Math.sin(a), z);
+      s += EM(p[0], p[1] - 5, ['🌿', '🥬', '🌱'][(i + k) % 3], 12);
+    }
+    const top = P(0, 0, 1.95); s += arrow(top[0] - 36, top[1] - 4, top[0] - 4, top[1] + 4, 't3') + T(top[0] - 40, top[1] - 8, 'solution (pompe)', { a: 'end', s: 9, c: gray });
+    s += T(200, 168, 'Bac 40 L + pompe', { s: 9, c: gray });
+    s += T(160, 222, '6 étages × 5 pots · 30 plants sur 0,36 m² · hauteur 1,6 m', { a: 'middle', s: 9, c: gray });
+    return s + '</svg>';
+  };
+  Schemas.tour2d = () => {
+    let s = open(320, 260, 'Tour hydroponique : coupe, étages et vue de dessus') + arrowDefs('t2');
+    s += T(90, 14, 'Coupe', { a: 'middle', s: 10, b: 1 }) + T(250, 14, 'Vue de dessus', { a: 'middle', s: 10, b: 1 });
+    s += R(72, 30, 36, 170, '#eceff1', { st: '#546e7a', sw: 2 });
+    for (let i = 0; i < 6; i++) { const y = 46 + i * 24; s += R(60, y, 12, 8, '#bf8a4a', { st: '#6d4c41' }) + R(108, y, 12, 8, '#bf8a4a', { st: '#6d4c41' }) + EM(54, y - 4, '🌿', 11) + EM(126, y - 4, '🥬', 11); }
+    s += L(90, 210, 90, 34, '#1976d2', 2, 1) + arrow(90, 70, 90, 100, 't2', '#1976d2');
+    s += R(44, 200, 92, 34, WATER, { st: DARK, sw: 3 }) + T(90, 222, 'bac 40 L', { a: 'middle', s: 9 });
+    s += dim(30, 30, 30, 200, '', { v: 1 }) + T(2, 118, '1,6 m', { s: 9, c: '#555' }) + dim(150, 46, 150, 70, '22 cm', { v: 1, dx: 4, a: 'start', dy: 3 });
+    s += `<circle cx="250" cy="100" r="46" fill="#fff" stroke="#546e7a" stroke-width="2"/><circle cx="250" cy="100" r="22" fill="#eceff1" stroke="#546e7a" stroke-width="2"/>`;
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; s += E(250 + 34 * Math.cos(a), 100 + 34 * Math.sin(a), 8, 8, '#e6ee9c', { st: '#8d6e63' }); s += L(250 + 22 * Math.cos(a), 100 + 22 * Math.sin(a), 250 + 26 * Math.cos(a), 100 + 26 * Math.sin(a), '#8d6e63', 1); }
+    s += T(250, 166, '5 trous par étage', { a: 'middle', s: 9, c: gray }) + T(250, 178, 'tous les 72°', { a: 'middle', s: 9, c: gray });
+    s += T(160, 252, 'Pots inclinés de 20° · 6 étages tous les 22 cm · rotation hebdomadaire d’un quart de tour', { a: 'middle', s: 8, c: gray });
+    return s + '</svg>';
+  };
+
+  /* ---- Jardin panaché : plan d'ensemble ---- */
+  Schemas.mixte2d = () => {
+    let s = open(320, 244, 'Plan d’un jardin panaché : planches, carrés, bassin, aquaponie, hydroponie');
+    s += T(160, 14, 'Jardin panaché : terre + eau (10 × 12 m)', { a: 'middle', s: 10, b: 1 });
+    s += R(14, 24, 292, 186, '#e9dcc0', { st: '#8a9a80', sw: 1.5, dash: 1 });
+    for (let i = 0; i < 3; i++) s += R(24 + i * 38, 34, 28, 100, '#a5d6a7', { st: '#5d4037', sw: 1.5, r: 3 }) + EM(38 + i * 38, 62, ['🥔', '🫘', '🥕'][i], 16);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) s += R(140 + i * 36, 34 + j * 36, 30, 30, '#c5e1a5', { st: '#5d4037', sw: 1.5, r: 2 }) + EM(155 + i * 36, 52 + j * 36, ['🥗', '🌿', '🍓', '🌸'][i * 2 + j], 15);
+    s += E(262, 62, 30, 20, WATER, { st: DARK, sw: 2 }) + EM(255, 62, '🐟', 14) + T(262, 96, 'bassin', { a: 'middle', s: 8, c: gray });
+    s += R(24, 150, 96, 34, '#cfd8dc', { st: DARK, sw: 1.5 }) + EM(48, 167, '🐟', 12) + EM(80, 163, '🥬', 14) + EM(104, 163, '🍅', 14) + T(72, 198, 'aquaponie', { a: 'middle', s: 8, c: gray });
+    s += R(140, 150, 70, 24, '#eceff1', { st: '#546e7a', sw: 1.5 }) + EM(160, 162, '🌿', 12) + EM(190, 162, '🥬', 12) + T(175, 186, 'NFT', { a: 'middle', s: 8, c: gray });
+    s += R(228, 148, 22, 22, '#f5f5f5', { st: '#546e7a', sw: 1.5 }) + EM(239, 159, '🗼', 14) + T(239, 182, 'tour', { a: 'middle', s: 8, c: gray });
+    s += R(262, 148, 30, 22, '#f5f5f5', { st: '#546e7a', sw: 1.5 }) + EM(277, 159, '🥬', 12) + T(277, 182, 'radeau', { a: 'middle', s: 8, c: gray });
+    s += L(230, 78, 130, 148, '#1976d2', 1.5, 1) + T(176, 124, 'eau fertile', { s: 8, c: '#1976d2' }) + T(176, 134, 'vers les planches', { s: 8, c: '#1976d2' });
+    s += T(160, 226, 'Terre : grandes cultures · eau : salades, herbes, poissons · l’eau circule entre les deux', { a: 'middle', s: 8, c: gray });
+    return s + '</svg>';
+  };
+})();
+
+</script>
+  <script>
 /* Schémas des arbres fruitiers : taille adulte à l'échelle (avec une personne de 1,75 m), zone racinaire,
    distance de plantation et comparaison des formes (haute-tige, gobelet, fuseau, cordon…). */
 (function () {
@@ -6128,8 +6471,8 @@ Object.assign(Views, {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';
     return `<h1>Modifier le jardin</h1><form data-form="garden-edit"><input type="hidden" name="gid" value="${esc(gid)}">
       <label>Nom</label><input name="nom" value="${esc(g.nom)}" required maxlength="40">
-      <label>Largeur du terrain (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="${esc(g.largeur)}" required>
-      <label>Longueur du terrain (m)</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="${esc(g.longueur)}" required>
+      ${g.forme === 'libre' ? `<p class="small muted">Terrain dessiné : ${num(Shape.surface(g))} m² (le contour ne se modifie pas ; créez un nouveau jardin pour le redessiner).</p><input type="hidden" name="largeur" value="${esc(g.largeur)}"><input type="hidden" name="longueur" value="${esc(g.longueur)}">` : `<label>${g.forme === 'rond' ? 'Diamètre est-ouest (m)' : 'Largeur du terrain (m)'}</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="${esc(g.largeur)}" required>
+      <label>${g.forme === 'rond' ? 'Diamètre nord-sud (m)' : 'Longueur du terrain (m)'}</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="${esc(g.longueur)}" required>`}
       <label>Largeur des allées entre planches (cm)</label><input name="allee" type="number" min="30" max="200" step="5" value="${Math.round((g.allee == null ? 0.5 : g.allee) * 100)}">
       <p class="small muted">30 cm minimum pour passer à pied, 50 cm confortable, 80 à 100 cm si vous utilisez une brouette. Les allées sont dessinées sur le plan.</p>
       <div class="btn-row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
@@ -6267,6 +6610,120 @@ Object.assign(Views, {
 
 </script>
   <script>
+/* Forme du terrain (rectangle, rond/ovale, dessiné) et placement automatique des planches et carrés dans cette forme. */
+const Shape = (() => {
+  const num = (v, d) => { const x = Number(v); return isFinite(x) && x > 0 ? x : d; };
+
+  /** Contour du terrain en mètres : liste de [x, y] */
+  function poly(g) {
+    const W = num(g.largeur, 10), H = num(g.longueur, 10);
+    if (g.forme === 'libre' && Array.isArray(g.poly) && g.poly.length >= 3) return g.poly.map(p => [Number(p[0]), Number(p[1])]);
+    if (g.forme === 'rond') { const pts = []; for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; pts.push([W / 2 + Math.cos(a) * W / 2, H / 2 + Math.sin(a) * H / 2]); } return pts; }
+    return [[0, 0], [W, 0], [W, H], [0, H]];
+  }
+  function area(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  function bbox(p) { const xs = p.map(a => a[0]), ys = p.map(a => a[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+  function inside(p, x, y) {
+    let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, yi] = p[i], [xj, yj] = p[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  /** Le rectangle (x, y, w, h) est-il entièrement dans le contour ? (aucun sommet du contour à l'intérieur du rectangle) */
+  function rectInside(p, x, y, w, h) {
+    const e = 1e-6, step = 0.3;
+    const nx = Math.max(1, Math.ceil(w / step)), ny = Math.max(1, Math.ceil(h / step));
+    for (let i = 0; i <= nx; i++) { const px = x + (w * i) / nx; if (!inside(p, px, y + e) || !inside(p, px, y + h - e)) return false; }
+    for (let j = 0; j <= ny; j++) { const py = y + (h * j) / ny; if (!inside(p, x + e, py) || !inside(p, x + w - e, py)) return false; }
+    for (const v of p) if (v[0] > x + e && v[0] < x + w - e && v[1] > y + e && v[1] < y + h - e) return false;
+    return true;
+  }
+
+  /** Essaie de placer les planches avec une orientation donnée (rot 0 : largeur en x ; rot 90 : longueur en x). */
+  function tryPlace(beds, p, gap, rot) {
+    const bb = bbox(p), m = gap / 2, res = new Map();
+    const ext = b => rot ? [num(b.longueur, 1), num(b.largeur, 1)] : [num(b.largeur, 1), num(b.longueur, 1)];
+    const left = beds.slice(); let y = bb.y0 + m, used = 0;
+    while (left.length && y < bb.y1) {
+      let x = bb.x0 + m, rowH = 0;
+      while (left.length && x < bb.x1) {
+        let k = -1; const seen = new Set();
+        for (let i = 0; i < left.length; i++) { const [ex, ey] = ext(left[i]); const key = ex + 'x' + ey; if (seen.has(key)) continue; seen.add(key); if (rectInside(p, x - m, y - m, ex + 2 * m, ey + 2 * m)) { k = i; break; } }
+        if (k < 0) { x += 0.25; continue; }
+        const b = left.splice(k, 1)[0], [ex, ey] = ext(b);
+        res.set(b, { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, rot }); used += ex * ey; rowH = Math.max(rowH, ey); x += ex + gap;
+      }
+      y += rowH ? rowH + gap : 0.25;
+    }
+    return { res, used };
+  }
+
+  /** Place toutes les planches dans le terrain ; celles qui ne tiennent pas sont marquées hors (hors = true). */
+  function place(g) {
+    const beds = (g.planches || []).concat(g.modules || []), gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5)), p = poly(g);
+    // priorité aux grandes planches puis conserver l'ordre
+    const order = beds.slice().sort((a, b) => b.longueur * b.largeur - a.longueur * a.largeur);
+    const A = tryPlace(order, p, gap, 90), B = tryPlace(order, p, gap, 0);
+    const best = B.used >= A.used ? B : A;   // à égalité, largeur en x (portrait)
+    let hors = 0;
+    for (const b of beds) {
+      const r = best.res.get(b);
+      if (r) { b.x = r.x; b.y = r.y; b.rot = r.rot; delete b.hors; } else { b.hors = true; delete b.x; delete b.y; b.rot = 0; hors++; }
+    }
+    g.layoutSig = sig(g);
+    return { hors, used: best.used, area: area(p) };
+  }
+  const sig = g => [g.forme, g.largeur, g.longueur, g.allee, (g.poly || []).join(';')].join('|') + '#' + (g.planches || []).concat(g.modules || []).map(b => b.id + ':' + b.largeur + 'x' + b.longueur).join(',');
+  /** Replace les planches si le terrain ou les dimensions ont changé depuis le dernier calcul. */
+  function ensure(g) { if (g.layoutSig !== sig(g)) place(g); return g; }
+
+  /** Étendue (en x, y) d'une planche sur le plan selon sa rotation. */
+  const extent = b => b.rot === 90 ? [b.longueur, b.largeur] : [b.largeur, b.longueur];
+  const surface = g => Math.round(area(poly(g)));
+  const FORMES = { rect: 'rectangle', rond: 'rond ou ovale', libre: 'forme dessinée' };
+
+  /** Polygone dessiné : { points: [[x,y]…] } avec accrochage 0,5 m */
+  const snap = v => Math.round(v * 2) / 2;
+  const Draw = {
+    pts(form) { try { const a = JSON.parse(form.elements.poly.value || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
+    set(form, a) { form.elements.poly.value = JSON.stringify(a); Draw.render(form); },
+    add(form, x, y) {
+      const W = num(form.elements.largeur.value, 10), H = num(form.elements.longueur.value, 10);
+      const a = Draw.pts(form); a.push([Math.min(W, Math.max(0, snap(x))), Math.min(H, Math.max(0, snap(y)))]); Draw.set(form, a);
+    },
+    undo(form) { const a = Draw.pts(form); a.pop(); Draw.set(form, a); },
+    clear(form) { Draw.set(form, []); },
+    render(form) {
+      const box = form.querySelector('.drawpad-box'); if (!box) return;
+      const W = num(form.elements.largeur.value, 10), H = num(form.elements.longueur.value, 10), k = 300 / W, h = Math.min(300, H * k), kk = Math.min(k, h / H);
+      const a = Draw.pts(form); let grid = '';
+      const stepG = W > 40 || H > 40 ? 10 : W > 15 || H > 15 ? 5 : 1;
+      for (let x = 0; x <= W + 1e-6; x += stepG) grid += `<line x1="${x * kk}" y1="0" x2="${x * kk}" y2="${H * kk}" stroke="#c7d3bd" stroke-width=".6"/>`;
+      for (let y = 0; y <= H + 1e-6; y += stepG) grid += `<line x1="0" y1="${y * kk}" x2="${W * kk}" y2="${y * kk}" stroke="#c7d3bd" stroke-width=".6"/>`;
+      const path = a.map(p => `${(p[0] * kk).toFixed(1)},${(p[1] * kk).toFixed(1)}`).join(' ');
+      box.innerHTML = `<svg class="drawpad" viewBox="0 0 ${(W * kk).toFixed(1)} ${(H * kk).toFixed(1)}" width="100%" data-w="${W}" data-h="${H}" role="img" aria-label="Zone de dessin du terrain"><rect width="100%" height="100%" fill="#f6f1e2" stroke="#8a9a80"/>${grid}
+        ${a.length > 2 ? `<polygon points="${path}" fill="#a5d6a7" fill-opacity=".6" stroke="#2e7d32" stroke-width="2"/>` : `<polyline points="${path}" fill="none" stroke="#2e7d32" stroke-width="2"/>`}
+        ${a.map((p, i) => `<circle cx="${(p[0] * kk).toFixed(1)}" cy="${(p[1] * kk).toFixed(1)}" r="${i === 0 ? 5 : 3.5}" fill="${i === 0 ? '#e65100' : '#2e7d32'}"/>`).join('')}</svg>
+        <div class="small muted">Quadrillage : ${stepG} m. Touchez le dessin pour poser chaque coin du terrain, dans l’ordre. ${a.length >= 3 ? `<strong>Surface : ${Math.round(area(a))} m²</strong>` : `${a.length} point${a.length > 1 ? 's' : ''} posé${a.length > 1 ? 's' : ''} (3 minimum).`}</div>`;
+    }
+  };
+  /* Touchers sur le dessin */
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('click', ev => {
+      const svg = ev.target && ev.target.closest && ev.target.closest('svg.drawpad'); if (!svg) return;
+      const form = svg.closest('form'); if (!form) return;
+      const r = svg.getBoundingClientRect(), W = Number(svg.dataset.w), H = Number(svg.dataset.h);
+      if (!r.width) return;
+      Draw.add(form, ((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H);
+    });
+  }
+  return { poly, area, bbox, inside, rectInside, place, ensure, extent, surface, FORMES, Draw };
+})();
+
+</script>
+  <script>
 /* Plantes personnalisées (ajout d'une plante ou d'une fleur avec fiche et associations automatiques)
    et « Composer mon jardin » (choix des plantes → planches, dispositions, rotation, associations et fleurs bénéfiques). */
 
@@ -6381,7 +6838,7 @@ const Custom = (() => {
 
 /* ================== Composer mon jardin ================== */
 const Compose = (() => {
-  const W = 1.2, MAXL = 8, ALLEE = 0.5;
+  const W = 1.2, ALLEE = 0.5, SEUIL = 8;   // SEUIL : longueur de planche (m) à partir de laquelle une culture mérite une planche entière (≈ 10 m²)
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
@@ -6392,63 +6849,121 @@ const Compose = (() => {
   }
   const mkCulture = (c, year, extra) => Object.assign({ id: Store.uid(), cropId: c.id, qte: '', note: '' }, dateFor(c, year), extra || {});
 
-  /** Construit un jardin (objet, non enregistré) pour n personnes avec les plantes ids. */
+  /** Longueur de planche (m) nécessaire à une culture pour n personnes */
+  function besoinLg(c, n, scale) { const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface : 1; return Math.max(0.4, r1((Math.max(0.5, area) * (scale || 1)) / W)); }
+
+  /** Type d'aménagement d'une culture selon le mode : 'planche' ou 'carre' */
+  function typeFor(c, need, mode) {
+    if (mode === 'planches') return 'planche';
+    if (mode === 'carres') return 'carre';
+    const d = (typeof IMPL !== 'undefined' && IMPL[c.id] && IMPL[c.id].d) || 'rang';
+    return (need >= SEUIL || d === 'poquet') ? 'planche' : 'carre';
+  }
+  const RAISON = {
+    planche: (c, need) => `${need >= SEUIL ? 'grande surface (' + r1(need * W) + ' m²)' : 'plante volumineuse'} : un rang continu, des allées de chaque côté, passage et récolte faciles`,
+    carre: (c, need) => `petite quantité (${r1(need * W)} m²) : carré compact de 1,2 m, soigné, récolte à portée de main sans marcher dessus`
+  };
+
+  /** Construit les planches et carrés (non placés) pour un mode donné */
+  function beds(crops, n, mode, opts) {
+    const year = opts.year, ordre = { A: 0, B: 1, C: 2, D: 3 };
+    const list = []; const reco = [];
+    const compat = (b, c) => [...b.ids].every(id => Rel.relation(c.id, id) !== '-');
+    const bonus = (b, c) => [...b.ids].filter(id => Rel.relation(c.id, id) === '+').length;
+    const maxL = { planche: 8, carre: 1.2 };
+    const newBed = (type, grp) => { const b = { type, grp, items: [], len: 0, ids: new Set(), bord: [] }; list.push(b); return b; };
+    const ignorees = [];
+    for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
+      let need = besoinLg(c, n, opts.scale); const type = typeFor(c, need, mode);
+      reco.push({ c, type, need, raison: RAISON[type](c, need) });
+      while (need > 0.05) {
+        const take = Math.min(need, maxL[type]);
+        const bed = list.find(b => b.type === type && b.grp === c.rot && b.len + take <= maxL[type] + 0.001 && compat(b, c)) || newBed(type, c.rot);
+        bed.items.push({ c, lg: r1(take) }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
+      }
+    }
+    const pickBed = c => {
+      let best = null, bs = -1e9;
+      for (const b of list) { if (!compat(b, c)) continue; const s = bonus(b, c) * 10 - b.len - (b.type === 'carre' ? 3 : 0); if (s > bs) { bs = s; best = b; } }
+      return best;
+    };
+    for (const c of crops.filter(x => x.cat === 'aromatique')) {
+      const b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + 0.5 <= maxL.planche) || list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c)) || null;
+      if (!b) { if (!list.length) newBed('carre', 'D'); const nb = list[list.length - 1]; if (compat(nb, c)) { nb.items.push({ c, lg: 0.3 }); nb.len += 0.3; nb.ids.add(c.id); } else ignorees.push(c); continue; }
+      const lg = b.type === 'carre' ? 0.3 : 0.5; b.items.push({ c, lg }); b.len += lg; b.ids.add(c.id);
+    }
+    for (const c of crops.filter(x => x.cat === 'compagne')) {
+      const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
+      b.bord.push(c); b.ids.add(c.id);
+    }
+    if (opts.fleurs !== false) {
+      for (const b of list) {
+        const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
+        const vs = Layout.voisins(tmp, 40);
+        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
+        if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
+      }
+    }
+    const cnt = {};
+    const planches = list.map(b => {
+      const key = b.type + b.grp; cnt[key] = (cnt[key] || 0) + 1;
+      const cultures = b.items.map(it => mkCulture(it.c, year, { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
+      const nom = b.type === 'carre' ? `Carré ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}` : `Planche ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}`;
+      return { id: Store.uid(), nom, type: b.type, largeur: W, longueur: b.type === 'carre' ? 1.2 : up05(b.len), zone: b.grp, zoneAn: year,
+        note: b.type === 'carre' ? 'Carré potager composé automatiquement : petites cultures compatibles, fleurs bénéfiques en bordure.' : 'Planche composée automatiquement : cultures compatibles, disposition conseillée, fleurs et aromates bénéfiques en bordure.', cultures };
+    });
+    return { planches, reco, ignorees };
+  }
+
+  /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
     opts = opts || {}; const year = opts.year || new Date().getFullYear(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
-    const ordre = { A: 0, B: 1, C: 2, D: 3 };
-    const beds = []; const compat = (b, c) => [...b.ids].every(id => Rel.relation(c.id, id) !== '-');
-    const bonus = (b, c) => [...b.ids].filter(id => Rel.relation(c.id, id) === '+').length;
-    const newBed = grp => { const b = { grp, items: [], len: 0, ids: new Set(), bord: [] }; beds.push(b); return b; };
-    const ignorees = [];
-
-    for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
-      const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface : 1;
-      let need = Math.max(0.4, r1(Math.max(0.5, area) / W));
-      while (need > 0.05) {
-        const take = Math.min(need, MAXL);
-        let bed = beds.find(b => b.grp === c.rot && b.len + take <= MAXL + 0.001 && compat(b, c)) || newBed(c.rot);
-        bed.items.push({ c, lg: r1(take) }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
-      }
-    }
-    if (!beds.length && crops.length) newBed('A');
-    const pickBed = c => {
-      let best = null, bs = -1;
-      for (const b of beds) { if (!compat(b, c)) continue; const s = bonus(b, c) * 10 - b.len; if (s > bs) { bs = s; best = b; } }
-      return best;
+    /* Modules eau (aquaculture / hydroculture) : choisis ou proposés ; les plantes qu'ils portent quittent les planches */
+    let modIds = Array.isArray(opts.modules) ? opts.modules.slice() : (opts.modules === 'auto' ? Hydro.suggest(crops.map(c => c.id)) : []);
+    modIds = [...new Set(modIds)].filter(id => HYDRO_BY[id]);
+    const prevMods = Hydro.make(modIds, crops.map(c => c.id));
+    const aMod = new Set(); prevMods.forEach(m => (m.plants || []).forEach(p => aMod.add(p.cropId)));
+    const soilCrops = crops.filter(c => !aMod.has(c.id));
+    const mkGarden = (pl, side) => {
+      const forme = opts.forme || 'rect';
+      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, crops.map(c => c.id)) };
+      if (forme === 'libre' && opts.poly) g.poly = opts.poly;
+      return g;
     };
-    for (const c of crops.filter(x => x.cat === 'aromatique')) {
-      const b = pickBed(c); if (!b) { ignorees.push(c); continue; }
-      b.items.push({ c, lg: 0.5 }); b.len += 0.5; b.ids.add(c.id);
-    }
-    for (const c of crops.filter(x => x.cat === 'compagne')) {
-      const b = pickBed(c); if (!b) { ignorees.push(c); continue; }
-      b.bord.push(c); b.ids.add(c.id);
-    }
-    // Fleurs et aromates bénéfiques ajoutés automatiquement à chaque planche
-    if (opts.fleurs !== false) {
-      for (const b of beds) {
-        const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
-        const vs = Layout.voisins(tmp, 40);
-        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
-        const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= MAXL + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); }
-      }
-    }
-    const cnt = {};
-    const planches = beds.map(b => {
-      cnt[b.grp] = (cnt[b.grp] || 0) + 1;
-      const cultures = b.items.map(it => mkCulture(it.c, year, { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
-      return { id: Store.uid(), nom: `Planche ${b.grp}${cnt[b.grp]} · ${GROUPES_NOMS[b.grp]}`, largeur: W, longueur: up05(b.len), zone: b.grp, zoneAn: year,
-        note: 'Composée automatiquement : cultures compatibles, disposition conseillée, fleurs et aromates bénéfiques en bordure.', cultures };
-    });
-    const total = planches.reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
-    const side = Math.max(6, Math.ceil(Math.sqrt(total * 1.25)));
+    const run1 = (mode, scale) => {
+      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale }) : { planches: [], reco: [], ignorees: [] };
+      const total = r.planches.concat(prevMods).reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
+      const g = mkGarden(r.planches, Math.max(6, Math.ceil(Math.sqrt(total * 1.25))));
+      const p = Shape.place(g); const need = r.planches.concat(g.modules).reduce((s, b) => s + b.largeur * b.longueur, 0);
+      return { g, r, need, placed: need ? p.used / need : 1, hors: p.hors, scale };
+    };
+    /* Terrain imposé et trop petit : on réduit les quantités (recherche dichotomique) pour que tout tienne */
+    const run = mode => {
+      let best = run1(mode, 1);
+      if (!(opts.largeur && opts.longueur) || opts.adapter === false || best.hors === 0) return best;
+      let lo = 0.03, hi = 1, found = null;
+      for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2, t = run1(mode, mid); if (t.hors === 0) { found = t; lo = mid; } else hi = mid; }
+      return found || run1(mode, lo);
+    };
+    let mode = opts.mode || 'auto', texte = '', essais = null;
+    let out;
+    if (mode === 'auto') {
+      essais = ['mixte', 'planches', 'carres'].map(m => Object.assign({ m }, run(m)));
+      const score = e => e.scale * e.placed;   // quantités conservées × part placée
+      const bestScore = Math.max(...essais.map(score));
+      out = essais.find(e => score(e) >= bestScore - 0.02);   // ordre de préférence : panaché, planches, carrés
+      const nom = { mixte: 'panaché (planches + carrés)', planches: 'planches', carres: 'carrés' };
+      texte = `Je vous propose : ${nom[out.m]}. ` + essais.map(e => `${nom[e.m]} : ${Math.round(e.scale * e.placed * 100)} % des besoins sur votre terrain`).join(' · ') + '.';
+      mode = out.m;
+    } else out = run(mode);
     Layout.setYear(prevYear);
-    return { garden: { id: Store.uid(), nom: `Jardin composé (${n} pers.)`, largeur: side, longueur: side, allee: ALLEE, planches }, ignorees,
-      nbCultures: planches.reduce((s, b) => s + b.cultures.length, 0) };
+    const g = out.g;
+    return { garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
+      nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
-  return { build };
+  return { build, besoinLg, SEUIL };
 })();
 
 /* ================== Vues ================== */
@@ -6507,6 +7022,10 @@ Object.assign(Views, {
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <h2>4. Eau : aquaculture et hydroculture (facultatif)</h2>
+      <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
+      <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
+      <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
       <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
       ${sel}
       <p class="small muted">Besoin d’une plante qui n’est pas dans la liste ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
@@ -6529,6 +7048,77 @@ Object.assign(Views, {
     return h;
   };
 })();
+
+/* ================== Créer mon jardin : forme du terrain, dimensions, planches / carrés, plantes ================== */
+Object.assign(Views, {
+  /** Formulaire unique de création de jardin (opts.compose : plantes de base pré-cochées) */
+  gardenForm(opts) {
+    opts = opts || {};
+    const st = Store.get(), n = st.settings.foyer;
+    const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
+    const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
+      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${opts.compose && BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
+    return `<h1>${opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+      <p class="muted small">Indiquez la forme et les dimensions du terrain, puis choisissez des plantes : l’application place automatiquement les planches ou les carrés dans votre terrain, avec les allées, la rotation, les bonnes associations et les fleurs bénéfiques. Sans plante choisie, vous obtenez un terrain vide à remplir.</p>
+      <form data-form="garden"><label>Nom</label><input name="nom" value="Mon potager" required maxlength="40">
+      <h2>1. Le terrain</h2>
+      <div class="pick-grid">${radio('forme', 'rect', '▭ Carré / rectangle', true)}${radio('forme', 'rond', '⭕ Rond / ovale', false)}${radio('forme', 'libre', '✏️ Je le dessine', false)}</div>
+      <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label id="lbl-l">Largeur (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="10" required></div>
+        <div style="flex:1"><label id="lbl-h">Longueur (m)</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="20" required></div></div>
+      <p class="small muted" id="forme-help">Dimensions totales du terrain. Pour un terrain rond, indiquez le diamètre dans les deux cases (valeurs différentes : ovale).</p>
+      <div class="shape-libre" hidden><input type="hidden" name="poly" value="[]"><div class="drawpad-box"></div>
+        <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
+        <p class="small muted">La zone de dessin correspond aux dimensions ci-dessus (largeur × longueur maximales du terrain).</p></div>
+      <h2>2. Planches ou carrés ?</h2>
+      <div class="pick-grid">${radio('amenag', 'auto', '✨ L’appli me propose', true)}${radio('amenag', 'planches', '🧱 Planches', false)}${radio('amenag', 'carres', '🔲 Carrés potagers', false)}${radio('amenag', 'mixte', '🔀 Panaché', false)}</div>
+      <p class="small muted">Planches : longs rangs, pour les grandes cultures (pommes de terre, haricots…). Carrés de 1,2 m : petites cultures soignées (salades, radis, aromates…). Panaché : planches pour les grandes surfaces, carrés pour le reste. « L’appli me propose » compare les trois sur votre terrain et choisit celui qui place le mieux vos plantes.</p>
+      <h2>3. Les plantes</h2>
+      <label>Nombre de personnes à nourrir</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="adapter" checked> 📏 Adapter les quantités à la taille de mon terrain</label>
+      <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
+      ${sel}
+      <p class="small muted">Une plante manque ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
+      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+  },
+  composeForm() { return Views.gardenForm({ compose: true }); },
+
+  /** Affiche/masque le dessin et met à jour l'estimation selon les choix du formulaire */
+  gardenFormSync(form) {
+    const forme = (form.querySelector('input[name="forme"]:checked') || {}).value || 'rect';
+    const box = form.querySelector('.shape-libre'); if (box) { box.hidden = forme !== 'libre'; if (forme === 'libre') Shape.Draw.render(form); }
+    const lbl = { rect: ['Largeur (m)', 'Longueur (m)', 'Dimensions totales du terrain.'], rond: ['Diamètre est-ouest (m)', 'Diamètre nord-sud (m)', 'Mettez la même valeur pour un cercle parfait.'], libre: ['Largeur maximale (m)', 'Longueur maximale (m)', 'Encadrement de la zone de dessin.'] }[forme];
+    const a = form.querySelector('#lbl-l'), b = form.querySelector('#lbl-h'), h = form.querySelector('#forme-help');
+    if (a) a.textContent = lbl[0]; if (b) b.textContent = lbl[1]; if (h) h.textContent = lbl[2];
+    const info = form.querySelector('#compose-info'); if (info) info.innerHTML = Views.composeInfo(form);
+  },
+
+  /** Estimation en direct : surface nécessaire pour les plantes cochées et surface du terrain */
+  composeInfo(form) {
+    const n = Math.min(20, Math.max(1, Math.round(Number(form.elements.n.value) || 5)));
+    const ids = [...form.querySelectorAll('input[name="c"]:checked')].map(i => i.value);
+    let s = 0, kg = 0;
+    for (const id of ids) { const c = Logic.byId(id); if (!c || c.cat !== 'legume') continue; const b = Logic.besoinCulture(c, n); s += c.kg > 0 ? b.surface : 1; kg += b.kg; }
+    s = Math.round(s);
+    const forme = (form.querySelector('input[name="forme"]:checked') || {}).value || 'rect';
+    const W = Number(form.elements.largeur.value) || 0, H = Number(form.elements.longueur.value) || 0;
+    let terrain = forme === 'rond' ? Math.PI * W * H / 4 : W * H;
+    if (forme === 'libre') { const a = Shape.Draw.pts(form); terrain = a.length >= 3 ? Shape.area(a) : 0; }
+    terrain = Math.round(terrain);
+    const need = Math.round(s * 1.5);
+    let txt = ids.length ? `<strong>${ids.length}</strong> plante${ids.length > 1 ? 's' : ''} · environ <strong>${s} m²</strong> de culture (≈ ${need} m² avec les allées) pour ${n} personne${n > 1 ? 's' : ''}${kg ? `, soit ~${Math.round(kg)} kg/an` : ''}.` : 'Aucune plante cochée : un terrain vide sera créé.';
+    txt += ` Terrain : <strong>${terrain} m²</strong>.`;
+    if (ids.length && terrain) txt += need <= terrain ? ' <span style="color:#2e7d32">✔ Ça tient.</span>' : ` <span style="color:#c62828">⚠ Trop petit de ~${need - terrain} m² : agrandissez le terrain ou décochez des plantes.</span>`;
+    return txt;
+  },
+
+  horsAlerte(g) {
+    const hors = (g.planches || []).filter(b => b.hors); if (!hors.length) return '';
+    return `<div class="card" style="border-color:#c62828"><strong>⚠ ${hors.length} planche${hors.length > 1 ? 's' : ''} ou carré${hors.length > 1 ? 's' : ''} sans place dans le terrain</strong> (dessinés en rouge sous le plan) : ${hors.slice(0, 6).map(b => esc(String(b.nom).split(' · ')[0])).join(', ')}${hors.length > 6 ? '…' : ''}.<br><span class="small muted">Agrandissez le terrain (✏️ Modifier), réduisez les allées, ou supprimez quelques planches.</span></div>`;
+  }
+});
 
 </script>
   <script>
@@ -6617,6 +7207,135 @@ Object.assign(Views, {
       <h2>Quelle méthode pour quel arbre ?</h2>
       <div class="cal-wrap"><table class="cal" style="min-width:0"><thead><tr><th style="text-align:left">Arbre</th><th style="text-align:left">Méthodes possibles</th></tr></thead><tbody>${rows.map(r => `<tr><td style="text-align:left">${r[0]}</td><td style="text-align:left">${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
   };
+})();
+
+</script>
+  <script>
+/* Aquaculture et hydroculture : modules du jardin, guide et plans de fabrication. */
+const Hydro = (() => {
+  const nom = c => c.nom.split(' (')[0];
+  /** Répartit les places d'un module entre les plantes (entier, le reste va aux premières). */
+  function split(cap, ids) {
+    const k = ids.length; if (!k || !cap) return [];
+    const base = Math.floor(cap / k); let rest = cap - base * k;
+    return ids.map(id => ({ cropId: id, n: base + (rest-- > 0 ? 1 : 0) }));
+  }
+  /** Crée les modules demandés ; chaque plante choisie n'est placée que dans un seul module. */
+  function make(modIds, cropIds) {
+    const used = new Set(), out = [];
+    (modIds || []).forEach(id => {
+      const t = HYDRO_BY[id]; if (!t) return;
+      let ids = (cropIds || []).filter(c => !used.has(c) && t.plantes.includes(c)).slice(0, 4);
+      if (t.cap && !ids.length) ids = t.plantes.filter(c => !used.has(c)).slice(0, 3);
+      ids.forEach(c => used.add(c));
+      out.push({ id: Store.uid(), mod: t.id, nom: t.nom, largeur: t.w, longueur: t.l, plants: split(t.cap, ids), note: '' });
+    });
+    return out;
+  }
+  /** Modules conseillés d'après les plantes cochées. */
+  function suggest(ids) {
+    const feuilles = ids.filter(i => ['salade', 'epinard', 'blette', 'mache'].includes(i)).length;
+    const herbes = ids.filter(i => ['basilic', 'persil', 'ciboulette', 'menthe', 'coriandre', 'aneth'].includes(i)).length;
+    const o = [];
+    if (herbes >= 2) o.push('tour');
+    if (feuilles >= 3) o.push('nft'); else if (feuilles >= 1) o.push('dwc');
+    return o;
+  }
+  const places = m => (m.plants || []).reduce((s, p) => s + (Number(p.n) || 0), 0);
+  return { make, suggest, split, places, nom };
+})();
+
+Object.assign(Views, {
+  moduleCard(g, m) {
+    const t = HYDRO_BY[m.mod]; if (!t) return '';
+    const gid = esc(g.id), mid = esc(m.id);
+    const pl = (m.plants || []).map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(Hydro.nom(c))} · ${esc(p.n)} plants</div></div></li>` : ''; }).join('');
+    return `<div class="card"><div class="item" style="cursor:default"><div class="emoji">${t.emoji.slice(0, 2)}</div><div class="grow"><strong>${esc(m.nom)}</strong>
+      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''} · eau ${esc(t.eau)}</div></div>
+      <button class="btn small" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}" aria-label="Modifier le module">✏️</button>
+      <button class="btn small danger" data-act="mod-del" data-gid="${gid}" data-mid="${mid}" aria-label="Supprimer le module">🗑️</button></div>
+      <p class="small">${t.resume}</p>${m.note ? `<p class="small muted">${esc(m.note)}</p>` : ''}
+      <figure class="schema">${Schemas[t.schema]()}<figcaption>Schéma de principe de ce module.</figcaption></figure>
+      ${pl ? `<ul class="list">${pl}</ul>` : ''}
+      <p class="small"><b>Énergie :</b> ${esc(t.energie)} · <b>Coût :</b> ${esc(t.cout)}</p>
+      <details><summary>Entretien, atouts et limites</summary><ul class="tip-list">${t.entretien.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="small"><b>Atouts</b></p><ul class="tip-list">${t.avantages.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="small"><b>Limites</b></p><ul class="tip-list">${t.limites.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
+      <div class="btn-row"><button class="btn small" data-act="fab" data-id="${esc(t.fab)}">📐 Plan de fabrication</button></div></div>`;
+  },
+  modulesSection(g) {
+    const ms = g.modules || [];
+    return `<h2>💧 Eau : aquaculture et hydroculture</h2>${ms.length ? ms.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucun module. Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale.</p></div>'}
+      <div class="btn-row"><button class="btn primary small" data-act="mod-new" data-gid="${esc(g.id)}">➕ Ajouter un module eau</button><button class="btn small" data-act="eau-guide">📖 Guide aquaculture et hydroculture</button></div>`;
+  },
+  moduleChooser(gid) {
+    return `<h1>💧 Ajouter un module</h1><p class="muted small">Il est placé automatiquement dans le terrain, à côté de vos planches et carrés.</p>
+      <ul class="list">${HYDRO.map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${esc(HYDRO_KINDS[m.kind])} · ${m.w} × ${m.l} m${m.cap ? ' · ' + m.cap + ' places' : ''} · ${esc(m.cout)}</div></div></li>`).join('')}</ul>
+      <div class="btn-row"><button class="btn" data-act="sheet-close">Annuler</button></div>`;
+  },
+  moduleForm(gid, mid) {
+    const g = Store.get().jardins.find(x => x.id === gid), m = g && (g.modules || []).find(x => x.id === mid); if (!m) return '<p>Module introuvable.</p>';
+    const t = HYDRO_BY[m.mod], cur = Object.fromEntries((m.plants || []).map(p => [p.cropId, p.n]));
+    return `<h1>Modifier le module</h1><form data-form="mod"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="mid" value="${esc(mid)}">
+      <label>Nom</label><input name="nom" value="${esc(m.nom)}" maxlength="40" required>
+      ${t.cap ? `<label>Plantes (nombre de plants, 0 pour retirer) — ${t.cap} places au total</label>${t.plantes.map(id => { const c = Logic.byId(id); return c ? `<div class="btn-row" style="flex-wrap:nowrap;align-items:center"><span style="flex:1">${c.emoji} ${esc(Hydro.nom(c))}</span><input style="width:90px" type="number" min="0" max="200" name="n_${esc(id)}" value="${esc(cur[id] || 0)}"></div>` : ''; }).join('')}` : ''}
+      <label>Note</label><input name="note" value="${esc(m.note || '')}" maxlength="200">
+      <div class="btn-row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+  },
+  eauGuide() {
+    const G = EAU_GUIDE, li = a => a.map(x => `<li>${typeof x === 'string' ? x : esc(x)}</li>`).join('');
+    const tbl = (head, rows) => `<div class="cal-wrap"><table class="cal" style="min-width:0"><thead><tr>${head.map(h => `<th style="text-align:left">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="text-align:left">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<p class="small">${G.intro}</p>
+      <h2>Les méthodes en un coup d’œil</h2>${tbl(['Méthode', 'Contenu', 'Difficulté', 'Produit'], G.methodes)}
+      <figure class="schema"><figcaption>Jardin panaché : terre et eau</figcaption>${Schemas.mixte2d()}</figure>
+      <h2>Les modules</h2>${HYDRO.map(m => `<details><summary>${m.emoji} ${esc(m.nom)}</summary><p class="small">${m.resume}</p><figure class="schema">${Schemas[m.schema]()}</figure><p class="small"><b>Eau :</b> ${esc(m.eau)} · <b>Énergie :</b> ${esc(m.energie)} · <b>Coût :</b> ${esc(m.cout)}</p>
+        <p class="small"><b>Atouts</b></p><ul class="tip-list">${li(m.avantages.map(esc))}</ul><p class="small"><b>Limites</b></p><ul class="tip-list">${li(m.limites.map(esc))}</ul><p class="small"><b>Entretien</b></p><ul class="tip-list">${li(m.entretien.map(esc))}</ul>
+        <div class="btn-row"><button class="btn small" data-act="fab" data-id="${esc(m.fab)}">📐 Plan de fabrication</button></div></details>`).join('')}
+      <h2>Le cycle de l’azote</h2><figure class="schema">${Schemas.cycleAzote2d()}</figure><ol class="tip-list">${li(G.azote.map(esc))}</ol>
+      <h2>Paramètres à surveiller</h2>${tbl(['Paramètre', 'Valeur cible', 'Action'], G.params)}
+      <h2>Quel poisson ?</h2>${tbl(['Espèce', 'Température', 'À savoir'], G.poissons)}
+      <h2>Quelles plantes ?</h2>${tbl(['Catégorie', 'Plantes'], G.plantes)}
+      <h2>Panacher les méthodes</h2><ul class="tip-list">${li(G.mixte.map(esc))}</ul>
+      <h2>Saison par saison</h2>${tbl(['Saison', 'À faire'], G.saisons)}
+      <h2>Sécurité et réglementation</h2><ul class="tip-list">${li(G.regles.map(esc))}</ul>`;
+  }
+});
+
+/* Schémas des plans de fabrication */
+Object.assign(FAB_SCHEMAS, {
+  'bassin-poissons': [['Coupe du bassin', 'bassinCoupe2d']],
+  'aquaponie-media': [['Vue 3D', 'aquaMedia3d'], ['Trajet de l’eau', 'aquaMedia2d'], ['Cycle de l’azote', 'cycleAzote2d']],
+  'hydro-nft': [['Vue 3D', 'nft3d'], ['Coupes et cotes', 'nft2d']],
+  'hydro-dwc': [['Vue 3D', 'dwc3d'], ['Coupe cotée', 'dwc2d']],
+  'hydro-kratky': [['Principe', 'kratky2d']],
+  'hydro-tour': [['Vue 3D', 'tour3d'], ['Coupe et vue de dessus', 'tour2d']]
+});
+
+/* Jardin : section « Eau » après les planches, bouton d'ajout */
+(() => {
+  const oldGarden = Views.garden;
+  Views.garden = function (UI) {
+    let h = oldGarden.call(this, UI);
+    const st = Store.get(); const g = st.jardins.length && (st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0]);
+    if (!g) return h;
+    const i = h.indexOf('<h2>🏡 Autosuffisance');
+    const sec = Views.modulesSection(g);
+    return i < 0 ? h + sec : h.slice(0, i) + sec + h.slice(i);
+  };
+  const oldPG = Views.printGarden;
+  Views.printGarden = function (gid) {
+    const h = oldPG.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid);
+    if (!g || !(g.modules || []).length) return h;
+    const li = (g.modules || []).map(m => `<li><b>${esc(m.nom)}</b> : ${num(m.largeur)} × ${num(m.longueur)} m${(m.plants || []).length ? ' · ' + m.plants.map(p => { const c = Logic.byId(p.cropId); return c ? c.emoji + ' ' + esc(Hydro.nom(c)) + ' ×' + p.n : ''; }).join(', ') : ''}</li>`).join('');
+    return h.replace('<p class="small muted">Besoin du foyer', `<h2>Modules eau</h2><ul>${li}</ul><p class="small muted">Besoin du foyer`);
+  };
+})();
+
+/* Soins › Graines › Eau */
+(() => {
+  SAVOIR.SUBS_G.push(['eau', '💧 Aquaculture et hydroculture']);
+  SAVOIR.TITLES.eau = 'Aquaculture et hydroculture';
+  SAVOIR.BODY_G.eau = function () { return Views.eauGuide(); };
 })();
 
 </script>
@@ -6832,7 +7551,9 @@ const Web = (() => {
     'care-tab'(el) { UI.careTab = el.dataset.v; render(true); },
     'care-go'(el) { UI.tab = 'care'; UI.careTab = el.dataset.v; closeSheet(); render(); $('#view').scrollTop = 0; },
 
-    'garden-new'() { openSheet(Views.gardenForm()); },
+    'garden-new'() { openSheet(Views.gardenForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
+    'draw-undo'(el) { Shape.Draw.undo(el.closest('form')); Views.gardenFormSync(el.closest('form')); },
+    'draw-clear'(el) { Shape.Draw.clear(el.closest('form')); Views.gardenFormSync(el.closest('form')); },
     'garden-select'(el) { UI.gardenId = el.dataset.id; render(true); },
     'garden-del'(el) {
       if (!el.dataset.confirmed) return ask(el, 'Supprimer ce jardin et toutes ses planches ?', 'Supprimer');
@@ -6844,6 +7565,19 @@ const Web = (() => {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
+    'mod-new'(el) { openSheet(Views.moduleChooser(el.dataset.gid)); },
+    'mod-add'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
+      (g.modules = g.modules || []).push(...Hydro.make([el.dataset.mod], []));
+      Store.save(); closeSheet(); render(true); toast('Module ajouté et placé dans le terrain.');
+    },
+    'mod-edit'(el) { openSheet(Views.moduleForm(el.dataset.gid, el.dataset.mid)); },
+    'mod-del'(el) {
+      if (!el.dataset.confirmed) return ask(el, 'Supprimer ce module ?', 'Supprimer');
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
+      g.modules = (g.modules || []).filter(m => m.id !== el.dataset.mid); Store.save(); render(true);
+    },
+    'eau-guide'() { openSheet('<div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div><h1>💧 Aquaculture et hydroculture</h1>' + Views.eauGuide()); },
     'plant-new'(el) {
       const st = Store.get();
       const gid = el.dataset.gid || UI.gardenId || (st.jardins[0] && st.jardins[0].id);
@@ -6861,7 +7595,7 @@ const Web = (() => {
       if (q && H[q.act]) H[q.act]({ dataset: Object.assign({}, q.data, { confirmed: '1' }) });
     },
     'plan-type'() { openSheet(Views.planTypeForm()); },
-    compose() { openSheet(Views.composeForm()); const f = $('form[data-form="compose"]'), i = $('#compose-info'); if (f && i) i.innerHTML = Views.composeInfo(f); },
+    compose() { openSheet(Views.composeForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },
@@ -7019,7 +7753,7 @@ const Web = (() => {
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'compose') { const i = $('#compose-info'); if (i) i.innerHTML = Views.composeInfo(form); return; }
+    if (form && form.dataset.form === 'garden') { Views.gardenFormSync(form); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -7044,13 +7778,39 @@ const Web = (() => {
     const clampNum = (v, min, max, def) => { const n = Number(String(v).replace(',', '.')); return isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
     switch (form.dataset.form) {
       case 'garden': {
-        const g = { id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Mon potager', largeur: clampNum(fd.get('largeur'), 1, 500, 10), longueur: clampNum(fd.get('longueur'), 1, 500, 20), planches: [] };
-        st.jardins.push(g); UI.gardenId = g.id; Store.save(); closeSheet(); render(true); toast('Jardin créé. Ajoutez une planche !'); break;
+        const forme = ['rect', 'rond', 'libre'].includes(fd.get('forme')) ? fd.get('forme') : 'rect';
+        const largeur = clampNum(fd.get('largeur'), 1, 500, 10), longueur = clampNum(fd.get('longueur'), 1, 500, 20);
+        let poly = null;
+        if (forme === 'libre') {
+          try { poly = JSON.parse(fd.get('poly') || '[]'); } catch (e) { poly = []; }
+          if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
+        }
+        const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
+        let g; const modsChosen = fd.get('modauto') ? 'auto' : fd.getAll('mod');
+        if (ids.length) {
+          const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
+          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen });
+          g = r.garden; g.nom = nom;
+          st.jardins.push(g);
+          toast(`Jardin créé : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
+        } else {
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Array.isArray(modsChosen) ? Hydro.make(modsChosen, []) : [] }; if (poly) g.poly = poly;
+          st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
+        }
+        UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
         g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Planche', largeur: clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
         Store.save(); closeSheet(); render(true); break;
+      }
+      case 'mod': {
+        const g = st.jardins.find(x => x.id === fd.get('gid')), m = g && (g.modules || []).find(x => x.id === fd.get('mid')); if (!m) break;
+        const t = HYDRO_BY[m.mod];
+        m.nom = String(fd.get('nom')).trim() || m.nom; m.note = String(fd.get('note') || '').trim();
+        if (t.cap) m.plants = t.plantes.map(id => ({ cropId: id, n: Math.round(clampNum(fd.get('n_' + id), 0, 200, 0)) })).filter(p => p.n > 0);
+        const tot = Hydro.places(m); Store.save(); closeSheet(); render(true);
+        toast(t.cap && tot > t.cap ? `Attention : ${tot} plants pour ${t.cap} places.` : 'Module modifié.'); break;
       }
       case 'bed-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')); if (!b) break;
@@ -7090,13 +7850,6 @@ const Web = (() => {
           porteGreffe: fd.get('porteGreffe'), vie: fd.get('vie'), taille: fd.get('taille'), conseil: fd.get('conseil') });
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
-      }
-      case 'compose': {
-        const ids = fd.getAll('c'); if (!ids.length) { toast('Choisissez au moins une plante.'); break; }
-        const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-        const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear() });
-        st.jardins.push(r.garden); UI.gardenId = r.garden.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(); rescheduleSoon();
-        toast(`Jardin composé : ${r.garden.planches.length} planches, ${r.nbCultures} cultures (fleurs et aromates inclus).`); break;
       }
       case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on'); break; }
       case 'planting': {

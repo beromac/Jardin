@@ -115,3 +115,15 @@ L'application existe aussi en version web (PWA), qui fonctionne sur Mac, PC Wind
 5. Sans internet ni GitHub Pages : ouvrir le fichier `potager-autonome.html` dans n'importe quel navigateur (les données restent dans ce navigateur).
 
 Limites : sur ordinateur et iPhone, l'alerte du jour s'affiche à l'ouverture de l'application (les navigateurs ne permettent pas de programmer des notifications quand l'application est fermée) ; la version web se met à jour toute seule à chaque ouverture avec internet ; l'APK Android (alertes programmées) reste la version la plus complète sur téléphone Android. Une vraie application iOS dans l'App Store demande un Mac, Xcode et un compte Apple Developer payant.
+
+## Créer son jardin : forme, dimensions, planches ou carrés
+
+« Créer mon jardin » (ou « Composer mon jardin ») demande la forme du terrain (rectangle, rond/ovale, ou dessiné point par point), ses dimensions, le type d'aménagement (planches, carrés de 1,2 m, panaché, ou « l'appli me propose » qui compare les trois sur votre terrain) et les plantes. Les planches et carrés sont placés automatiquement dans la forme, avec les allées ; si le terrain est trop petit, les quantités sont adaptées (case à décocher) ou les éléments sans place sont signalés en rouge sous le plan.
+
+## Aquaculture et hydroculture (modules eau)
+
+- **Jardin › 💧 Eau** : ajoutez des modules (bassin à poissons, aquaponie à bac média, hydroponie NFT, bac à radeau, Kratky, tour verticale) qui se placent automatiquement dans le terrain avec les planches et les carrés. Chaque module a sa fiche, son schéma, ses plants, son entretien et un lien vers son plan de fabrication.
+- **Créer / composer mon jardin › 4. Eau** : cochez des modules (ou « l’appli me propose ») ; les salades et herbes choisies y sont placées au lieu des planches.
+- **Soins › Graines › 💧 Aquaculture et hydroculture** : guide complet (cycle de l’azote, paramètres, poissons, plantes, saisons, sécurité, réglementation).
+- **Perma › plans de fabrication** : 6 nouveaux plans cotés avec schémas 2D/3D.
+- Les chiffres sont des ordres de grandeur ; vérifiez la réglementation locale avant d’empoissonner un bassin.

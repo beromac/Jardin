@@ -112,7 +112,7 @@ const Custom = (() => {
 
 /* ================== Composer mon jardin ================== */
 const Compose = (() => {
-  const W = 1.2, MAXL = 8, ALLEE = 0.5;
+  const W = 1.2, ALLEE = 0.5, SEUIL = 8;   // SEUIL : longueur de planche (m) à partir de laquelle une culture mérite une planche entière (≈ 10 m²)
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
@@ -123,63 +123,121 @@ const Compose = (() => {
   }
   const mkCulture = (c, year, extra) => Object.assign({ id: Store.uid(), cropId: c.id, qte: '', note: '' }, dateFor(c, year), extra || {});
 
-  /** Construit un jardin (objet, non enregistré) pour n personnes avec les plantes ids. */
+  /** Longueur de planche (m) nécessaire à une culture pour n personnes */
+  function besoinLg(c, n, scale) { const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface : 1; return Math.max(0.4, r1((Math.max(0.5, area) * (scale || 1)) / W)); }
+
+  /** Type d'aménagement d'une culture selon le mode : 'planche' ou 'carre' */
+  function typeFor(c, need, mode) {
+    if (mode === 'planches') return 'planche';
+    if (mode === 'carres') return 'carre';
+    const d = (typeof IMPL !== 'undefined' && IMPL[c.id] && IMPL[c.id].d) || 'rang';
+    return (need >= SEUIL || d === 'poquet') ? 'planche' : 'carre';
+  }
+  const RAISON = {
+    planche: (c, need) => `${need >= SEUIL ? 'grande surface (' + r1(need * W) + ' m²)' : 'plante volumineuse'} : un rang continu, des allées de chaque côté, passage et récolte faciles`,
+    carre: (c, need) => `petite quantité (${r1(need * W)} m²) : carré compact de 1,2 m, soigné, récolte à portée de main sans marcher dessus`
+  };
+
+  /** Construit les planches et carrés (non placés) pour un mode donné */
+  function beds(crops, n, mode, opts) {
+    const year = opts.year, ordre = { A: 0, B: 1, C: 2, D: 3 };
+    const list = []; const reco = [];
+    const compat = (b, c) => [...b.ids].every(id => Rel.relation(c.id, id) !== '-');
+    const bonus = (b, c) => [...b.ids].filter(id => Rel.relation(c.id, id) === '+').length;
+    const maxL = { planche: 8, carre: 1.2 };
+    const newBed = (type, grp) => { const b = { type, grp, items: [], len: 0, ids: new Set(), bord: [] }; list.push(b); return b; };
+    const ignorees = [];
+    for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
+      let need = besoinLg(c, n, opts.scale); const type = typeFor(c, need, mode);
+      reco.push({ c, type, need, raison: RAISON[type](c, need) });
+      while (need > 0.05) {
+        const take = Math.min(need, maxL[type]);
+        const bed = list.find(b => b.type === type && b.grp === c.rot && b.len + take <= maxL[type] + 0.001 && compat(b, c)) || newBed(type, c.rot);
+        bed.items.push({ c, lg: r1(take) }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
+      }
+    }
+    const pickBed = c => {
+      let best = null, bs = -1e9;
+      for (const b of list) { if (!compat(b, c)) continue; const s = bonus(b, c) * 10 - b.len - (b.type === 'carre' ? 3 : 0); if (s > bs) { bs = s; best = b; } }
+      return best;
+    };
+    for (const c of crops.filter(x => x.cat === 'aromatique')) {
+      const b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + 0.5 <= maxL.planche) || list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c)) || null;
+      if (!b) { if (!list.length) newBed('carre', 'D'); const nb = list[list.length - 1]; if (compat(nb, c)) { nb.items.push({ c, lg: 0.3 }); nb.len += 0.3; nb.ids.add(c.id); } else ignorees.push(c); continue; }
+      const lg = b.type === 'carre' ? 0.3 : 0.5; b.items.push({ c, lg }); b.len += lg; b.ids.add(c.id);
+    }
+    for (const c of crops.filter(x => x.cat === 'compagne')) {
+      const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
+      b.bord.push(c); b.ids.add(c.id);
+    }
+    if (opts.fleurs !== false) {
+      for (const b of list) {
+        const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
+        const vs = Layout.voisins(tmp, 40);
+        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
+        if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
+      }
+    }
+    const cnt = {};
+    const planches = list.map(b => {
+      const key = b.type + b.grp; cnt[key] = (cnt[key] || 0) + 1;
+      const cultures = b.items.map(it => mkCulture(it.c, year, { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
+      const nom = b.type === 'carre' ? `Carré ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}` : `Planche ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}`;
+      return { id: Store.uid(), nom, type: b.type, largeur: W, longueur: b.type === 'carre' ? 1.2 : up05(b.len), zone: b.grp, zoneAn: year,
+        note: b.type === 'carre' ? 'Carré potager composé automatiquement : petites cultures compatibles, fleurs bénéfiques en bordure.' : 'Planche composée automatiquement : cultures compatibles, disposition conseillée, fleurs et aromates bénéfiques en bordure.', cultures };
+    });
+    return { planches, reco, ignorees };
+  }
+
+  /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
     opts = opts || {}; const year = opts.year || new Date().getFullYear(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
-    const ordre = { A: 0, B: 1, C: 2, D: 3 };
-    const beds = []; const compat = (b, c) => [...b.ids].every(id => Rel.relation(c.id, id) !== '-');
-    const bonus = (b, c) => [...b.ids].filter(id => Rel.relation(c.id, id) === '+').length;
-    const newBed = grp => { const b = { grp, items: [], len: 0, ids: new Set(), bord: [] }; beds.push(b); return b; };
-    const ignorees = [];
-
-    for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
-      const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface : 1;
-      let need = Math.max(0.4, r1(Math.max(0.5, area) / W));
-      while (need > 0.05) {
-        const take = Math.min(need, MAXL);
-        let bed = beds.find(b => b.grp === c.rot && b.len + take <= MAXL + 0.001 && compat(b, c)) || newBed(c.rot);
-        bed.items.push({ c, lg: r1(take) }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
-      }
-    }
-    if (!beds.length && crops.length) newBed('A');
-    const pickBed = c => {
-      let best = null, bs = -1;
-      for (const b of beds) { if (!compat(b, c)) continue; const s = bonus(b, c) * 10 - b.len; if (s > bs) { bs = s; best = b; } }
-      return best;
+    /* Modules eau (aquaculture / hydroculture) : choisis ou proposés ; les plantes qu'ils portent quittent les planches */
+    let modIds = Array.isArray(opts.modules) ? opts.modules.slice() : (opts.modules === 'auto' ? Hydro.suggest(crops.map(c => c.id)) : []);
+    modIds = [...new Set(modIds)].filter(id => HYDRO_BY[id]);
+    const prevMods = Hydro.make(modIds, crops.map(c => c.id));
+    const aMod = new Set(); prevMods.forEach(m => (m.plants || []).forEach(p => aMod.add(p.cropId)));
+    const soilCrops = crops.filter(c => !aMod.has(c.id));
+    const mkGarden = (pl, side) => {
+      const forme = opts.forme || 'rect';
+      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, crops.map(c => c.id)) };
+      if (forme === 'libre' && opts.poly) g.poly = opts.poly;
+      return g;
     };
-    for (const c of crops.filter(x => x.cat === 'aromatique')) {
-      const b = pickBed(c); if (!b) { ignorees.push(c); continue; }
-      b.items.push({ c, lg: 0.5 }); b.len += 0.5; b.ids.add(c.id);
-    }
-    for (const c of crops.filter(x => x.cat === 'compagne')) {
-      const b = pickBed(c); if (!b) { ignorees.push(c); continue; }
-      b.bord.push(c); b.ids.add(c.id);
-    }
-    // Fleurs et aromates bénéfiques ajoutés automatiquement à chaque planche
-    if (opts.fleurs !== false) {
-      for (const b of beds) {
-        const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
-        const vs = Layout.voisins(tmp, 40);
-        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
-        const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= MAXL + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); }
-      }
-    }
-    const cnt = {};
-    const planches = beds.map(b => {
-      cnt[b.grp] = (cnt[b.grp] || 0) + 1;
-      const cultures = b.items.map(it => mkCulture(it.c, year, { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
-      return { id: Store.uid(), nom: `Planche ${b.grp}${cnt[b.grp]} · ${GROUPES_NOMS[b.grp]}`, largeur: W, longueur: up05(b.len), zone: b.grp, zoneAn: year,
-        note: 'Composée automatiquement : cultures compatibles, disposition conseillée, fleurs et aromates bénéfiques en bordure.', cultures };
-    });
-    const total = planches.reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
-    const side = Math.max(6, Math.ceil(Math.sqrt(total * 1.25)));
+    const run1 = (mode, scale) => {
+      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale }) : { planches: [], reco: [], ignorees: [] };
+      const total = r.planches.concat(prevMods).reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
+      const g = mkGarden(r.planches, Math.max(6, Math.ceil(Math.sqrt(total * 1.25))));
+      const p = Shape.place(g); const need = r.planches.concat(g.modules).reduce((s, b) => s + b.largeur * b.longueur, 0);
+      return { g, r, need, placed: need ? p.used / need : 1, hors: p.hors, scale };
+    };
+    /* Terrain imposé et trop petit : on réduit les quantités (recherche dichotomique) pour que tout tienne */
+    const run = mode => {
+      let best = run1(mode, 1);
+      if (!(opts.largeur && opts.longueur) || opts.adapter === false || best.hors === 0) return best;
+      let lo = 0.03, hi = 1, found = null;
+      for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2, t = run1(mode, mid); if (t.hors === 0) { found = t; lo = mid; } else hi = mid; }
+      return found || run1(mode, lo);
+    };
+    let mode = opts.mode || 'auto', texte = '', essais = null;
+    let out;
+    if (mode === 'auto') {
+      essais = ['mixte', 'planches', 'carres'].map(m => Object.assign({ m }, run(m)));
+      const score = e => e.scale * e.placed;   // quantités conservées × part placée
+      const bestScore = Math.max(...essais.map(score));
+      out = essais.find(e => score(e) >= bestScore - 0.02);   // ordre de préférence : panaché, planches, carrés
+      const nom = { mixte: 'panaché (planches + carrés)', planches: 'planches', carres: 'carrés' };
+      texte = `Je vous propose : ${nom[out.m]}. ` + essais.map(e => `${nom[e.m]} : ${Math.round(e.scale * e.placed * 100)} % des besoins sur votre terrain`).join(' · ') + '.';
+      mode = out.m;
+    } else out = run(mode);
     Layout.setYear(prevYear);
-    return { garden: { id: Store.uid(), nom: `Jardin composé (${n} pers.)`, largeur: side, longueur: side, allee: ALLEE, planches }, ignorees,
-      nbCultures: planches.reduce((s, b) => s + b.cultures.length, 0) };
+    const g = out.g;
+    return { garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
+      nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
-  return { build };
+  return { build, besoinLg, SEUIL };
 })();
 
 /* ================== Vues ================== */
@@ -238,6 +296,10 @@ Object.assign(Views, {
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <h2>4. Eau : aquaculture et hydroculture (facultatif)</h2>
+      <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
+      <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
+      <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
       <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
       ${sel}
       <p class="small muted">Besoin d’une plante qui n’est pas dans la liste ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
@@ -260,3 +322,74 @@ Object.assign(Views, {
     return h;
   };
 })();
+
+/* ================== Créer mon jardin : forme du terrain, dimensions, planches / carrés, plantes ================== */
+Object.assign(Views, {
+  /** Formulaire unique de création de jardin (opts.compose : plantes de base pré-cochées) */
+  gardenForm(opts) {
+    opts = opts || {};
+    const st = Store.get(), n = st.settings.foyer;
+    const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
+    const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
+      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${opts.compose && BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
+    return `<h1>${opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+      <p class="muted small">Indiquez la forme et les dimensions du terrain, puis choisissez des plantes : l’application place automatiquement les planches ou les carrés dans votre terrain, avec les allées, la rotation, les bonnes associations et les fleurs bénéfiques. Sans plante choisie, vous obtenez un terrain vide à remplir.</p>
+      <form data-form="garden"><label>Nom</label><input name="nom" value="Mon potager" required maxlength="40">
+      <h2>1. Le terrain</h2>
+      <div class="pick-grid">${radio('forme', 'rect', '▭ Carré / rectangle', true)}${radio('forme', 'rond', '⭕ Rond / ovale', false)}${radio('forme', 'libre', '✏️ Je le dessine', false)}</div>
+      <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label id="lbl-l">Largeur (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="10" required></div>
+        <div style="flex:1"><label id="lbl-h">Longueur (m)</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="20" required></div></div>
+      <p class="small muted" id="forme-help">Dimensions totales du terrain. Pour un terrain rond, indiquez le diamètre dans les deux cases (valeurs différentes : ovale).</p>
+      <div class="shape-libre" hidden><input type="hidden" name="poly" value="[]"><div class="drawpad-box"></div>
+        <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
+        <p class="small muted">La zone de dessin correspond aux dimensions ci-dessus (largeur × longueur maximales du terrain).</p></div>
+      <h2>2. Planches ou carrés ?</h2>
+      <div class="pick-grid">${radio('amenag', 'auto', '✨ L’appli me propose', true)}${radio('amenag', 'planches', '🧱 Planches', false)}${radio('amenag', 'carres', '🔲 Carrés potagers', false)}${radio('amenag', 'mixte', '🔀 Panaché', false)}</div>
+      <p class="small muted">Planches : longs rangs, pour les grandes cultures (pommes de terre, haricots…). Carrés de 1,2 m : petites cultures soignées (salades, radis, aromates…). Panaché : planches pour les grandes surfaces, carrés pour le reste. « L’appli me propose » compare les trois sur votre terrain et choisit celui qui place le mieux vos plantes.</p>
+      <h2>3. Les plantes</h2>
+      <label>Nombre de personnes à nourrir</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="adapter" checked> 📏 Adapter les quantités à la taille de mon terrain</label>
+      <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
+      ${sel}
+      <p class="small muted">Une plante manque ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
+      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+  },
+  composeForm() { return Views.gardenForm({ compose: true }); },
+
+  /** Affiche/masque le dessin et met à jour l'estimation selon les choix du formulaire */
+  gardenFormSync(form) {
+    const forme = (form.querySelector('input[name="forme"]:checked') || {}).value || 'rect';
+    const box = form.querySelector('.shape-libre'); if (box) { box.hidden = forme !== 'libre'; if (forme === 'libre') Shape.Draw.render(form); }
+    const lbl = { rect: ['Largeur (m)', 'Longueur (m)', 'Dimensions totales du terrain.'], rond: ['Diamètre est-ouest (m)', 'Diamètre nord-sud (m)', 'Mettez la même valeur pour un cercle parfait.'], libre: ['Largeur maximale (m)', 'Longueur maximale (m)', 'Encadrement de la zone de dessin.'] }[forme];
+    const a = form.querySelector('#lbl-l'), b = form.querySelector('#lbl-h'), h = form.querySelector('#forme-help');
+    if (a) a.textContent = lbl[0]; if (b) b.textContent = lbl[1]; if (h) h.textContent = lbl[2];
+    const info = form.querySelector('#compose-info'); if (info) info.innerHTML = Views.composeInfo(form);
+  },
+
+  /** Estimation en direct : surface nécessaire pour les plantes cochées et surface du terrain */
+  composeInfo(form) {
+    const n = Math.min(20, Math.max(1, Math.round(Number(form.elements.n.value) || 5)));
+    const ids = [...form.querySelectorAll('input[name="c"]:checked')].map(i => i.value);
+    let s = 0, kg = 0;
+    for (const id of ids) { const c = Logic.byId(id); if (!c || c.cat !== 'legume') continue; const b = Logic.besoinCulture(c, n); s += c.kg > 0 ? b.surface : 1; kg += b.kg; }
+    s = Math.round(s);
+    const forme = (form.querySelector('input[name="forme"]:checked') || {}).value || 'rect';
+    const W = Number(form.elements.largeur.value) || 0, H = Number(form.elements.longueur.value) || 0;
+    let terrain = forme === 'rond' ? Math.PI * W * H / 4 : W * H;
+    if (forme === 'libre') { const a = Shape.Draw.pts(form); terrain = a.length >= 3 ? Shape.area(a) : 0; }
+    terrain = Math.round(terrain);
+    const need = Math.round(s * 1.5);
+    let txt = ids.length ? `<strong>${ids.length}</strong> plante${ids.length > 1 ? 's' : ''} · environ <strong>${s} m²</strong> de culture (≈ ${need} m² avec les allées) pour ${n} personne${n > 1 ? 's' : ''}${kg ? `, soit ~${Math.round(kg)} kg/an` : ''}.` : 'Aucune plante cochée : un terrain vide sera créé.';
+    txt += ` Terrain : <strong>${terrain} m²</strong>.`;
+    if (ids.length && terrain) txt += need <= terrain ? ' <span style="color:#2e7d32">✔ Ça tient.</span>' : ` <span style="color:#c62828">⚠ Trop petit de ~${need - terrain} m² : agrandissez le terrain ou décochez des plantes.</span>`;
+    return txt;
+  },
+
+  horsAlerte(g) {
+    const hors = (g.planches || []).filter(b => b.hors); if (!hors.length) return '';
+    return `<div class="card" style="border-color:#c62828"><strong>⚠ ${hors.length} planche${hors.length > 1 ? 's' : ''} ou carré${hors.length > 1 ? 's' : ''} sans place dans le terrain</strong> (dessinés en rouge sous le plan) : ${hors.slice(0, 6).map(b => esc(String(b.nom).split(' · ')[0])).join(', ')}${hors.length > 6 ? '…' : ''}.<br><span class="small muted">Agrandissez le terrain (✏️ Modifier), réduisez les allées, ou supprimez quelques planches.</span></div>`;
+  }
+});

@@ -1,0 +1,78 @@
+name: Construire l'APK Android
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests (données, lune, interface)
+        run: |
+          npm i --no-save jsdom
+          npm test
+
+      - name: Générer le projet Android
+        run: |
+          npx cap add android
+          cp -r android-overrides/. android/
+          node scripts/patch-android.js
+
+      - name: Icônes et écran de démarrage
+        run: npx @capacitor/assets generate --android
+        continue-on-error: true
+
+      - name: Numéro de version (pour la mise à jour automatique)
+        run: echo '{"build": ${{ github.run_number }}}' > www/version.json
+
+      - name: Synchroniser le web vers Android
+        run: npx cap sync android
+
+      - name: Compiler l'APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Renommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk mon-potager-familial.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mon-potager-familial-apk
+          path: mon-potager-familial.apk
+
+      - name: Publier une version (sur tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ github.ref_name }}" mon-potager-familial.apk --title "Mon Potager Familial ${{ github.ref_name }}" --generate-notes
+
+      - name: Publier la dernière version (apk-latest)
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest mon-potager-familial.apk --prerelease --target "${{ github.sha }}" --title "Mon Potager Familial (build ${{ github.run_number }})" --notes "build ${{ github.run_number }}"

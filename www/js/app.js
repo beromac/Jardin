@@ -96,7 +96,9 @@
     'care-tab'(el) { UI.careTab = el.dataset.v; render(true); },
     'care-go'(el) { UI.tab = 'care'; UI.careTab = el.dataset.v; closeSheet(); render(); $('#view').scrollTop = 0; },
 
-    'garden-new'() { openSheet(Views.gardenForm()); },
+    'garden-new'() { openSheet(Views.gardenForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
+    'draw-undo'(el) { Shape.Draw.undo(el.closest('form')); Views.gardenFormSync(el.closest('form')); },
+    'draw-clear'(el) { Shape.Draw.clear(el.closest('form')); Views.gardenFormSync(el.closest('form')); },
     'garden-select'(el) { UI.gardenId = el.dataset.id; render(true); },
     'garden-del'(el) {
       if (!el.dataset.confirmed) return ask(el, 'Supprimer ce jardin et toutes ses planches ?', 'Supprimer');
@@ -108,6 +110,19 @@
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
+    'mod-new'(el) { openSheet(Views.moduleChooser(el.dataset.gid)); },
+    'mod-add'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
+      (g.modules = g.modules || []).push(...Hydro.make([el.dataset.mod], []));
+      Store.save(); closeSheet(); render(true); toast('Module ajouté et placé dans le terrain.');
+    },
+    'mod-edit'(el) { openSheet(Views.moduleForm(el.dataset.gid, el.dataset.mid)); },
+    'mod-del'(el) {
+      if (!el.dataset.confirmed) return ask(el, 'Supprimer ce module ?', 'Supprimer');
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
+      g.modules = (g.modules || []).filter(m => m.id !== el.dataset.mid); Store.save(); render(true);
+    },
+    'eau-guide'() { openSheet('<div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div><h1>💧 Aquaculture et hydroculture</h1>' + Views.eauGuide()); },
     'plant-new'(el) {
       const st = Store.get();
       const gid = el.dataset.gid || UI.gardenId || (st.jardins[0] && st.jardins[0].id);
@@ -125,7 +140,7 @@
       if (q && H[q.act]) H[q.act]({ dataset: Object.assign({}, q.data, { confirmed: '1' }) });
     },
     'plan-type'() { openSheet(Views.planTypeForm()); },
-    compose() { openSheet(Views.composeForm()); const f = $('form[data-form="compose"]'), i = $('#compose-info'); if (f && i) i.innerHTML = Views.composeInfo(f); },
+    compose() { openSheet(Views.composeForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },
@@ -283,7 +298,7 @@
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'compose') { const i = $('#compose-info'); if (i) i.innerHTML = Views.composeInfo(form); return; }
+    if (form && form.dataset.form === 'garden') { Views.gardenFormSync(form); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -308,13 +323,39 @@
     const clampNum = (v, min, max, def) => { const n = Number(String(v).replace(',', '.')); return isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
     switch (form.dataset.form) {
       case 'garden': {
-        const g = { id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Mon potager', largeur: clampNum(fd.get('largeur'), 1, 500, 10), longueur: clampNum(fd.get('longueur'), 1, 500, 20), planches: [] };
-        st.jardins.push(g); UI.gardenId = g.id; Store.save(); closeSheet(); render(true); toast('Jardin créé. Ajoutez une planche !'); break;
+        const forme = ['rect', 'rond', 'libre'].includes(fd.get('forme')) ? fd.get('forme') : 'rect';
+        const largeur = clampNum(fd.get('largeur'), 1, 500, 10), longueur = clampNum(fd.get('longueur'), 1, 500, 20);
+        let poly = null;
+        if (forme === 'libre') {
+          try { poly = JSON.parse(fd.get('poly') || '[]'); } catch (e) { poly = []; }
+          if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
+        }
+        const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
+        let g; const modsChosen = fd.get('modauto') ? 'auto' : fd.getAll('mod');
+        if (ids.length) {
+          const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
+          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen });
+          g = r.garden; g.nom = nom;
+          st.jardins.push(g);
+          toast(`Jardin créé : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
+        } else {
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Array.isArray(modsChosen) ? Hydro.make(modsChosen, []) : [] }; if (poly) g.poly = poly;
+          st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
+        }
+        UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
         g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Planche', largeur: clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
         Store.save(); closeSheet(); render(true); break;
+      }
+      case 'mod': {
+        const g = st.jardins.find(x => x.id === fd.get('gid')), m = g && (g.modules || []).find(x => x.id === fd.get('mid')); if (!m) break;
+        const t = HYDRO_BY[m.mod];
+        m.nom = String(fd.get('nom')).trim() || m.nom; m.note = String(fd.get('note') || '').trim();
+        if (t.cap) m.plants = t.plantes.map(id => ({ cropId: id, n: Math.round(clampNum(fd.get('n_' + id), 0, 200, 0)) })).filter(p => p.n > 0);
+        const tot = Hydro.places(m); Store.save(); closeSheet(); render(true);
+        toast(t.cap && tot > t.cap ? `Attention : ${tot} plants pour ${t.cap} places.` : 'Module modifié.'); break;
       }
       case 'bed-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')); if (!b) break;
@@ -354,13 +395,6 @@
           porteGreffe: fd.get('porteGreffe'), vie: fd.get('vie'), taille: fd.get('taille'), conseil: fd.get('conseil') });
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
-      }
-      case 'compose': {
-        const ids = fd.getAll('c'); if (!ids.length) { toast('Choisissez au moins une plante.'); break; }
-        const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-        const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear() });
-        st.jardins.push(r.garden); UI.gardenId = r.garden.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(); rescheduleSoon();
-        toast(`Jardin composé : ${r.garden.planches.length} planches, ${r.nbCultures} cultures (fleurs et aromates inclus).`); break;
       }
       case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on'); break; }
       case 'planting': {
