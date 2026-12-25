@@ -28,8 +28,17 @@ const Hydro = (() => {
     if (feuilles >= 3) o.push('nft'); else if (feuilles >= 1) o.push('dwc');
     return o;
   }
+  /** Styles de culture proposés d'après les plantes cochées. */
+  function suggestStyles(ids) {
+    const has = a => ids.filter(i => a.includes(i)).length;
+    const o = [];
+    if (has(['persil', 'ciboulette', 'basilic', 'menthe', 'coriandre', 'aneth', 'aromatiques-vivaces', 'origan', 'cerfeuil', 'estragon', 'sarriette']) >= 2) o.push('spirale');
+    if (has(['haricot-vert', 'petit-pois', 'concombre']) >= 1) o.push('tipi');
+    if (has(['courge', 'courgette', 'tomate']) >= 2) o.push('butte');
+    return o;
+  }
   const places = m => (m.plants || []).reduce((s, p) => s + (Number(p.n) || 0), 0);
-  return { make, suggest, split, places, nom };
+  return { make, suggest, suggestStyles, split, places, nom };
 })();
 
 Object.assign(Views, {
@@ -38,26 +47,30 @@ Object.assign(Views, {
     const gid = esc(g.id), mid = esc(m.id);
     const pl = (m.plants || []).map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(Hydro.nom(c))} · ${esc(p.n)} plants</div></div></li>` : ''; }).join('');
     return `<div class="card"><div class="item" style="cursor:default"><div class="emoji">${t.emoji.slice(0, 2)}</div><div class="grow"><strong>${esc(m.nom)}</strong>
-      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''} · eau ${esc(t.eau)}</div></div>
+      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''}${t.eau ? ` · eau ${esc(t.eau)}` : ''}</div></div>
       <button class="btn small" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}" aria-label="Modifier le module">✏️</button>
       <button class="btn small danger" data-act="mod-del" data-gid="${gid}" data-mid="${mid}" aria-label="Supprimer le module">🗑️</button></div>
       <p class="small">${t.resume}</p>${m.note ? `<p class="small muted">${esc(m.note)}</p>` : ''}
-      <figure class="schema">${Schemas[t.schema]()}<figcaption>Schéma de principe de ce module.</figcaption></figure>
+      <figure class="schema">${Views.moduleSchema(t)}<figcaption>Schéma de principe.</figcaption></figure>
       ${pl ? `<ul class="list">${pl}</ul>` : ''}
-      <p class="small"><b>Énergie :</b> ${esc(t.energie)} · <b>Coût :</b> ${esc(t.cout)}</p>
+      <p class="small">${t.kind === 'perma' ? '' : `<b>Énergie :</b> ${esc(t.energie)} · `}<b>Coût :</b> ${esc(t.cout)}</p>
       <details><summary>Entretien, atouts et limites</summary><ul class="tip-list">${t.entretien.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="small"><b>Atouts</b></p><ul class="tip-list">${t.avantages.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="small"><b>Limites</b></p><ul class="tip-list">${t.limites.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
       <div class="btn-row"><button class="btn small" data-act="fab" data-id="${esc(t.fab)}">📐 Plan de fabrication</button></div></div>`;
   },
+  moduleSchema(t) {
+    if (t.schema) return Schemas[t.schema]();
+    const k = (FAB_SCHEMAS[t.fab] || [])[0]; return k ? Schemas[k[1]](CARRES[0].grille) : '';
+  },
   modulesSection(g) {
     const ms = g.modules || [];
-    return `<h2>💧 Eau : aquaculture et hydroculture</h2>${ms.length ? ms.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucun module. Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale.</p></div>'}
-      <div class="btn-row"><button class="btn primary small" data-act="mod-new" data-gid="${esc(g.id)}">➕ Ajouter un module eau</button><button class="btn small" data-act="eau-guide">📖 Guide aquaculture et hydroculture</button></div>`;
+    return `<h2>💧 Styles de culture et eau</h2>${ms.length ? ms.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucun module. Panachez : spirale d’aromates, butte, tipi, totem, pyramide, mare, bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale.</p></div>'}
+      <div class="btn-row"><button class="btn primary small" data-act="mod-new" data-gid="${esc(g.id)}">➕ Ajouter un style ou un module eau</button><button class="btn small" data-act="eau-guide">📖 Guide aquaculture et hydroculture</button></div>`;
   },
   moduleChooser(gid) {
-    return `<h1>💧 Ajouter un module</h1><p class="muted small">Il est placé automatiquement dans le terrain, à côté de vos planches et carrés.</p>
-      <ul class="list">${HYDRO.map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${esc(HYDRO_KINDS[m.kind])} · ${m.w} × ${m.l} m${m.cap ? ' · ' + m.cap + ' places' : ''} · ${esc(m.cout)}</div></div></li>`).join('')}</ul>
+    return `<h1>➕ Ajouter un style ou un module</h1><p class="muted small">Permaculture (spirale, butte, tipi…) ou eau (poissons, hydroponie). Il est placé automatiquement dans le terrain, à côté de vos planches et carrés.</p>
+      <ul class="list">${HYDRO.concat(STYLES).map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${esc(HYDRO_KINDS[m.kind])} · ${m.w} × ${m.l} m${m.cap ? ' · ' + m.cap + ' places' : ''} · ${esc(m.cout)}</div></div></li>`).join('')}</ul>
       <div class="btn-row"><button class="btn" data-act="sheet-close">Annuler</button></div>`;
   },
   moduleForm(gid, mid) {

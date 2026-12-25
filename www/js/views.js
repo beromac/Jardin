@@ -367,7 +367,7 @@ const Views = {
     const k = 320 / W;
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
     const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
-    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
     let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
@@ -380,7 +380,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? '#b3e5fc' : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? '#0277bd' : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow

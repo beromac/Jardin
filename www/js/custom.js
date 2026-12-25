@@ -296,7 +296,11 @@ Object.assign(Views, {
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
-      <h2>4. Eau : aquaculture et hydroculture (facultatif)</h2>
+      <h2>4. Styles de culture de la permaculture (facultatif)</h2>
+      <p class="small muted">En plus des planches et des carrés, ajoutez des structures du chapitre Permaculture. Les plantes qui leur conviennent y sont placées : aromates dans la spirale, courges et tomates sur la butte, haricots au tipi…</p>
+      <label class="pick"><input type="checkbox" name="styleauto"> ✨ L’appli me propose les styles qui conviennent</label>
+      <div class="pick-grid">${STYLES.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
+      <h2>5. Eau : aquaculture et hydroculture (facultatif)</h2>
       <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
       <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
       <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>

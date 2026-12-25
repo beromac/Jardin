@@ -331,7 +331,8 @@
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
         const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
-        let g; const modsChosen = fd.get('modauto') ? 'auto' : fd.getAll('mod');
+        let g; const modsChosen = fd.getAll('mod').slice();
+        { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
           const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen });
@@ -339,7 +340,7 @@
           st.jardins.push(g);
           toast(`Jardin créé : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
-          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Array.isArray(modsChosen) ? Hydro.make(modsChosen, []) : [] }; if (poly) g.poly = poly;
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
         UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;

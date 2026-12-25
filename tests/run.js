@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -228,6 +228,16 @@ X.HYDRO.forEach(m => { ok(X.FAB.some(f => f.id === m.fab), 'plan du module ' + m
   const sv = X.Views.planSVG(r.garden); ok(/^<svg/.test(sv) && !/NaN|undefined/.test(sv) && sv.includes('#b3e5fc'), 'plan avec modules');
   const au = X.Compose.build(['salade', 'epinard', 'blette', 'carotte'], 5, { year: 2027, mode: 'planches', largeur: 20, longueur: 20, modules: 'auto' }); ok(au.garden.modules.some(m => m.mod === 'nft'), 'modules auto');
   const tiny = X.Compose.build(['carotte', 'salade', 'basilic'], 5, { year: 2027, mode: 'planches', largeur: 6, longueur: 6, modules: ['tour'] }); ok(tiny.garden.modules.length === 1 && !tiny.garden.modules[0].hors, 'petit terrain avec tour');
+  ok(X.STYLES.length >= 6, 'styles de permaculture');
+  X.STYLES.forEach(m => { ok(X.FAB.some(f => f.id === m.fab) && X.FAB_SCHEMAS[m.fab], 'plan du style ' + m.id); ok(X.HYDRO_BY[m.id], 'style indexé ' + m.id); m.plantes.forEach(id => ok(X.Logic.byId(id), 'plante inconnue ' + id + ' (' + m.id + ')')); });
+  { const rs = X.Compose.build(['carotte', 'persil', 'ciboulette', 'basilic', 'courgette', 'tomate', 'haricot-vert'], 5, { year: 2027, mode: 'planches', largeur: 20, longueur: 20, modules: ['spirale', 'butte', 'tipi', 'pyramide'] });
+    ok(rs.garden.modules.length === 4 && rs.garden.modules.every(m => !m.hors), 'styles placés');
+    ok(rs.garden.modules.find(m => m.mod === 'spirale').plants.some(p => p.cropId === 'persil'), 'aromates dans la spirale');
+    ok(rs.garden.modules.find(m => m.mod === 'butte').plants.some(p => p.cropId === 'courgette'), 'courgette sur la butte');
+    ok(!rs.garden.planches.some(b => b.cultures.some(c => ['persil', 'courgette', 'haricot-vert'].includes(c.cropId))), 'plantes des styles retirées des planches');
+    const sv2 = X.Views.planSVG(rs.garden); ok(!/NaN|undefined/.test(sv2) && sv2.includes('#ffe9b0'), 'plan avec styles');
+    const cards = rs.garden.modules.map(m => X.Views.moduleCard(rs.garden, m)).join(''); ok(/^<div/.test(cards) && !/NaN|undefined/.test(cards), 'fiches des styles');
+    ok(X.Hydro.suggestStyles(['persil', 'basilic', 'haricot-vert', 'courgette', 'tomate']).join() === 'spirale,tipi,butte', 'styles proposés'); }
   ok(X.Views.eauGuide().includes('Cycle de l’azote') || X.Views.eauGuide().includes('cycle de l’azote'), 'guide eau'); }
 
 ['jardin2d', 'jardin3d'].forEach(k => { const svg = X.Schemas[k](); ok(!/NaN|undefined/.test(svg), 'schéma ' + k); });
@@ -359,7 +369,7 @@ if (jsdom) {
   click('.tabbar [data-v="garden"]'); click('[data-act="compose"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Composer mon jardin'), 'formulaire composer');
   { const f = w.document.querySelector('form[data-form="garden"]'); const n0 = w.PotagerApp ? 0 : 0; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
   ok(view().includes('Mon potager') && /(Planche|Carré) [A-D]1/.test(view()), 'jardin composé affiché');
-  click('.tabbar [data-v="garden"]'); ok(view().includes('Aquaculture') || view().includes('Eau : aquaculture'), 'section eau dans le jardin');
+  click('.tabbar [data-v="garden"]'); ok(view().includes('Styles de culture et eau'), 'section styles et eau dans le jardin');
   click('[data-act="mod-new"]'); click('[data-act="mod-add"][data-mod="dwc"]'); ok(view().includes('Hydroponie en bac à radeau') && view().includes('plants'), 'module ajouté dans le jardin');
   click('[data-act="mod-edit"]'); { const f = w.document.querySelector('form[data-form="mod"]'); ok(f && f.querySelector('input[name="n_salade"]'), 'formulaire module'); f.elements.n_salade.value = '30'; f.elements.nom.value = 'Mon radeau'; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
   ok(view().includes('Mon radeau') && view().includes('30 plants'), 'module modifié');

@@ -41,7 +41,49 @@ const HYDRO = [
 ];
 
 const HYDRO_BY = Object.fromEntries(HYDRO.map(m => [m.id, m]));
-const HYDRO_KINDS = { aqua: 'Aquaculture', aquaponie: 'Aquaponie', hydro: 'Hydroponie' };
+const HYDRO_KINDS = { aqua: 'Aquaculture', aquaponie: 'Aquaponie', hydro: 'Hydroponie', perma: 'Permaculture' };
+
+/* Styles de culture de la permaculture : structures placées dans le jardin à côté des planches et des carrés
+   (mêmes plans que dans l'onglet Perma). Elles se rangent dans HYDRO_BY pour partager le code des modules. */
+const STYLES = [
+  { id: 'spirale', nom: 'Spirale aromatique', emoji: '🌀', kind: 'perma', w: 1.8, l: 1.8, cap: 12, plantes: ['persil', 'ciboulette', 'basilic', 'menthe', 'coriandre', 'aneth', 'aromatiques-vivaces', 'origan', 'cerfeuil', 'estragon', 'sarriette'], fab: 'spirale',
+    resume: 'Une murette de pierres en spirale de 1,8 m de diamètre : en haut, sec et chaud, thym, romarin et sauge ; en bas, frais et humide, menthe, persil et ciboulette. Tous les microclimats sur 2,5 m².',
+    eau: '', energie: 'Aucune', cout: '30 à 150 €',
+    avantages: ['Toutes les aromates à la porte de la cuisine', 'Plusieurs microclimats sur peu de place', 'Abri pour les insectes utiles'],
+    limites: ['Demande des pierres et une demi-journée de montage', 'Arroser surtout la partie basse', 'La menthe envahit : la garder en pot enterré'],
+    entretien: ['Printemps : tailler les vivaces, semer basilic et coriandre en bas', 'Été : arroser le bas, laisser le haut sec', 'Automne : couper la menthe, pailler'] },
+  { id: 'butte', nom: 'Butte de culture en lasagne', emoji: '⛰️', kind: 'perma', w: 1.2, l: 3, cap: 12, plantes: ['courge', 'courgette', 'tomate', 'concombre', 'salade', 'chou-kale', 'haricot-vert', 'poivron'], fab: 'butte-lasagne',
+    resume: 'Une butte de 1,2 × 3 m montée en couches (carton, branches, feuilles, compost) : sol vivant, chaud et riche dès la première année, sans bêcher. Parfaite pour courges, courgettes et tomates.',
+    eau: '', energie: 'Aucune', cout: '0 à 60 €',
+    avantages: ['Sol riche et aéré sans travail du sol', 'Plus chaude au printemps, bonne rétention d’eau', 'Valorise carton, branches et déchets verts'],
+    limites: ['Tasse de moitié la première année : recharger chaque automne', 'Peut attirer les limaces et les campagnols : bien la monter', 'Demande beaucoup de matière au départ'],
+    entretien: ['Recharger en compost chaque automne', 'Pailler toute l’année', 'Arroser en été, surtout la première année'] },
+  { id: 'pyramide', nom: 'Pyramide de fraisiers', emoji: '🍓', kind: 'perma', w: 1.2, l: 1.2, cap: 0, plantes: [], fab: 'pyramide-fraisiers',
+    resume: 'Trois étages de bois de 1,2 m, 0,8 m et 0,4 m de côté : 30 fraisiers sur 1,4 m² au sol, récolte à hauteur de main et à l’abri des limaces.',
+    eau: '', energie: 'Aucune', cout: '40 à 120 €',
+    avantages: ['30 fraisiers sur 1,4 m²', 'Récolte sans se baisser', 'Beau et productif'],
+    limites: ['Les étages hauts sèchent vite : arroser souvent ou goutte-à-goutte', 'Remplacer les fraisiers tous les 3 ans'],
+    entretien: ['Arroser régulièrement l’été', 'Couper les stolons sauf pour multiplier', 'Renouveler les plants tous les 3 ans'] },
+  { id: 'totem', nom: 'Totem (tour de culture)', emoji: '🗼', kind: 'perma', w: 0.6, l: 0.6, cap: 24, plantes: ['salade', 'basilic', 'persil', 'ciboulette', 'coriandre'], fab: 'totem-fraisiers',
+    resume: 'Un cylindre de grillage de 40 cm de diamètre et 1,2 m de haut rempli de terreau : 24 plants (salades, herbes, fraisiers) sur 0,36 m².',
+    eau: '', energie: 'Aucune', cout: '15 à 40 €',
+    avantages: ['Densité maximale sur 0,36 m²', 'Hors de portée des limaces', 'Très rapide à construire'],
+    limites: ['Sèche vite : tuyau perforé central pour arroser', 'Terreau à renouveler chaque année'],
+    entretien: ['Arroser par le tuyau central', 'Renouveler le terreau chaque année', 'Pailler le haut'] },
+  { id: 'tipi', nom: 'Tipi et arche à grimpants', emoji: '🔺', kind: 'perma', w: 1.5, l: 1.5, cap: 8, plantes: ['haricot-vert', 'petit-pois', 'concombre', 'courge'], fab: 'tipi',
+    resume: 'Six à huit perches de 2,4 m liées au sommet : haricots, pois, concombres ou courges grimpent et laissent 1,5 m² de sol ombragé en dessous pour de la salade.',
+    eau: '', energie: 'Aucune', cout: '10 à 40 €',
+    avantages: ['Récolte en hauteur, gain de place', 'Ombre fraîche en été pour les salades', 'Structure belle et peu chère'],
+    limites: ['Prise au vent : bien planter les perches', 'Palisser au début'],
+    entretien: ['Semer au pied dès mai', 'Guider les premières tiges', 'Récolter souvent pour prolonger la production'] },
+  { id: 'mare', nom: 'Mare naturelle', emoji: '🐸', kind: 'perma', w: 2, l: 2.5, cap: 0, plantes: [], fab: 'mare',
+    resume: 'Une petite mare de 3 à 6 m² : grenouilles, libellules et insectes utiles viennent réguler limaces et pucerons. Sans poissons, elle s’équilibre toute seule.',
+    eau: '', energie: 'Aucune', cout: '100 à 400 €',
+    avantages: ['Régule naturellement limaces et pucerons', 'Réserve d’eau pour la faune', 'Aucun entretien quotidien'],
+    limites: ['Berges à sécuriser avec de jeunes enfants', 'Un peu d’eau à compléter en été'],
+    entretien: ['Retirer les feuilles à l’automne', 'Compléter avec de l’eau de pluie', 'Ne pas introduire de poissons'] }
+];
+STYLES.forEach(m => { HYDRO_BY[m.id] = m; });
 
 /* Plans de fabrication (ajoutés à la liste des plans) */
 FAB.push(

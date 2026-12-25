@@ -1900,7 +1900,49 @@ const HYDRO = [
 ];
 
 const HYDRO_BY = Object.fromEntries(HYDRO.map(m => [m.id, m]));
-const HYDRO_KINDS = { aqua: 'Aquaculture', aquaponie: 'Aquaponie', hydro: 'Hydroponie' };
+const HYDRO_KINDS = { aqua: 'Aquaculture', aquaponie: 'Aquaponie', hydro: 'Hydroponie', perma: 'Permaculture' };
+
+/* Styles de culture de la permaculture : structures placées dans le jardin à côté des planches et des carrés
+   (mêmes plans que dans l'onglet Perma). Elles se rangent dans HYDRO_BY pour partager le code des modules. */
+const STYLES = [
+  { id: 'spirale', nom: 'Spirale aromatique', emoji: '🌀', kind: 'perma', w: 1.8, l: 1.8, cap: 12, plantes: ['persil', 'ciboulette', 'basilic', 'menthe', 'coriandre', 'aneth', 'aromatiques-vivaces', 'origan', 'cerfeuil', 'estragon', 'sarriette'], fab: 'spirale',
+    resume: 'Une murette de pierres en spirale de 1,8 m de diamètre : en haut, sec et chaud, thym, romarin et sauge ; en bas, frais et humide, menthe, persil et ciboulette. Tous les microclimats sur 2,5 m².',
+    eau: '', energie: 'Aucune', cout: '30 à 150 €',
+    avantages: ['Toutes les aromates à la porte de la cuisine', 'Plusieurs microclimats sur peu de place', 'Abri pour les insectes utiles'],
+    limites: ['Demande des pierres et une demi-journée de montage', 'Arroser surtout la partie basse', 'La menthe envahit : la garder en pot enterré'],
+    entretien: ['Printemps : tailler les vivaces, semer basilic et coriandre en bas', 'Été : arroser le bas, laisser le haut sec', 'Automne : couper la menthe, pailler'] },
+  { id: 'butte', nom: 'Butte de culture en lasagne', emoji: '⛰️', kind: 'perma', w: 1.2, l: 3, cap: 12, plantes: ['courge', 'courgette', 'tomate', 'concombre', 'salade', 'chou-kale', 'haricot-vert', 'poivron'], fab: 'butte-lasagne',
+    resume: 'Une butte de 1,2 × 3 m montée en couches (carton, branches, feuilles, compost) : sol vivant, chaud et riche dès la première année, sans bêcher. Parfaite pour courges, courgettes et tomates.',
+    eau: '', energie: 'Aucune', cout: '0 à 60 €',
+    avantages: ['Sol riche et aéré sans travail du sol', 'Plus chaude au printemps, bonne rétention d’eau', 'Valorise carton, branches et déchets verts'],
+    limites: ['Tasse de moitié la première année : recharger chaque automne', 'Peut attirer les limaces et les campagnols : bien la monter', 'Demande beaucoup de matière au départ'],
+    entretien: ['Recharger en compost chaque automne', 'Pailler toute l’année', 'Arroser en été, surtout la première année'] },
+  { id: 'pyramide', nom: 'Pyramide de fraisiers', emoji: '🍓', kind: 'perma', w: 1.2, l: 1.2, cap: 0, plantes: [], fab: 'pyramide-fraisiers',
+    resume: 'Trois étages de bois de 1,2 m, 0,8 m et 0,4 m de côté : 30 fraisiers sur 1,4 m² au sol, récolte à hauteur de main et à l’abri des limaces.',
+    eau: '', energie: 'Aucune', cout: '40 à 120 €',
+    avantages: ['30 fraisiers sur 1,4 m²', 'Récolte sans se baisser', 'Beau et productif'],
+    limites: ['Les étages hauts sèchent vite : arroser souvent ou goutte-à-goutte', 'Remplacer les fraisiers tous les 3 ans'],
+    entretien: ['Arroser régulièrement l’été', 'Couper les stolons sauf pour multiplier', 'Renouveler les plants tous les 3 ans'] },
+  { id: 'totem', nom: 'Totem (tour de culture)', emoji: '🗼', kind: 'perma', w: 0.6, l: 0.6, cap: 24, plantes: ['salade', 'basilic', 'persil', 'ciboulette', 'coriandre'], fab: 'totem-fraisiers',
+    resume: 'Un cylindre de grillage de 40 cm de diamètre et 1,2 m de haut rempli de terreau : 24 plants (salades, herbes, fraisiers) sur 0,36 m².',
+    eau: '', energie: 'Aucune', cout: '15 à 40 €',
+    avantages: ['Densité maximale sur 0,36 m²', 'Hors de portée des limaces', 'Très rapide à construire'],
+    limites: ['Sèche vite : tuyau perforé central pour arroser', 'Terreau à renouveler chaque année'],
+    entretien: ['Arroser par le tuyau central', 'Renouveler le terreau chaque année', 'Pailler le haut'] },
+  { id: 'tipi', nom: 'Tipi et arche à grimpants', emoji: '🔺', kind: 'perma', w: 1.5, l: 1.5, cap: 8, plantes: ['haricot-vert', 'petit-pois', 'concombre', 'courge'], fab: 'tipi',
+    resume: 'Six à huit perches de 2,4 m liées au sommet : haricots, pois, concombres ou courges grimpent et laissent 1,5 m² de sol ombragé en dessous pour de la salade.',
+    eau: '', energie: 'Aucune', cout: '10 à 40 €',
+    avantages: ['Récolte en hauteur, gain de place', 'Ombre fraîche en été pour les salades', 'Structure belle et peu chère'],
+    limites: ['Prise au vent : bien planter les perches', 'Palisser au début'],
+    entretien: ['Semer au pied dès mai', 'Guider les premières tiges', 'Récolter souvent pour prolonger la production'] },
+  { id: 'mare', nom: 'Mare naturelle', emoji: '🐸', kind: 'perma', w: 2, l: 2.5, cap: 0, plantes: [], fab: 'mare',
+    resume: 'Une petite mare de 3 à 6 m² : grenouilles, libellules et insectes utiles viennent réguler limaces et pucerons. Sans poissons, elle s’équilibre toute seule.',
+    eau: '', energie: 'Aucune', cout: '100 à 400 €',
+    avantages: ['Régule naturellement limaces et pucerons', 'Réserve d’eau pour la faune', 'Aucun entretien quotidien'],
+    limites: ['Berges à sécuriser avec de jeunes enfants', 'Un peu d’eau à compléter en été'],
+    entretien: ['Retirer les feuilles à l’automne', 'Compléter avec de l’eau de pluie', 'Ne pas introduire de poissons'] }
+];
+STYLES.forEach(m => { HYDRO_BY[m.id] = m; });
 
 /* Plans de fabrication (ajoutés à la liste des plans) */
 FAB.push(
@@ -4305,7 +4347,7 @@ const Views = {
     const k = 320 / W;
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
     const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
-    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
     let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
@@ -4318,7 +4360,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? '#b3e5fc' : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? '#0277bd' : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow
@@ -7022,7 +7064,11 @@ Object.assign(Views, {
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
-      <h2>4. Eau : aquaculture et hydroculture (facultatif)</h2>
+      <h2>4. Styles de culture de la permaculture (facultatif)</h2>
+      <p class="small muted">En plus des planches et des carrés, ajoutez des structures du chapitre Permaculture. Les plantes qui leur conviennent y sont placées : aromates dans la spirale, courges et tomates sur la butte, haricots au tipi…</p>
+      <label class="pick"><input type="checkbox" name="styleauto"> ✨ L’appli me propose les styles qui conviennent</label>
+      <div class="pick-grid">${STYLES.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
+      <h2>5. Eau : aquaculture et hydroculture (facultatif)</h2>
       <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
       <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
       <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
@@ -7241,8 +7287,17 @@ const Hydro = (() => {
     if (feuilles >= 3) o.push('nft'); else if (feuilles >= 1) o.push('dwc');
     return o;
   }
+  /** Styles de culture proposés d'après les plantes cochées. */
+  function suggestStyles(ids) {
+    const has = a => ids.filter(i => a.includes(i)).length;
+    const o = [];
+    if (has(['persil', 'ciboulette', 'basilic', 'menthe', 'coriandre', 'aneth', 'aromatiques-vivaces', 'origan', 'cerfeuil', 'estragon', 'sarriette']) >= 2) o.push('spirale');
+    if (has(['haricot-vert', 'petit-pois', 'concombre']) >= 1) o.push('tipi');
+    if (has(['courge', 'courgette', 'tomate']) >= 2) o.push('butte');
+    return o;
+  }
   const places = m => (m.plants || []).reduce((s, p) => s + (Number(p.n) || 0), 0);
-  return { make, suggest, split, places, nom };
+  return { make, suggest, suggestStyles, split, places, nom };
 })();
 
 Object.assign(Views, {
@@ -7251,26 +7306,30 @@ Object.assign(Views, {
     const gid = esc(g.id), mid = esc(m.id);
     const pl = (m.plants || []).map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(Hydro.nom(c))} · ${esc(p.n)} plants</div></div></li>` : ''; }).join('');
     return `<div class="card"><div class="item" style="cursor:default"><div class="emoji">${t.emoji.slice(0, 2)}</div><div class="grow"><strong>${esc(m.nom)}</strong>
-      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''} · eau ${esc(t.eau)}</div></div>
+      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''}${t.eau ? ` · eau ${esc(t.eau)}` : ''}</div></div>
       <button class="btn small" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}" aria-label="Modifier le module">✏️</button>
       <button class="btn small danger" data-act="mod-del" data-gid="${gid}" data-mid="${mid}" aria-label="Supprimer le module">🗑️</button></div>
       <p class="small">${t.resume}</p>${m.note ? `<p class="small muted">${esc(m.note)}</p>` : ''}
-      <figure class="schema">${Schemas[t.schema]()}<figcaption>Schéma de principe de ce module.</figcaption></figure>
+      <figure class="schema">${Views.moduleSchema(t)}<figcaption>Schéma de principe.</figcaption></figure>
       ${pl ? `<ul class="list">${pl}</ul>` : ''}
-      <p class="small"><b>Énergie :</b> ${esc(t.energie)} · <b>Coût :</b> ${esc(t.cout)}</p>
+      <p class="small">${t.kind === 'perma' ? '' : `<b>Énergie :</b> ${esc(t.energie)} · `}<b>Coût :</b> ${esc(t.cout)}</p>
       <details><summary>Entretien, atouts et limites</summary><ul class="tip-list">${t.entretien.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="small"><b>Atouts</b></p><ul class="tip-list">${t.avantages.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="small"><b>Limites</b></p><ul class="tip-list">${t.limites.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
       <div class="btn-row"><button class="btn small" data-act="fab" data-id="${esc(t.fab)}">📐 Plan de fabrication</button></div></div>`;
   },
+  moduleSchema(t) {
+    if (t.schema) return Schemas[t.schema]();
+    const k = (FAB_SCHEMAS[t.fab] || [])[0]; return k ? Schemas[k[1]](CARRES[0].grille) : '';
+  },
   modulesSection(g) {
     const ms = g.modules || [];
-    return `<h2>💧 Eau : aquaculture et hydroculture</h2>${ms.length ? ms.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucun module. Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale.</p></div>'}
-      <div class="btn-row"><button class="btn primary small" data-act="mod-new" data-gid="${esc(g.id)}">➕ Ajouter un module eau</button><button class="btn small" data-act="eau-guide">📖 Guide aquaculture et hydroculture</button></div>`;
+    return `<h2>💧 Styles de culture et eau</h2>${ms.length ? ms.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucun module. Panachez : spirale d’aromates, butte, tipi, totem, pyramide, mare, bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale.</p></div>'}
+      <div class="btn-row"><button class="btn primary small" data-act="mod-new" data-gid="${esc(g.id)}">➕ Ajouter un style ou un module eau</button><button class="btn small" data-act="eau-guide">📖 Guide aquaculture et hydroculture</button></div>`;
   },
   moduleChooser(gid) {
-    return `<h1>💧 Ajouter un module</h1><p class="muted small">Il est placé automatiquement dans le terrain, à côté de vos planches et carrés.</p>
-      <ul class="list">${HYDRO.map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${esc(HYDRO_KINDS[m.kind])} · ${m.w} × ${m.l} m${m.cap ? ' · ' + m.cap + ' places' : ''} · ${esc(m.cout)}</div></div></li>`).join('')}</ul>
+    return `<h1>➕ Ajouter un style ou un module</h1><p class="muted small">Permaculture (spirale, butte, tipi…) ou eau (poissons, hydroponie). Il est placé automatiquement dans le terrain, à côté de vos planches et carrés.</p>
+      <ul class="list">${HYDRO.concat(STYLES).map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${esc(HYDRO_KINDS[m.kind])} · ${m.w} × ${m.l} m${m.cap ? ' · ' + m.cap + ' places' : ''} · ${esc(m.cout)}</div></div></li>`).join('')}</ul>
       <div class="btn-row"><button class="btn" data-act="sheet-close">Annuler</button></div>`;
   },
   moduleForm(gid, mid) {
@@ -7786,7 +7845,8 @@ const Web = (() => {
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
         const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
-        let g; const modsChosen = fd.get('modauto') ? 'auto' : fd.getAll('mod');
+        let g; const modsChosen = fd.getAll('mod').slice();
+        { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
           const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen });
@@ -7794,7 +7854,7 @@ const Web = (() => {
           st.jardins.push(g);
           toast(`Jardin créé : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
-          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Array.isArray(modsChosen) ? Hydro.make(modsChosen, []) : [] }; if (poly) g.poly = poly;
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
         UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;

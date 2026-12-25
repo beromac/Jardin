@@ -127,3 +127,7 @@ Limites : sur ordinateur et iPhone, l'alerte du jour s'affiche à l'ouverture de
 - **Soins › Graines › 💧 Aquaculture et hydroculture** : guide complet (cycle de l’azote, paramètres, poissons, plantes, saisons, sécurité, réglementation).
 - **Perma › plans de fabrication** : 6 nouveaux plans cotés avec schémas 2D/3D.
 - Les chiffres sont des ordres de grandeur ; vérifiez la réglementation locale avant d’empoissonner un bassin.
+
+## Styles de culture de la permaculture
+
+Dans **Composer / Créer mon jardin › 4. Styles de culture** (et dans Mon jardin › ➕ Ajouter un style ou un module eau) : spirale aromatique, butte en lasagne, pyramide de fraisiers, totem, tipi à grimpants, mare. Ils se placent avec les planches et carrés, reprennent les plans de l’onglet Perma, et reçoivent les plantes choisies qui leur conviennent.
