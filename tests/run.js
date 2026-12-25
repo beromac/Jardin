@@ -366,6 +366,15 @@ if (jsdom) {
     f.querySelector('input[value="carres"]').checked = true;
     f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
   ok(view().includes('forme dessinée') && view().includes('Carré'), 'jardin dessiné en carrés créé');
+  click('[data-act="garden-new"]'); { const f = w.document.querySelector('form[data-form="garden"]'); ok(f.querySelector('input[name="mod"][value="spirale"]') && f.querySelector('input[name="mod"][value="nft"]') && f.querySelector('input[name="styleauto"]') && f.querySelector('input[name="modauto"]'), 'formulaire : styles et modules eau présents');
+    const h = f.innerHTML; ok(h.indexOf('Styles de culture') > h.indexOf('2. Planches') && h.indexOf('Styles de culture') < h.indexOf('3. Les plantes'), 'styles dans l’étape 2 avec planches et carrés'); }
+  click('[data-act="garden-new"]'); { const f = w.document.querySelector('form[data-form="garden"]'); f.elements.nom.value = 'Jardin styles';
+    ['carotte', 'persil', 'basilic', 'ciboulette'].forEach(id => { f.querySelector('input[name="c"][value="' + id + '"]').checked = true; });
+    f.querySelector('input[name="mod"][value="spirale"]').checked = true; f.querySelector('input[name="mod"][value="mare"]').checked = true;
+    f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+  ok(view().includes('Jardin styles') && view().includes('Spirale aromatique') && view().includes('Mare naturelle'), 'jardin créé avec styles depuis le formulaire');
+  click('[data-act="sheet-close"]');
+
   click('.tabbar [data-v="garden"]'); click('[data-act="compose"]'); ok(w.document.getElementById('sheet-body').innerHTML.includes('Composer mon jardin'), 'formulaire composer');
   { const f = w.document.querySelector('form[data-form="garden"]'); const n0 = w.PotagerApp ? 0 : 0; f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
   ok(view().includes('Mon potager') && /(Planche|Carré) [A-D]1/.test(view()), 'jardin composé affiché');
