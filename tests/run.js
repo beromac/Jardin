@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'germination', 'engrais-verts', 'verger-serres', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'germination', 'engrais-verts', 'verger-serres', 'auto-jardin', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -228,6 +228,26 @@ for (const id of ['nichoir-semi-ouvert', 'nichoir-hirondelle', 'gite-chauves-sou
   const p = X.FAB.find(x => x.id === id); ok(p && p.etapes.length >= 4 && p.materiel.length && p.dims && p.conseils.length, 'plan ' + id);
   const k = (X.FAB_SCHEMAS[id] || [])[0]; ok(k && X.Schemas[k[1]], 'schéma ' + id); const sv = X.Schemas[k[1]](); ok(/<\/svg>$/.test(sv) && !/NaN|undefined/.test(sv), 'svg valide ' + id);
 }
+
+// --- Fiches plantes médicinales
+ok(X.FICHES_PLANTES.length === 178, '178 fiches plantes');
+for (const f of X.FICHES_PLANTES) { ok(f.nom && f.latin && f.culture && f.recolte && f.conserv && f.soins && f.precautions, 'fiche complète ' + f.nom); if (['jardin', 'pot', 'arbuste', 'fruitier'].includes(f.cl)) ok(X.Logic.byId(f.crop), 'plante cultivable liée à une culture : ' + f.nom); }
+ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorités médicinales valides (' + X.MED_PRIO.length + ')');
+{ const f = X.Views.gardenForm({ medical: true }); ok(f.includes('Plantes médicinales') && f.includes('value="millepertuis"') && f.includes('value="valeriane"'), 'jardin médicinal : nouvelles plantes dans le choix'); }
+{ const h = X.Views.soignerGuide({ fq: 'digestion' }); ok(h.includes('178 plantes') && h.includes('Achillée') && !/NaN|undefined/.test(h), 'fiches plantes dans Me soigner'); const g = X.Views.fichesList({ fq: 'valeriane' }); ok(g.includes('Valériane') && !g.includes('Achillée'), 'recherche fiches'); ok(X.Views.fichesList({ fcl: 'non' }).includes('Caféier'), 'filtre non cultivable'); }
+{ const c = X.Auto.propose(['medical'], { forme: 'rect', largeur: 12, longueur: 15 }, 5, []); const r = X.Auto.compose(['medical'], { forme: 'rect', largeur: 12, longueur: 15 }, 5, [], { forme: 'rect', largeur: 12, longueur: 15, mode: 'auto', adapter: true, year: 2027 }).r; ok(c.ids.length >= 20 && r.garden.planches.length > 0 && r.hors === 0, 'jardin médicinal automatique 12x15 : ' + c.ids.length + ' plantes'); }
+
+// --- Jardin automatique selon types et dimensions
+for (const [types, l, w] of [[['potager', 'verger'], 25, 20], [['medical'], 12, 10], [['verger'], 15, 20], [['potager', 'medical', 'verger', 'serres'], 30, 30], [['potager', 'serres'], 8, 6]]) {
+  const t = { forme: 'rect', largeur: w, longueur: l }, a = X.Auto.propose(types, t, 5, []);
+  const c = X.Auto.compose(types, t, 5, [], { forme: 'rect', largeur: w, longueur: l, nom: 'A', mode: 'auto', adapter: true, fleurs: true, year: 2027 }), r = c.r;
+  ok(r.garden.planches.length + r.garden.modules.length > 0 && r.hors === 0, 'jardin auto ' + types.join('+') + ' ' + w + 'x' + l + ' sans élément hors terrain (hors=' + r.hors + ')');
+  if (types.includes('verger') && w * l >= 200) ok(r.garden.modules.some(m => m.mod === 'verger'), 'verger proposé ' + types.join('+'));
+  if (types.includes('serres') && w * l >= 200) ok(r.garden.modules.some(m => m.mod === 'tunnel'), 'tunnel proposé');
+  ok(/terrain/.test(a.texte), 'texte auto');
+}
+{ const big = X.Compose.build(X.Auto.propose(['potager'], { forme: 'rect', largeur: 30, longueur: 30 }, 5, []).ids, 5, { forme: 'rect', largeur: 30, longueur: 30, mode: 'auto', adapter: true, grow: true, year: 2027 }), small = X.Compose.build(X.Auto.propose(['potager'], { forme: 'rect', largeur: 8, longueur: 8 }, 5, []).ids, 5, { forme: 'rect', largeur: 8, longueur: 8, mode: 'auto', adapter: true, grow: true, year: 2027 });
+  const area = g => g.planches.reduce((s, b) => s + b.largeur * b.longueur, 0); ok(area(big.garden) > area(small.garden) * 2, 'le jardin grandit avec le terrain'); }
 
 // --- Verger et serres : onglets et jardin type
 { const UIx = { gardenId: null, gardenYear: new Date().getFullYear() }; const st = X.Store.get(); const before = st.jardins.length;

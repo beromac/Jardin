@@ -165,10 +165,13 @@ const Compose = (() => {
       for (const b of list) { if (!compat(b, c)) continue; const s = bonus(b, c) * 10 - b.len - (b.type === 'carre' ? 3 : 0); if (s > bs) { bs = s; best = b; } }
       return best;
     };
-    for (const c of crops.filter(x => x.cat === 'aromatique')) {
-      const b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + 0.5 <= maxL.planche) || list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c)) || null;
-      if (!b) { if (!list.length) newBed('carre', 'D'); const nb = list[list.length - 1]; if (compat(nb, c)) { nb.items.push({ c, lg: 0.3 }); nb.len += 0.3; nb.ids.add(c.id); } else ignorees.push(c); continue; }
-      const lg = b.type === 'carre' ? 0.3 : 0.5; b.items.push({ c, lg }); b.len += lg; b.ids.add(c.id);
+    const fa = Math.max(0.6, Math.min(2.5, opts.scale || 1));
+    const aroma = crops.filter(x => x.cat === 'aromatique').sort((a, b) => (a.soin ? 1 : 0) - (b.soin ? 1 : 0));
+    for (const c of aroma) {
+      const lgP = r1(0.5 * fa);
+      let b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + lgP <= maxL.planche + 0.001) || list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c)) || null;
+      if (!b) { b = newBed('planche', 'D'); if (!compat(b, c)) { ignorees.push(c); continue; } }
+      const lg = b.type === 'carre' ? 0.3 : lgP; b.items.push({ c, lg }); b.len += lg; b.ids.add(c.id);
     }
     for (const c of crops.filter(x => x.cat === 'compagne')) {
       const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
@@ -205,12 +208,13 @@ const Compose = (() => {
     modIds = [...new Set(modIds)].filter(id => HYDRO_BY[id]);
     if (fruitIds.length && !modIds.some(id => HYDRO_BY[id].maxp)) modIds.push(fruitIds.length >= 3 ? 'verger' : 'haie');
     const modCrops = crops.map(c => c.id).concat(fruitIds);
-    const prevMods = Hydro.make(modIds, modCrops);
+    const cloneMods = () => (opts.premods || []).map(m => JSON.parse(JSON.stringify(m)));
+    const prevMods = Hydro.make(modIds, modCrops).concat(cloneMods());
     const aMod = new Set(); prevMods.forEach(m => (m.plants || []).forEach(p => aMod.add(p.cropId)));
     const soilCrops = crops.filter(c => !aMod.has(c.id));
     const mkGarden = (pl, side) => {
       const forme = opts.forme || 'rect';
-      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, modCrops) };
+      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, modCrops).concat(cloneMods()) };
       if (forme === 'libre' && opts.poly) g.poly = opts.poly;
       return g;
     };
@@ -224,6 +228,9 @@ const Compose = (() => {
     /* Terrain imposé et trop petit : on réduit les quantités (recherche dichotomique) pour que tout tienne */
     const run = mode => {
       let best = run1(mode, 1);
+      if (opts.grow && opts.largeur && opts.longueur && soilCrops.length && best.hors === 0) {
+        for (const sc of [4, 3, 2.5, 2, 1.6, 1.3]) { const t = run1(mode, sc); if (t.hors === 0) { best = t; break; } }
+      }
       if (!(opts.largeur && opts.longueur) || opts.adapter === false || best.hors === 0) return best;
       let lo = 0.03, hi = 1, found = null;
       for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2, t = run1(mode, mid); if (t.hors === 0) { found = t; lo = mid; } else hi = mid; }
@@ -338,9 +345,9 @@ Object.assign(Views, {
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
     const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates et plantes médicinales'], ['compagne', '🌼 Fleurs et plantes compagnes']];
-    const MEDBASE = ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'];
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? MEDIDS.has(c.id) : c.cat === k).map(c =>
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['med', '🩺 Plantes médicinales']];
+    const MEDBASE = MED_PRIO.slice(0, 18);
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? c.soin : (c.cat === k && !c.soin)).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>${opts.medical ? '🩺 Créer mon jardin médicinal' : opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
       ${opts.medical ? '<p class="small muted">Le jardin est composé de planches de plantes médicinales (déjà cochées : modifiez la sélection). Récolte, séchage et recettes : onglet Jardiner au naturel › 🩺 Me soigner. Usages traditionnels, pas un avis médical.</p>' : ''}

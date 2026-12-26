@@ -524,7 +524,7 @@ const Views = {
     } else if (UI.careTab === 'tisanes') {
       h += '<h2>🍵 Tisanes et infusions</h2>' + Views.tisanesGuide();
     } else if (UI.careTab === 'soigner') {
-      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide();
+      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide(UI);
     } else if (UI.careTab === 'eau') {
       h += '<h2>💧 Aquaculture et hydroculture</h2>' + Views.eauGuide();
     } else {

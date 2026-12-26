@@ -110,6 +110,7 @@
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
+    'fiche-cl'(el) { UI.fcl = el.dataset.v; render(true); },
     'garden-sub'(el) { UI.gardenSub = el.dataset.v; render(true); },
     'verger-new'(el) { openSheet(Views.vergerForm(el.dataset.gid)); },
     'verger-struct'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'verger')); },
@@ -350,6 +351,7 @@
     const el = e.target;
     if (el.dataset && el.dataset.bind === 'q') { UI.q = el.value; $('#plants-list').innerHTML = Views.plantsList(UI); }
     else if (el.dataset && el.dataset.bind === 'plantype-n') { $('#plantype-info').innerHTML = Views.planTypeInfo(el.value); }
+    else if (el.dataset && el.dataset.bind === 'fq') { UI.fq = el.value; $('#fiches-list').innerHTML = Views.fichesList(UI); }
     else if (el.dataset && el.dataset.bind === 'pq') { UI.pq = el.value; $('#pest-list').innerHTML = Views.pestList(UI); }
   });
 
@@ -368,16 +370,19 @@
           try { poly = JSON.parse(fd.get('poly') || '[]'); } catch (e) { poly = []; }
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
-        const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
+        const nom = String(fd.get('nom')).trim() || 'Mon potager'; let ids = fd.getAll('c');
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
-        let g; const modsChosen = fd.getAll('mod').slice();
+        let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
+        const gts = fd.getAll('gtype'); let auto = null;
+        if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer)), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
-        if (ids.length) {
+        if (ids.length || (auto && auto.premods.length)) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut });
+          const bopts = { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
+          const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
           g = r.garden; g.nom = nom;
           st.jardins.push(g);
-          toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
+          toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length + (g.modules || []).length} éléments, ${r.nbCultures} cultures. ${auto ? auto.texte + ' ' : ''}${auto ? '' : r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
           g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }

@@ -77,7 +77,7 @@ Schemas.vergerMixte2d = () => {
 /* Types de jardin cumulables : chaque type coche ses plantes et ses structures */
 const GTYPES = {
   potager: { crops: ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'], mods: [] },
-  medical: { crops: ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'], mods: [] },
+  medical: { crops: MED_PRIO.slice(0, 18), mods: [] },
   verger: { crops: ['pommier', 'poirier', 'vigne', 'framboisier', 'groseillier', 'cassissier', 'noisetier', 'consoude', 'ciboulette', 'souci'], mods: ['haie', 'verger'] }
 };
 Object.assign(Views, {
@@ -85,6 +85,7 @@ Object.assign(Views, {
     const row = (v, l) => `<label class="pick"><input type="checkbox" name="gtype" value="${v}" ${sel.includes(v) ? 'checked' : ''}>${l}</label>`;
     return `<h2>Type de jardin (cochez-en plusieurs)</h2>
       <div class="pick-grid">${row('potager', '🥕 Potager')}${row('medical', '🩺 Jardin médicinal')}${row('verger', '🍎 Jardin verger')}${row('serres', '🏠 Sous serres')}</div>
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="autotype" checked>✨ Proposer automatiquement un jardin adapté aux dimensions de mon terrain</label>
       <p class="small muted">Chaque type coche pour vous des plantes (que vous pouvez modifier plus bas). Les serres ajoutent un tunnel pour tomates, poivrons et aubergines. Le jardin verger ajoute des arbres fruitiers, avec une haie fruitière (pommiers et poiriers en cordon, vigne, petits fruits) et un verger mélangé où les plantes compagnes et médicinales poussent au pied des arbres.</p>`;
   },
   fruitGroup(checked) {
