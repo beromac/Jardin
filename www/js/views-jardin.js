@@ -34,7 +34,10 @@ Object.assign(Views, {
     const cur = new Date().getFullYear(), ys = new Set([cur, cur + 1]);
     (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) ys.add(y); }));
     const act = Layout.getYear(); ys.add(act);
-    return `<div class="chips"><span class="small muted" style="align-self:center">Année :</span>${[...ys].sort().map(y => `<span class="chip ${y === act ? 'active' : ''}" data-act="garden-year" data-v="${y}">${y}</span>`).join('')}</div>`;
+    const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; }));
+    const autre = !cnt[act] && Object.keys(cnt).map(Number).sort()[0];
+    const hint = autre ? `<p class="small" style="background:#fff3e0;border-radius:8px;padding:8px">Aucune culture n’est prévue en ${act} dans ce jardin : vos cultures sont en ${autre}. <button class="btn small" data-act="garden-year" data-v="${autre}">Voir ${autre}</button></p>` : '';
+    return hint + `<div class="chips"><span class="small muted" style="align-self:center">Année :</span>${[...ys].sort().map(y => `<span class="chip ${y === act ? 'active' : ''}" data-act="garden-year" data-v="${y}">${y}</span>`).join('')}</div>`;
   },
   rotationBlock(g, b, forPrint) {
     const yr = Layout.getYear(), bi = Rotation.bilan(b, yr), hist = Rotation.historique(b).filter(x => x.annee < yr).slice(-3);
@@ -77,6 +80,7 @@ Object.assign(Views, {
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
           <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
+          ${sg.sp.d === 'bordure' ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
           <button class="btn small" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Modifier la culture">✏️</button>
           <button class="btn small danger" data-act="plant-del" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Supprimer la culture">✕</button></li>`;
       }).join('') + '</ul>';
@@ -131,6 +135,8 @@ Object.assign(Views, {
       <p class="small muted">${esc(D.desc)}</p>
       <label>${esc(D.p)}</label><input name="espP" type="number" min="2" max="500" step="1" value="${p.espP ? esc(p.espP) : ''}" placeholder="${sp.defaut.p} (conseillé)">
       ${D.r ? `<label>${esc(D.r)}</label><input name="espR" type="number" min="5" max="500" step="1" value="${p.espR ? esc(p.espR) : ''}" placeholder="${sp.defaut.r || '—'} (conseillé)">` : ''}
+      ${sp.d === 'bordure' ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
+      <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
       ${sp.d === 'bordure' ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
       <label>Quantité (facultatif)</label><input name="qte" value="${esc(p.qte || '')}" maxlength="40">

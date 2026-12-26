@@ -124,7 +124,7 @@ Limites : sur ordinateur et iPhone, l'alerte du jour s'affiche à l'ouverture de
 
 - **Jardin › 💧 Eau** : ajoutez des modules (bassin à poissons, aquaponie à bac média, hydroponie NFT, bac à radeau, Kratky, tour verticale) qui se placent automatiquement dans le terrain avec les planches et les carrés. Chaque module a sa fiche, son schéma, ses plants, son entretien et un lien vers son plan de fabrication.
 - **Créer / composer mon jardin › 4. Eau** : cochez des modules (ou « l’appli me propose ») ; les salades et herbes choisies y sont placées au lieu des planches.
-- **Soins › Graines › 💧 Aquaculture et hydroculture** : guide complet (cycle de l’azote, paramètres, poissons, plantes, saisons, sécurité, réglementation).
+- **Soins › 💧 Aquaculture et hydroculture** : guide complet (cycle de l’azote, paramètres, poissons, plantes, saisons, sécurité, réglementation).
 - **Perma › plans de fabrication** : 6 nouveaux plans cotés avec schémas 2D/3D.
 - Les chiffres sont des ordres de grandeur ; vérifiez la réglementation locale avant d’empoissonner un bassin.
 
@@ -138,4 +138,28 @@ Dans **Composer / Créer mon jardin › 4. Styles de culture** (et dans Mon jard
 
 ## Tisanes et infusions
 
-Nouvelles plantes (camomille, verveine citronnelle, mélisse, monarde, agastache, hysope, mauve, stévia) et un guide dans **Soins › Graines › 🍵 Tisanes et infusions** : récolte, séchage, conservation, préparation, fiche par plante avec précautions, et recettes de mélanges, sirops et thés glacés.
+Nouvelles plantes (camomille, verveine citronnelle, mélisse, monarde, agastache, hysope, mauve, stévia) et un guide dans **Soins › 🍵 Tisanes** : récolte, séchage, conservation, préparation, fiche par plante avec précautions, et recettes de mélanges, sirops et thés glacés.
+
+## Avant le départ du jardin : semis et germination
+
+Le planning propose, **avant** la date de départ, les tâches de préparation des plants : semis sous abri (avec le nombre de semaines avant plantation propre à chaque plante), vérification de la levée, repiquage en godet, endurcissement des plants, pré-germination des pommes de terre et des slips de patate douce. Si une date idéale est déjà passée, la tâche est placée à aujourd’hui avec un avertissement. Le guide **Soins › Graines › Germination** détaille les méthodes avec schémas (rétro-planning, test de germination, semis, repiquage, endurcissement).
+
+## Engrais verts sur les planches vides
+
+Une planche sans culture pour l’année affichée propose des engrais verts (phacélie, moutarde, sarrasin, trèfle, seigle-vesce, fèverole) avec la date de semis possible. En choisir un le matérialise : fiche de la planche, plan du jardin (vert clair) et tâches du planning (semis, contrôle de la levée, fauche). Le bouton « Proposer » du jardin en place un sur toutes les planches vides.
+
+## Nombre de plants au goût
+
+Sur chaque culture, les boutons − et ＋ ajoutent ou retirent un plant ; la fiche de la culture permet aussi de saisir un nombre précis. La zone de la plante est recalculée et la planche est allongée si besoin.
+
+## 🩺 Me soigner (Jardiner au naturel)
+Nouvel onglet à côté de Tisanes : règles de sécurité, tableau « petits maux → plantes », ~14 plantes médicinales (partie utilisée, récolte, conservation, préparation, précautions), 8 préparations (infusion, macération à froid, décoction, sirop, macérat huileux, baume, cataplasme, inhalation/gargarisme), 10 recettes et un schéma. 4 plantes ajoutées au catalogue : guimauve, plantain, échinacée, achillée. Usages traditionnels : ne remplace pas un avis médical.
+
+### Jardin médicinal
+Dans Mon jardin : bouton « 🩺 Créer mon jardin médicinal ». Même formulaire que « Créer mon jardin » (forme, dimensions, planches/carrés/styles, mois de départ, planning), mais avec les seules plantes médicinales et de tisane, déjà cochées ; l'appli place les planches et génère le planning.
+
+### Engrais vert sur le plan de la planche
+Quand un engrais vert est choisi pour une planche vide, il est dessiné directement dans le plan de la planche (sol vert, touffes, étiquette « Engrais vert : … »), en plus du plan du jardin.
+
+### Paillage des planches vides
+Sur une planche vide, en plus des engrais verts (ou quand leur saison est passée), 5 paillages au choix : paille, feuilles mortes, BRF, tonte séchée, carton + compost. Le paillage est dessiné sur le plan de la planche et du jardin, avec épaisseur conseillée, et une tâche est ajoutée au planning.

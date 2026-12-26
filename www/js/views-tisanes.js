@@ -50,8 +50,3 @@ Object.assign(Views, {
   }
 });
 
-(() => {
-  SAVOIR.SUBS_G.push(['tis', '🍵 Tisanes et infusions']);
-  SAVOIR.TITLES.tis = 'Tisanes et infusions';
-  SAVOIR.BODY_G.tis = function () { return Views.tisanesGuide(); };
-})();

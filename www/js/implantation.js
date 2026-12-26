@@ -101,22 +101,42 @@ const Layout = (() => {
     return { pos, count: pos.length, rows, perRow, extra };
   }
 
+  /* Longueur de zone nécessaire pour obtenir (au moins) nb plants avec cette disposition. */
+  function lenForCount(sp, nb, W) {
+    if (sp.d === 'volee') { const P = sp.p / 100; return Math.max(0.2, Math.round(nb * P * P / W * 100) / 100); }
+    let lo = 0.2, hi = 80;
+    if (place(sp, 0, lo, W, 1).count >= nb) return lo;
+    for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; if (place(sp, 0, mid, W, 1).count >= nb) hi = mid; else lo = mid; }
+    return Math.ceil(hi * 20) / 20;
+  }
+  /* Longueur minimale de planche pour toutes les cultures de l'année (zones saisies ou calculées pour un nombre de plants). */
+  function needed(bed, year) {
+    const W = num(bed.largeur, 1.2);
+    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && x.sp.d !== 'bordure');
+    let sum = 0, free = 0;
+    for (const x of main) { const nb = num(x.p.nb, 0), lg = num(x.p.lg, 0); if (nb) sum += lenForCount(x.sp, nb, W); else if (lg) sum += lg; else free++; }
+    return Math.round((sum + free * 0.6) * 10) / 10;
+  }
+
   /* Calcul de l'implantation complète d'une planche. */
   function compute(bed, year) {
     const W = num(bed.largeur, 1.2), L = num(bed.longueur, 5);
     const all = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c);
+    all.forEach(x => { x.nb = x.sp.d !== 'bordure' ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
     const main = all.filter(x => x.sp.d !== 'bordure'), borders = all.filter(x => x.sp.d === 'bordure');
     const warn = [];
     // longueurs : celles saisies, le reste partagé à parts égales
-    const fixed = main.filter(x => num(x.p.lg, 0)), free = main.filter(x => !num(x.p.lg, 0));
-    let sumFixed = fixed.reduce((s, x) => s + num(x.p.lg, 0), 0), scale = 1;
+    const lgOf = x => x.nbLg || num(x.p.lg, 0);
+    const fixed = main.filter(x => lgOf(x)), free = main.filter(x => !lgOf(x));
+    let sumFixed = fixed.reduce((s, x) => s + lgOf(x), 0), scale = 1;
     if (sumFixed > L + 0.001) { scale = L / sumFixed; warn.push(`Les zones saisies (${Math.round(sumFixed * 10) / 10} m) dépassent la longueur de la planche (${L} m) : elles sont réduites proportionnellement.`); sumFixed = L; }
     const rest = Math.max(0, L - sumFixed), share = free.length ? rest / free.length : 0;
     let a = 0; const segs = [];
     for (const x of main) {
-      const len = (num(x.p.lg, 0) ? num(x.p.lg, 0) * scale : share);
+      const len = (lgOf(x) ? lgOf(x) * scale : share);
       if (len < 0.15) { warn.push(`${x.c.nom} : zone trop courte (${Math.round(len * 100)} cm).`); }
       const r = place(x.sp, a, Math.max(0.15, len), W, 11 + segs.length * 7);
+      if (x.nb && scale === 1) { if (x.sp.d === 'volee') r.count = x.nb; else if (x.sp.d !== 'tipi' && r.pos.length > x.nb) { r.pos = r.pos.slice(0, x.nb); r.count = x.nb; } }
       segs.push({ p: x.p, c: x.c, sp: x.sp, a0: a, len, ...r, aire: Math.round(len * W * 100) / 100 }); a += len;
     }
     const bords = [];
@@ -158,7 +178,7 @@ const Layout = (() => {
   }
 
   const dispoLabel = d => (DISPOS[d] || DISPOS.rang).nom;
-  return { spec, compute, voisins, place, dispoLabel, setYear, getYear, yearOf, ofYear };
+  return { lenForCount, needed, spec, compute, voisins, place, dispoLabel, setYear, getYear, yearOf, ofYear };
 })();
 
 /* Rotation des cultures par année : une même famille ne revient pas avant 3 ans au même endroit, et les groupes

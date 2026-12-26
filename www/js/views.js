@@ -366,7 +366,8 @@ const Views = {
     const pol = Shape.poly(g), bb = Shape.bbox(pol), W = Math.max(1, bb.x1), H = Math.max(1, bb.y1);
     const k = 320 / W;
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
-    const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
+    const evOf = b => (typeof EV !== 'undefined' && !b.mod && EV.videAn(b, Layout.getYear())) ? (EV.enYear(b, Layout.getYear()) || (typeof PAIL !== 'undefined' && PAIL.enYear(b, Layout.getYear()) ? Object.assign({ pail: true }, PAIL.enYear(b, Layout.getYear())) : null)) : null;
+    const emojisOf = (b, n) => b.mod ? modEm(b, n) : evOf(b) ? (evOf(b).pail ? [evOf(b).emoji] : [evOf(b).emoji, '🌱']) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
     const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
@@ -380,7 +381,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow
@@ -502,7 +503,7 @@ const Views = {
 
   /* ================== SOINS ================== */
   care(UI) {
-    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver']];
+    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['eau', '💧 Aquaculture et hydroculture']];
     let h = `<h1>Jardiner au naturel</h1><div class="chips">${tabs.map(([v, l]) => `<span class="chip ${UI.careTab === v ? 'active' : ''}" data-act="care-tab" data-v="${v}">${l}</span>`).join('')}</div>`;
     if (UI.careTab === 'fertiliser') {
       h += '<p class="muted small">Nourrir le sol plutôt que la plante : un sol vivant, couvert et riche en humus demande peu d’intrants.</p>';
@@ -520,6 +521,12 @@ const Views = {
       h += Views.graines(UI);
     } else if (UI.careTab === 'conserver') {
       h += Views.conserver(UI);
+    } else if (UI.careTab === 'tisanes') {
+      h += '<h2>🍵 Tisanes et infusions</h2>' + Views.tisanesGuide();
+    } else if (UI.careTab === 'soigner') {
+      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide();
+    } else if (UI.careTab === 'eau') {
+      h += '<h2>💧 Aquaculture et hydroculture</h2>' + Views.eauGuide();
     } else {
       h += '<p class="muted small">Les engrais verts couvrent le sol, étouffent les mauvaises herbes, nourrissent la vie du sol et fixent l’azote.</p>';
       h += ENGRAIS_VERTS.map(e => `<div class="card tight"><strong>${esc(e.nom)}</strong><div class="small">Semis : ${esc(rangeText(e.sem))} · ${esc(e.duree)}</div><div class="small muted">${esc(e.note)}</div></div>`).join('');

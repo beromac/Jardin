@@ -131,9 +131,3 @@ Object.assign(FAB_SCHEMAS, {
   };
 })();
 
-/* Soins › Graines › Eau */
-(() => {
-  SAVOIR.SUBS_G.push(['eau', '💧 Aquaculture et hydroculture']);
-  SAVOIR.TITLES.eau = 'Aquaculture et hydroculture';
-  SAVOIR.BODY_G.eau = function () { return Views.eauGuide(); };
-})();

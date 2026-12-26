@@ -949,6 +949,103 @@ const TIS_GUIDE = {
 
 </script>
   <script>
+/* Me soigner : plantes médicinales du jardin, récolte, conservation, préparations et recettes de santé au naturel.
+   Usages traditionnels pour les petits maux du quotidien ; ils ne remplacent pas un avis médical. */
+(() => {
+  const base = { cat: 'aromatique', rot: 'D', assoc: [], eviter: [], parasites: [], suivi: [], soin: true };
+  CROPS.push(
+    Object.assign({}, base, { id: 'guimauve', nom: 'Guimauve officinale', emoji: '🌸', type: 'fleur', famille: 'Malvacées',
+      sa: [], st: [3, 4, 5, 9], pl: [3, 4, 10], re: [6, 7, 8, 9, 10], jS: 120, jP: 60, fen: 90, kg: 0.5, rend: 1, esp: '60 cm', prof: 'Graines à 1 cm',
+      sol: 'Soleil à mi-ombre. Sol frais, riche, même humide. Vivace de 1,5 m.', eau: 5,
+      suivi: [{ j: 90, a: 'Cueillir fleurs et feuilles en été ; récolter la racine à l’automne de la 2e ou 3e année.' }],
+      conseil: 'Racine, fleurs et feuilles sont riches en mucilages adoucissants. Laissez 2 ans à la plante avant de prélever la racine.', conserv: 'Séchage à l’ombre.' }),
+    Object.assign({}, base, { id: 'plantain', nom: 'Plantain lancéolé', emoji: '🌿', type: 'feuille', famille: 'Plantaginacées',
+      sa: [], st: [4, 5, 9], pl: [4, 5], re: [5, 6, 7, 8, 9], jS: 60, jP: 30, fen: 120, kg: 1, rend: 2, esp: '25 cm', prof: 'Graines en surface',
+      sol: 'Tous sols, soleil ou mi-ombre. Très rustique, se ressème facilement.', eau: 10,
+      suivi: [{ j: 60, a: 'Cueillir les jeunes feuilles propres, loin des chemins et des chiens.' }],
+      conseil: 'Plante des pelouses : cultivez-la dans un coin pour avoir des feuilles propres. Feuille fraîche froissée sur une piqûre.', conserv: 'Séchage à l’ombre.' }),
+    Object.assign({}, base, { id: 'echinacee', nom: 'Échinacée pourpre', emoji: '🌺', type: 'fleur', famille: 'Astéracées',
+      sa: [3], st: [], pl: [5, 10], re: [7, 8, 9, 10], jS: 0, jP: 80, fen: 90, kg: 0.5, rend: 1, esp: '40 cm', prof: 'Graines en surface, sous abri',
+      sol: 'Plein soleil. Sol drainé, plutôt pauvre. Vivace fleurie très mellifère.', eau: 10,
+      suivi: [{ j: 90, a: 'Cueillir fleurs et feuilles en pleine floraison ; la racine se récolte à l’automne de la 3e année.' }],
+      conseil: 'Floraison longue qui plaît aux abeilles et aux papillons. Laissez les têtes sèches l’hiver pour les oiseaux.', conserv: 'Séchage à l’ombre.' }),
+    Object.assign({}, base, { id: 'achillee', nom: 'Achillée millefeuille', emoji: '🤍', type: 'fleur', famille: 'Astéracées',
+      sa: [], st: [4, 5], pl: [4, 5, 9], re: [6, 7, 8], jS: 90, jP: 40, fen: 90, kg: 0.5, rend: 1, esp: '40 cm', prof: 'Graines en surface',
+      sol: 'Soleil. Sol sec, pauvre, drainé. Vivace rustique qui attire les auxiliaires.', eau: 15,
+      suivi: [{ j: 80, a: 'Cueillir les sommités fleuries en début de floraison par temps sec.' }],
+      conseil: 'Excellente plante de bordure et de compost. Les sommités fleuries sont utilisées en infusion et en cataplasme.', conserv: 'Séchage à l’ombre.' })
+  );
+})();
+
+const SOIN_REGLES = [
+  'Ces usages sont traditionnels et pour les petits maux du quotidien. Ils ne remplacent ni un diagnostic ni un traitement médical.',
+  'Consultez un médecin ou un pharmacien avant tout usage si vous êtes enceinte ou allaitez, si vous prenez des médicaments (certaines plantes interagissent), si vous avez une maladie chronique, et pour un enfant ou un nourrisson.',
+  'Identifiez la plante à 100 %. En cas de doute, ne consommez pas. Plusieurs plantes toxiques ressemblent à des plantes utiles.',
+  'Cultivez sans produit chimique et cueillez loin des routes. Ne lavez pas les plantes : secouez-les ou rincez-les très vite.',
+  'Commencez par une petite dose pour vérifier l’absence d’allergie (surtout pour les Astéracées : camomille, souci, achillée, échinacée). Essai sur le pli du coude pour un usage sur la peau.',
+  'Pas de miel avant 1 an (risque de botulisme du nourrisson). Pas de plantes en interne chez les moins de 6 ans sans avis médical.',
+  'Une préparation maison n’a pas de dose standardisée : n’en abusez pas, arrêtez en cas de gêne et ne dépassez pas 2 à 3 semaines d’usage sans avis.',
+  'Consultez sans attendre : fièvre élevée ou qui dure plus de 3 jours, difficulté à respirer, douleur dans la poitrine, sang dans les crachats ou les selles, gonflement du visage ou de la gorge, symptômes qui durent plus de 7 jours. En urgence, appelez le 15 ou le 112 ; en cas d’ingestion suspecte, appelez le 15 ou le centre antipoison de votre région.'
+];
+
+const SOIN_MAUX = [
+  ['Toux sèche, irritation de la gorge', 'Guimauve, mauve, thym', 'Infusion ou macération de guimauve ; sirop de thym'],
+  ['Mal de gorge, voix enrouée', 'Sauge, thym, mauve', 'Gargarisme de sauge ; infusion de mauve et miel'],
+  ['Début de rhume, nez pris', 'Sureau (fleurs), thym, camomille', 'Infusion de fleurs de sureau ; inhalation de camomille et thym'],
+  ['Digestion lourde, ballonnements', 'Menthe, mélisse, camomille, achillée', 'Infusion digestive après le repas'],
+  ['Stress léger, sommeil agité', 'Mélisse, camomille, lavande', 'Infusion « Nuit douce » du soir'],
+  ['Petites plaies, peau irritée', 'Souci, plantain, lavande', 'Baume au calendula ; cataplasme de plantain'],
+  ['Piqûres d’insectes', 'Plantain, lavande, aloe', 'Feuille de plantain froissée ; gel d’aloe'],
+  ['Coups de soleil, brûlure légère (rougeur seulement)', 'Aloe vera, lavande', 'Gel d’aloe ; compresse d’infusion de lavande froide'],
+  ['Douleurs musculaires, courbatures', 'Romarin, lavande, consoude (externe)', 'Huile de romarin en massage ; cataplasme de consoude'],
+  ['Défenses en automne et hiver', 'Échinacée, thym, ail, oignon', 'Infusion d’échinacée ; sirop d’oignon ; cuisine à l’ail']
+];
+
+const SOIN_PLANTES = [
+  { id: 'aromatiques-vivaces', nom: 'Thym', emoji: '🌿', partie: 'Sommités fleuries et feuilles', usages: 'Toux, gorge, début de rhume (infusion, sirop, inhalation).', recolte: 'Juste avant ou pendant la floraison, par temps sec, tiges de 10 à 15 cm.', conserv: 'Bouquets suspendus à l’ombre, 8 à 14 jours ; bocal en verre fermé, 12 mois.', prepa: 'Infusion : 1 c. à café de thym sec ou 1 c. à soupe de frais pour 250 ml, 10 min à couvert. Sirop (voir recettes).', precautions: 'Éviter à forte dose pendant la grossesse. Pas d’huile essentielle sans avis (usage réservé aux adultes).' },
+  { id: 'aromatiques-vivaces', nom: 'Sauge officinale', emoji: '🍃', partie: 'Feuilles', usages: 'Mal de gorge (gargarisme), transpiration excessive, digestion.', recolte: 'Avant la floraison, feuilles saines, par temps sec.', conserv: 'Séchage à plat ou en bouquets, à l’ombre, 5 à 8 jours ; bocal 12 mois.', prepa: 'Gargarisme : 1 c. à soupe de feuilles dans 250 ml d’eau chaude, 10 min, filtrer, gargariser tiède.', precautions: 'Déconseillée pendant la grossesse, l’allaitement, l’épilepsie. Ne pas boire plus de 3 tasses par jour ni plus de 2 à 3 semaines.' },
+  { id: 'lavande', nom: 'Lavande vraie', emoji: '💜', partie: 'Fleurs', usages: 'Détente, sommeil léger, piqûres, peau irritée.', recolte: 'Quand 1/3 des fleurs sont ouvertes, le matin par temps sec.', conserv: 'Bouquets suspendus à l’ombre, 7 à 10 jours ; sachets de fleurs séchées dans les placards.', prepa: 'Infusion légère (1/2 c. à café pour 250 ml) ; compresse d’infusion refroidie sur peau irritée ; sachet sous l’oreiller.', precautions: 'Dose modérée en infusion. Éviter pendant la grossesse. Ne pas appliquer d’huile essentielle pure sur la peau.' },
+  { id: 'souci', nom: 'Souci (calendula)', emoji: '🌼', partie: 'Fleurs entières', usages: 'Peau sèche ou irritée, petites rougeurs, crevasses (huile et baume).', recolte: 'Fleurs ouvertes le matin par temps sec, tous les 2 à 3 jours.', conserv: 'Fleurs séchées à plat à l’ombre, 3 à 6 jours ; bocal fermé à l’abri de la lumière.', prepa: 'Macérat huileux puis baume (voir recettes).', precautions: 'Allergie possible (Astéracées). Pas sur plaie profonde ou infectée : voir un médecin.' },
+  { id: 'camomille', nom: 'Camomille matricaire', emoji: '🌼', partie: 'Fleurs', usages: 'Digestion, sommeil, apaiser les yeux fatigués (compresse), inhalation.', recolte: 'Pétales bien étalés, par temps sec.', conserv: 'À plat sur claie à l’ombre, 3 à 5 jours ; bocal 12 mois.', prepa: 'Infusion de 1 c. à soupe de fleurs pour 250 ml ; inhalation (1 poignée dans un bol d’eau chaude, tête couverte 5 minutes pour un adulte).', precautions: 'Éviter en cas d’allergie aux Astéracées. Compresse sur les yeux : infusion filtrée très fin, refroidie, utilisée une seule fois.' },
+  { id: 'melisse', nom: 'Mélisse', emoji: '🍃', partie: 'Feuilles', usages: 'Stress léger, endormissement, digestion nerveuse.', recolte: 'Avant la floraison, par temps sec, tiges coupées à 10 cm.', conserv: 'Bouquets ou claies à l’ombre, 5 à 7 jours.', prepa: 'Infusion : 1 c. à soupe de feuilles fraîches (ou 1 c. à café sèches) pour 250 ml, 8 à 10 min.', precautions: 'Demander un avis en cas de traitement thyroïdien ; ne pas abuser le soir si somnolence le lendemain.' },
+  { id: 'menthe', nom: 'Menthe poivrée', emoji: '🌱', partie: 'Feuilles', usages: 'Digestion lourde, ballonnements, nausées légères, haleine fraîche.', recolte: 'Avant la floraison, par temps sec.', conserv: 'Bouquets suspendus à l’ombre, 5 à 7 jours.', prepa: 'Infusion après le repas : 1 c. à café sèche pour 250 ml, 7 min.', precautions: 'Déconseillée aux enfants de moins de 6 ans et en cas de reflux gastrique ; éviter en grande quantité.' },
+  { id: 'aromatiques-vivaces', nom: 'Romarin', emoji: '🌿', partie: 'Sommités et feuilles', usages: 'Massage doux des muscles (huile), digestion, stimulant à petite dose.', recolte: 'Toute l’année, rameaux de 10 cm, de préférence avant la floraison.', conserv: 'Séchage en bouquets, 8 à 12 jours ; huile de macération.', prepa: 'Macérat huileux : branches séchées dans de l’huile d’olive 3 semaines, massage doux.', precautions: 'Déconseillé pendant la grossesse, avec hypertension ou épilepsie. Pas en infusion fréquente.' },
+  { id: 'mauve', nom: 'Mauve sylvestre', emoji: '🌸', partie: 'Fleurs et feuilles', usages: 'Gorge irritée, toux sèche, peau (compresse).', recolte: 'Fleurs fraîchement ouvertes, feuilles jeunes, par temps sec.', conserv: 'À plat sur papier à l’ombre, 3 à 5 jours ; elle garde sa couleur.', prepa: 'Infusion : 1 c. à soupe de fleurs pour 250 ml, 8 min, avec un peu de miel (adulte).', precautions: 'Pas de précaution particulière à dose normale.' },
+  { id: 'guimauve', nom: 'Guimauve (racine, fleurs)', emoji: '🌸', partie: 'Racine (2e à 3e année), fleurs, feuilles', usages: 'Toux sèche irritante, mal de gorge, digestion irritée (mucilages adoucissants).', recolte: 'Fleurs et feuilles en été ; racines à l’automne, sur plants de 2 à 3 ans, lavées, coupées en tronçons.', conserv: 'Racines en rondelles séchées 2 à 3 semaines à l’air sec (ou four à 40 °C) ; bocal 12 mois.', prepa: 'Macération à froid : 2 c. à soupe de racine séchée dans 250 ml d’eau froide, 6 à 8 h, filtrer, boire tiède ; ne pas faire bouillir.', precautions: 'Peut ralentir l’absorption des médicaments pris en même temps : espacer de 2 heures.' },
+  { id: 'plantain', nom: 'Plantain lancéolé', emoji: '🌿', partie: 'Feuilles', usages: 'Piqûres d’insectes, petites irritations (usage externe), toux irritative (infusion).', recolte: 'Jeunes feuilles propres, loin des chemins, au printemps et en été.', conserv: 'Séchage à l’ombre 4 à 7 jours ; frais utilisé sur le moment.', prepa: 'Piqûre : froisser la feuille fraîche et l’appliquer ; infusion 1 c. à soupe pour 250 ml.', precautions: 'Cueillir uniquement où la plante est propre. Piqûre avec gonflement du visage ou de la gorge : urgence (15 ou 112).' },
+  { id: 'consoude', nom: 'Consoude (usage externe)', emoji: '💜', partie: 'Feuilles, racines', usages: 'Cataplasme sur contusions et foulures légères (usage externe seulement).', recolte: 'Feuilles avant la floraison, plusieurs coupes par an.', conserv: 'Séchage à l’ombre ; la feuille fraîche sert directement.', prepa: 'Cataplasme : feuilles ébouillantées 1 minute, refroidies, posées 30 minutes sur la zone fermée.', precautions: 'Jamais en interne (alcaloïdes toxiques pour le foie). Pas sur une plaie ouverte, ni pendant la grossesse. Pas plus de 4 à 6 semaines.' },
+  { id: 'echinacee', nom: 'Échinacée', emoji: '🌺', partie: 'Fleurs et feuilles (racine à partir de la 3e année)', usages: 'Tisane traditionnelle en début d’infection hivernale.', recolte: 'Fleurs et feuilles en pleine floraison ; racine à l’automne de la 3e année.', conserv: 'Séchage à l’ombre ; racines en rondelles à 40 °C.', prepa: 'Infusion : 1 c. à café de fleurs et feuilles pour 250 ml, 10 min ; au plus 8 semaines de suite.', precautions: 'Éviter en cas de maladie auto-immune, d’allergie aux Astéracées, de grossesse, et chez l’enfant de moins de 12 ans sans avis.' },
+  { id: 'achillee', nom: 'Achillée millefeuille', emoji: '🤍', partie: 'Sommités fleuries', usages: 'Digestion, cataplasme sur petites coupures superficielles propres.', recolte: 'En début de floraison, par temps sec.', conserv: 'Bouquets suspendus à l’ombre, 6 à 9 jours.', prepa: 'Infusion : 1 c. à café pour 250 ml, 8 min, quelques jours seulement.', precautions: 'Déconseillée pendant la grossesse et l’allaitement, en cas d’allergie aux Astéracées.' },
+  { id: 'oignon', nom: 'Oignon et ail', emoji: '🧅', partie: 'Bulbes', usages: 'Sirop d’oignon traditionnel pour la toux ; ail en cuisine pour les défenses.', recolte: 'Bulbes mûrs, quand le feuillage jaunit, séchés 2 à 3 semaines.', conserv: 'Tresses suspendues, endroit sec et aéré, 6 à 10 mois.', prepa: 'Sirop d’oignon (voir recettes).', precautions: 'Ail cru à forte dose déconseillé avec des anticoagulants ; irritant pour l’estomac à jeun.' }
+];
+
+const SOIN_PREPAS = [
+  { nom: 'Infusion', emoji: '🍵', q: 'Fleurs, feuilles', etapes: ['Verser 250 ml d’eau à 90–95 °C sur 1 c. à café de plante sèche (ou 1 c. à soupe fraîche).', 'Couvrir 5 à 10 minutes pour garder les huiles volatiles.', 'Filtrer et boire tiède ; 2 à 3 tasses par jour pendant quelques jours.'] },
+  { nom: 'Macération à froid', emoji: '🧊', q: 'Racine de guimauve, plantes à mucilages', etapes: ['Mettre 2 c. à soupe de racine séchée dans 250 ml d’eau froide.', 'Laisser 6 à 8 heures au frais, en remuant de temps en temps.', 'Filtrer ; boire tiède sans bouillir (la chaleur détruit les mucilages).'] },
+  { nom: 'Décoction', emoji: '♨️', q: 'Racines, écorces, graines dures', etapes: ['Mettre la plante dans l’eau froide, porter à ébullition.', 'Laisser frémir 10 à 15 minutes à couvert, puis filtrer.', 'Utiliser dans la journée ou garder 24 h au frais.'] },
+  { nom: 'Sirop au miel ou au sucre', emoji: '🍯', q: 'Toux, gorge', etapes: ['Préparer une infusion forte (3 c. à soupe de plante pour 250 ml, 15 min).', 'Filtrer, ajouter 250 g de miel (adulte) ou de sucre, chauffer à feu doux 5 minutes sans bouillir (miel).', 'Verser dans un flacon propre, au réfrigérateur : 1 mois.', 'Jamais de miel avant 1 an.'] },
+  { nom: 'Macérat huileux', emoji: '🫙', q: 'Souci, lavande, romarin (usage externe)', etapes: ['Utiliser des plantes parfaitement sèches (l’eau fait moisir).', 'Remplir un pot propre aux 2/3 de fleurs sèches et couvrir d’huile d’olive ou de tournesol de 2 cm au-dessus.', 'Laisser 3 semaines dans un endroit tiède à l’abri du soleil direct, en remuant chaque jour.', 'Filtrer dans un linge fin, presser, laisser décanter, mettre en flacon teinté. Se garde 1 an.'] },
+  { nom: 'Baume', emoji: '🧴', q: 'Peau sèche, crevasses, petites irritations', etapes: ['Chauffer 100 ml de macérat au bain-marie avec 10 g de cire d’abeille jusqu’à fonte complète.', 'Tester une goutte sur une assiette froide : trop liquide, ajouter un peu de cire ; trop dur, un peu d’huile.', 'Verser dans de petits pots propres, laisser prendre sans couvercle puis fermer.', 'Se garde 6 à 12 mois à l’abri de la chaleur.'] },
+  { nom: 'Cataplasme', emoji: '🩹', q: 'Contusions, piqûres', etapes: ['Ébouillanter 1 minute des feuilles propres ou les froisser (plantain).', 'Laisser tiédir, poser sur la peau intacte, couvrir d’une gaze.', 'Garder 20 à 30 minutes, 2 fois par jour, quelques jours.'] },
+  { nom: 'Inhalation et gargarisme', emoji: '💨', q: 'Nez pris, gorge irritée', etapes: ['Inhalation (adulte) : 1 poignée de camomille et de thym dans un bol d’eau chaude (pas bouillante), tête couverte 5 minutes, yeux fermés.', 'Gargarisme : infusion de sauge tiède, gargariser 30 secondes puis recracher, 3 fois par jour.', 'Jamais d’inhalation chez l’enfant sans avis ; risque de brûlure.'] }
+];
+
+const SOIN_RECETTES = [
+  { nom: 'Sirop de thym', emoji: '🍯', pour: 'Toux sèche ou irritation de la gorge (adulte, enfant de plus de 1 an sans miel remplacé par sucre).', ingr: '3 c. à soupe de thym frais (ou 1 c. à soupe séché), 250 ml d’eau, 250 g de miel ou de sucre', prep: 'Infuser le thym 15 minutes dans l’eau chaude, filtrer, ajouter le miel (ou le sucre) et chauffer doucement 5 minutes. Mettre en flacon propre au réfrigérateur. 1 c. à soupe, 3 fois par jour.', conserv: '1 mois au réfrigérateur.', precautions: 'Moins de 1 an : jamais de miel. Au-delà de 5 à 7 jours de toux : consulter.' },
+  { nom: 'Sirop d’oignon', emoji: '🧅', pour: 'Toux grasse ou irritation, remède de grand-mère.', ingr: '1 gros oignon, 3 c. à soupe de miel ou de sucre', prep: 'Émincer l’oignon, le mettre dans un bol avec le miel ou le sucre, couvrir et laisser macérer 8 à 12 heures. Filtrer le jus : 1 c. à café, 3 fois par jour.', conserv: '24 à 48 h au réfrigérateur.', precautions: 'Pas de miel avant 1 an. Consulter si la toux persiste plus de 7 jours.' },
+  { nom: 'Gargarisme de sauge', emoji: '🍃', pour: 'Gorge irritée, voix enrouée (adulte).', ingr: '1 c. à soupe de feuilles de sauge, 250 ml d’eau', prep: 'Infuser 10 minutes, filtrer, laisser tiédir. Gargariser 30 secondes sans avaler, 3 fois par jour, maximum 3 jours.', conserv: 'À préparer chaque jour.', precautions: 'Déconseillé pendant la grossesse et l’allaitement ; consulter si les douleurs persistent ou si la fièvre apparaît.' },
+  { nom: 'Infusion de fleurs de sureau', emoji: '🤍', pour: 'Début de rhume ou de refroidissement (tradition).', ingr: '1 c. à soupe de fleurs de sureau noir séchées (ou 2 ombelles fraîches), 250 ml d’eau', prep: 'Infuser 10 minutes, filtrer, boire très chaud au coucher.', conserv: 'À préparer à chaque fois.', precautions: 'N’utiliser que des fleurs du sureau noir (Sambucus nigra), jamais de baies crues, de feuilles ni de tiges : toxiques. Jamais de sureau yèble ou à grappes rouges.' },
+  { nom: 'Infusion digestive', emoji: '🍵', pour: 'Digestion lourde, ballonnements.', ingr: '1 c. à café de menthe, 1 c. à café de mélisse, 1/2 c. à café de fenouil (graines écrasées), 250 ml d’eau', prep: 'Infuser 8 minutes à couvert, filtrer, boire après le repas.', conserv: 'À préparer à chaque fois.', precautions: 'Menthe : pas avant 6 ans, ni en cas de reflux.' },
+  { nom: 'Infusion « Nuit douce »', emoji: '🌙', pour: 'Stress léger, endormissement.', ingr: '2 c. à café de camomille, 1 c. à café de mélisse, 1 c. à café de lavande ou de verveine', prep: 'Infuser 8 minutes dans 500 ml d’eau chaude, filtrer, boire une tasse 30 minutes avant le coucher.', conserv: 'Mélange sec en bocal 12 mois.', precautions: 'Éviter la lavande si grossesse. Si l’insomnie dure plus de 3 semaines, consulter.' },
+  { nom: 'Huile de souci et baume au calendula', emoji: '🧴', pour: 'Peau sèche, crevasses, petites irritations (pas sur plaie ouverte).', ingr: 'Macérat : fleurs de souci sèches + huile d’olive. Baume : 100 ml de macérat + 10 g de cire d’abeille', prep: 'Réaliser le macérat huileux (voir préparations). Fondre la cire avec 100 ml de macérat au bain-marie, couler dans de petits pots, laisser prendre. Appliquer en fine couche 1 à 2 fois par jour.', conserv: '6 à 12 mois à l’abri de la chaleur et de la lumière.', precautions: 'Essai sur le pli du coude ; allergie aux Astéracées : s’abstenir.' },
+  { nom: 'Piqûre : plantain et gel d’aloe', emoji: '🩹', pour: 'Piqûre d’insecte ordinaire, petite rougeur.', ingr: '1 feuille fraîche de plantain ou un morceau de feuille d’aloe vera', prep: 'Plantain : froisser la feuille propre entre les doigts et la poser sur la piqûre. Aloe : couper un morceau de feuille et appliquer le gel transparent (pas le latex jaune).', conserv: 'À utiliser frais.', precautions: 'Gonflement du visage ou de la gorge, malaise : appeler le 15 ou le 112.' },
+  { nom: 'Compresse de lavande pour peau irritée', emoji: '💜', pour: 'Rougeur après soleil léger ou irritation (rougeur seulement).', ingr: '1 c. à soupe de fleurs de lavande, 250 ml d’eau', prep: 'Infuser 10 minutes, laisser refroidir complètement au réfrigérateur, tremper une compresse propre et poser 10 minutes.', conserv: 'À préparer chaque jour.', precautions: 'Coup de soleil avec cloques, fièvre ou grande surface : médecin.' },
+  { nom: 'Macération de guimauve', emoji: '🧊', pour: 'Toux sèche irritante, gorge sèche.', ingr: '2 c. à soupe de racine de guimauve séchée, 250 ml d’eau froide', prep: 'Laisser macérer 6 à 8 heures, filtrer, réchauffer sans bouillir, boire en 2 fois dans la journée.', conserv: 'À préparer chaque jour.', precautions: 'Espacer de 2 heures d’un médicament.' },
+  { nom: 'Huile de romarin pour muscles fatigués', emoji: '💪', pour: 'Massage doux des courbatures (usage externe).', ingr: 'Romarin séché, huile d’olive ou de tournesol', prep: 'Macérat huileux sur 3 semaines, filtrer, masser doucement la zone musculaire après l’effort.', conserv: '1 an.', precautions: 'Pas sur peau lésée ni chez la femme enceinte ; consulter si la douleur persiste.' }
+];
+
+</script>
+  <script>
 /* Arbres fruitiers et petits fruits (climat tempéré / océanique, France).
    pl = plantation, ta = taille, re = récolte, gr = greffe/multiplication
    nb = nombre de pieds conseillés pour une famille de 5, prod = pieds producteurs, kgPied = kg/pied adulte */
@@ -3817,22 +3914,42 @@ const Layout = (() => {
     return { pos, count: pos.length, rows, perRow, extra };
   }
 
+  /* Longueur de zone nécessaire pour obtenir (au moins) nb plants avec cette disposition. */
+  function lenForCount(sp, nb, W) {
+    if (sp.d === 'volee') { const P = sp.p / 100; return Math.max(0.2, Math.round(nb * P * P / W * 100) / 100); }
+    let lo = 0.2, hi = 80;
+    if (place(sp, 0, lo, W, 1).count >= nb) return lo;
+    for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; if (place(sp, 0, mid, W, 1).count >= nb) hi = mid; else lo = mid; }
+    return Math.ceil(hi * 20) / 20;
+  }
+  /* Longueur minimale de planche pour toutes les cultures de l'année (zones saisies ou calculées pour un nombre de plants). */
+  function needed(bed, year) {
+    const W = num(bed.largeur, 1.2);
+    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && x.sp.d !== 'bordure');
+    let sum = 0, free = 0;
+    for (const x of main) { const nb = num(x.p.nb, 0), lg = num(x.p.lg, 0); if (nb) sum += lenForCount(x.sp, nb, W); else if (lg) sum += lg; else free++; }
+    return Math.round((sum + free * 0.6) * 10) / 10;
+  }
+
   /* Calcul de l'implantation complète d'une planche. */
   function compute(bed, year) {
     const W = num(bed.largeur, 1.2), L = num(bed.longueur, 5);
     const all = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c);
+    all.forEach(x => { x.nb = x.sp.d !== 'bordure' ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
     const main = all.filter(x => x.sp.d !== 'bordure'), borders = all.filter(x => x.sp.d === 'bordure');
     const warn = [];
     // longueurs : celles saisies, le reste partagé à parts égales
-    const fixed = main.filter(x => num(x.p.lg, 0)), free = main.filter(x => !num(x.p.lg, 0));
-    let sumFixed = fixed.reduce((s, x) => s + num(x.p.lg, 0), 0), scale = 1;
+    const lgOf = x => x.nbLg || num(x.p.lg, 0);
+    const fixed = main.filter(x => lgOf(x)), free = main.filter(x => !lgOf(x));
+    let sumFixed = fixed.reduce((s, x) => s + lgOf(x), 0), scale = 1;
     if (sumFixed > L + 0.001) { scale = L / sumFixed; warn.push(`Les zones saisies (${Math.round(sumFixed * 10) / 10} m) dépassent la longueur de la planche (${L} m) : elles sont réduites proportionnellement.`); sumFixed = L; }
     const rest = Math.max(0, L - sumFixed), share = free.length ? rest / free.length : 0;
     let a = 0; const segs = [];
     for (const x of main) {
-      const len = (num(x.p.lg, 0) ? num(x.p.lg, 0) * scale : share);
+      const len = (lgOf(x) ? lgOf(x) * scale : share);
       if (len < 0.15) { warn.push(`${x.c.nom} : zone trop courte (${Math.round(len * 100)} cm).`); }
       const r = place(x.sp, a, Math.max(0.15, len), W, 11 + segs.length * 7);
+      if (x.nb && scale === 1) { if (x.sp.d === 'volee') r.count = x.nb; else if (x.sp.d !== 'tipi' && r.pos.length > x.nb) { r.pos = r.pos.slice(0, x.nb); r.count = x.nb; } }
       segs.push({ p: x.p, c: x.c, sp: x.sp, a0: a, len, ...r, aire: Math.round(len * W * 100) / 100 }); a += len;
     }
     const bords = [];
@@ -3874,7 +3991,7 @@ const Layout = (() => {
   }
 
   const dispoLabel = d => (DISPOS[d] || DISPOS.rang).nom;
-  return { spec, compute, voisins, place, dispoLabel, setYear, getYear, yearOf, ofYear };
+  return { lenForCount, needed, spec, compute, voisins, place, dispoLabel, setYear, getYear, yearOf, ofYear };
 })();
 
 /* Rotation des cultures par année : une même famille ne revient pas avant 3 ans au même endroit, et les groupes
@@ -4432,7 +4549,8 @@ const Views = {
     const pol = Shape.poly(g), bb = Shape.bbox(pol), W = Math.max(1, bb.x1), H = Math.max(1, bb.y1);
     const k = 320 / W;
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
-    const emojisOf = (b, n) => b.mod ? modEm(b, n) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
+    const evOf = b => (typeof EV !== 'undefined' && !b.mod && EV.videAn(b, Layout.getYear())) ? (EV.enYear(b, Layout.getYear()) || (typeof PAIL !== 'undefined' && PAIL.enYear(b, Layout.getYear()) ? Object.assign({ pail: true }, PAIL.enYear(b, Layout.getYear())) : null)) : null;
+    const emojisOf = (b, n) => b.mod ? modEm(b, n) : evOf(b) ? (evOf(b).pail ? [evOf(b).emoji] : [evOf(b).emoji, '🌱']) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
     const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
@@ -4446,7 +4564,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow
@@ -4568,7 +4686,7 @@ const Views = {
 
   /* ================== SOINS ================== */
   care(UI) {
-    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver']];
+    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['eau', '💧 Aquaculture et hydroculture']];
     let h = `<h1>Jardiner au naturel</h1><div class="chips">${tabs.map(([v, l]) => `<span class="chip ${UI.careTab === v ? 'active' : ''}" data-act="care-tab" data-v="${v}">${l}</span>`).join('')}</div>`;
     if (UI.careTab === 'fertiliser') {
       h += '<p class="muted small">Nourrir le sol plutôt que la plante : un sol vivant, couvert et riche en humus demande peu d’intrants.</p>';
@@ -4586,6 +4704,12 @@ const Views = {
       h += Views.graines(UI);
     } else if (UI.careTab === 'conserver') {
       h += Views.conserver(UI);
+    } else if (UI.careTab === 'tisanes') {
+      h += '<h2>🍵 Tisanes et infusions</h2>' + Views.tisanesGuide();
+    } else if (UI.careTab === 'soigner') {
+      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide();
+    } else if (UI.careTab === 'eau') {
+      h += '<h2>💧 Aquaculture et hydroculture</h2>' + Views.eauGuide();
     } else {
       h += '<p class="muted small">Les engrais verts couvrent le sol, étouffent les mauvaises herbes, nourrissent la vie du sol et fixent l’azote.</p>';
       h += ENGRAIS_VERTS.map(e => `<div class="card tight"><strong>${esc(e.nom)}</strong><div class="small">Semis : ${esc(rangeText(e.sem))} · ${esc(e.duree)}</div><div class="small muted">${esc(e.note)}</div></div>`).join('');
@@ -6520,7 +6644,10 @@ Object.assign(Views, {
     const cur = new Date().getFullYear(), ys = new Set([cur, cur + 1]);
     (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) ys.add(y); }));
     const act = Layout.getYear(); ys.add(act);
-    return `<div class="chips"><span class="small muted" style="align-self:center">Année :</span>${[...ys].sort().map(y => `<span class="chip ${y === act ? 'active' : ''}" data-act="garden-year" data-v="${y}">${y}</span>`).join('')}</div>`;
+    const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; }));
+    const autre = !cnt[act] && Object.keys(cnt).map(Number).sort()[0];
+    const hint = autre ? `<p class="small" style="background:#fff3e0;border-radius:8px;padding:8px">Aucune culture n’est prévue en ${act} dans ce jardin : vos cultures sont en ${autre}. <button class="btn small" data-act="garden-year" data-v="${autre}">Voir ${autre}</button></p>` : '';
+    return hint + `<div class="chips"><span class="small muted" style="align-self:center">Année :</span>${[...ys].sort().map(y => `<span class="chip ${y === act ? 'active' : ''}" data-act="garden-year" data-v="${y}">${y}</span>`).join('')}</div>`;
   },
   rotationBlock(g, b, forPrint) {
     const yr = Layout.getYear(), bi = Rotation.bilan(b, yr), hist = Rotation.historique(b).filter(x => x.annee < yr).slice(-3);
@@ -6563,6 +6690,7 @@ Object.assign(Views, {
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
           <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
+          ${sg.sp.d === 'bordure' ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
           <button class="btn small" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Modifier la culture">✏️</button>
           <button class="btn small danger" data-act="plant-del" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Supprimer la culture">✕</button></li>`;
       }).join('') + '</ul>';
@@ -6617,6 +6745,8 @@ Object.assign(Views, {
       <p class="small muted">${esc(D.desc)}</p>
       <label>${esc(D.p)}</label><input name="espP" type="number" min="2" max="500" step="1" value="${p.espP ? esc(p.espP) : ''}" placeholder="${sp.defaut.p} (conseillé)">
       ${D.r ? `<label>${esc(D.r)}</label><input name="espR" type="number" min="5" max="500" step="1" value="${p.espR ? esc(p.espR) : ''}" placeholder="${sp.defaut.r || '—'} (conseillé)">` : ''}
+      ${sp.d === 'bordure' ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
+      <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
       ${sp.d === 'bordure' ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
       <label>Quantité (facultatif)</label><input name="qte" value="${esc(p.qte || '')}" maxlength="40">
@@ -7155,7 +7285,7 @@ Object.assign(Views, {
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
-      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" ${opts.medical ? '' : 'checked'}> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
       <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
       ${sel}
       <p class="small muted">Besoin d’une plante qui n’est pas dans la liste ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
@@ -7174,7 +7304,8 @@ Object.assign(Views, {
   Views.garden = function (UI) {
     let h = oldG.call(this, UI);
     h = h.replace(/(<div class="btn-row"><button class="btn primary" data-act="garden-new">)/, '<div class="btn-row"><button class="btn primary" data-act="compose">🧩 Composer mon jardin</button></div>$1');
-    if (!/data-act="compose"/.test(h)) h = h.replace('<h2>🏡 Autosuffisance', '<div class="btn-row"><button class="btn" data-act="compose">🧩 Composer un jardin</button></div><h2>🏡 Autosuffisance');
+    h = h.replace(/(<div class="btn-row"><button class="btn primary" data-act="garden-new">)/, '<div class="btn-row"><button class="btn primary" data-act="garden-med">🩺 Créer mon jardin médicinal</button></div>$1');
+    if (!/data-act="compose"/.test(h)) h = h.replace('<h2>🏡 Autosuffisance', '<div class="btn-row"><button class="btn" data-act="compose">🧩 Composer un jardin</button><button class="btn" data-act="garden-med">🩺 Jardin médicinal</button></div><h2>🏡 Autosuffisance');
     return h;
   };
 })();
@@ -7187,12 +7318,15 @@ Object.assign(Views, {
     const st = Store.get(), n = st.settings.foyer;
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
-      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${opts.compose && BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
-    return `<h1>${opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+    const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
+    const groups = opts.medical ? [['med', '🩺 Plantes médicinales et de tisane']] : [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const MEDBASE = ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? MEDIDS.has(c.id) : c.cat === k).map(c =>
+      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
+    return `<h1>${opts.medical ? '🩺 Créer mon jardin médicinal' : opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+      ${opts.medical ? '<p class="small muted">Le jardin est composé de planches de plantes médicinales (déjà cochées : modifiez la sélection). Récolte, séchage et recettes : onglet Jardiner au naturel › 🩺 Me soigner. Usages traditionnels, pas un avis médical.</p>' : ''}
       <p class="muted small">Indiquez la forme et les dimensions du terrain, puis choisissez des plantes : l’application place automatiquement les planches ou les carrés dans votre terrain, avec les allées, la rotation, les bonnes associations et les fleurs bénéfiques. Sans plante choisie, vous obtenez un terrain vide à remplir.</p>
-      <form data-form="garden"><label>Nom</label><input name="nom" value="Mon potager" required maxlength="40">
+      <form data-form="garden"><label>Nom</label><input name="nom" value="${opts.medical ? 'Mon jardin médicinal' : 'Mon potager'}" required maxlength="40">
       <h2>1. Le terrain</h2>
       <div class="pick-grid">${radio('forme', 'rect', '▭ Carré / rectangle', true)}${radio('forme', 'rond', '⭕ Rond / ovale', false)}${radio('forme', 'libre', '✏️ Je le dessine', false)}</div>
       <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label id="lbl-l">Largeur (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="10" required></div>
@@ -7221,7 +7355,7 @@ Object.assign(Views, {
       <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
       <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
       <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
-      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose || opts.medical ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
   },
   composeForm() { return Views.gardenForm({ compose: true }); },
 
@@ -7484,12 +7618,6 @@ Object.assign(FAB_SCHEMAS, {
   };
 })();
 
-/* Soins › Graines › Eau */
-(() => {
-  SAVOIR.SUBS_G.push(['eau', '💧 Aquaculture et hydroculture']);
-  SAVOIR.TITLES.eau = 'Aquaculture et hydroculture';
-  SAVOIR.BODY_G.eau = function () { return Views.eauGuide(); };
-})();
 
 </script>
   <script>
@@ -7517,16 +7645,38 @@ const Planning = (() => {
     return out;
   }
 
+  /** Tâches à faire AVANT la plantation : semis sous abri, levée, repiquage, endurcissement, pré-germination. */
+  function avant(p, c, b, faits, today) {
+    const out = [], plant = Logic.parseYmd(p.date); if (p.mode !== 'plantation') return out;
+    const tab = (typeof GRAINES !== 'undefined' && GRAINES.germination.table.find(r => r.id === c.id)) || null;
+    const temp = tab ? tab.t : '18 à 22 °C', levee = tab ? Math.max(3, parseInt(String(tab.j).replace(/[^\d]/g, ''), 10) || 8) : 8;
+    const nom = `${c.emoji} ${c.nom}`, lieu = b.nom;
+    const push = (date, kind, k, title, detail) => { let d = date, d2 = detail; if (d < today) { d = today; d2 += ' (date idéale dépassée : faites-le dès que possible, ou achetez des plants)'; } out.push({ date: d, kind, key: `${p.id}|${k}`, title, detail: d2, fait: !!faits[`${p.id}|${k}`] }); return d; };
+    if (c.sa && c.sa.length) {
+      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
+      push(Logic.addDays(sem, levee), 'germination', 'lev', `👀 Vérifier la levée : ${nom}`, `Mettre en pleine lumière, aérer, arroser en brumisant. Levée en ${tab ? tab.j : '5 à 10 jours'}.`);
+      if (REPIQUE.test(c.id)) { const rep = Logic.addDays(sem, 21); if (rep < Logic.addDays(plant, -12)) push(rep, 'germination', 'rep', `🪴 Repiquer en godet : ${nom}`, 'Quand 2 vraies feuilles sont sorties : soulever à la cuillère, tenir par une feuille, enterrer jusqu’aux premières feuilles dans un godet de 8 à 10 cm.'); }
+      push(Logic.addDays(plant, -10), 'germination', 'end', `🌤️ Endurcir (acclimater) : ${nom}`, 'Sortir les plants 2 h à l’ombre, allonger chaque jour jusqu’à laisser dehors la nuit : 7 à 10 jours avant la plantation.');
+    } else if (c.id === 'pomme-de-terre') {
+      push(Logic.addDays(plant, -35), 'germination', 'pre', `🥔 Pré-germer : ${nom}`, 'Poser les plants en une couche dans des caisses claires, 10–15 °C, hors gel : germes courts et violets au bout de 4 à 5 semaines.');
+    } else if (c.id === 'patate-douce') {
+      push(Logic.addDays(plant, -56), 'germination', 'pre', `🍠 Faire germer les slips : ${nom}`, 'Poser les tubercules à moitié enterrés dans du sable humide à 25 °C ; détacher les pousses (slips) de 15 cm et les mettre à racines dans l’eau.');
+    }
+    return out;
+  }
+
   /** Toutes les tâches du planning (création + semis, plantation, suivi, 1re récolte) sur 12 mois. */
   function items(g, state) {
     const st = state || Store.get(), faits = st.faits || {};
     const d0 = g.debut ? new Date(g.debut.year, g.debut.month - 1, 1, 12) : new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
     const to = new Date(d0.getFullYear() + 1, d0.getMonth(), 0, 12);
+    const today = new Date(); today.setHours(12, 0, 0, 0);
     const out = [];
     (g.setup || []).forEach(t => out.push({ date: Logic.parseYmd(t.date), kind: 'creation', key: t.key, title: t.titre, detail: t.detail, fait: !!faits[t.key] }));
     for (const b of g.planches || []) for (const p of b.cultures || []) {
       const c = Logic.byId(p.cropId); if (!c) continue;
       const start = Logic.parseYmd(p.date);
+      if (start >= d0 && start <= to) avant(p, c, b, faits, today).forEach(t => out.push(t));
       if (start >= d0 && start <= to) { const k = `${p.id}|start`; out.push({ date: start, kind: p.mode === 'semis' ? 'semis' : 'plantation', key: k, title: `${c.emoji} ${p.mode === 'semis' ? 'Semer' : 'Planter'} : ${c.nom}`, detail: `${b.nom}${p.qte ? ' · ' + p.qte : ''}`, fait: !!faits[k] }); }
       for (const t of Logic.tachesPlanting(p, st.settings, d0, to)) {
         if (t.kind === 'arrosage') continue;
@@ -7534,9 +7684,20 @@ const Planning = (() => {
         out.push({ date: t.date, kind: t.kind, key: t.key, title: t.title, detail: `${b.nom} · ${t.detail}`, fait: !!faits[t.key] });
       }
     }
+    for (const b of g.planches || []) for (const ev of b.engrais || []) {
+      const e = ENGRAIS_VERTS.find(x => x.id === ev.id); if (!e) continue; const d = Logic.parseYmd(ev.date), f = EV.fin(e, ev.date), nom = `${ev.emoji} ${ev.nom}`;
+      const mk = (date, k, title, detail) => { const key = `ev|${b.id}|${ev.date}|${k}`; if (date >= d0 && date <= to) out.push({ date, kind: 'engrais', key, title, detail: `${b.nom} · ${detail}`, fait: !!faits[key] }); };
+      mk(d, 's', `🌱 Semer l’engrais vert : ${nom}`, `${e.dose}, ${e.prof}. Griffer, semer à la volée, tasser et arroser si sec.`);
+      mk(Logic.addDays(d, 14), 'l', `👀 Contrôler la levée : ${nom}`, 'Ressemer les zones nues ; garder le sol légèrement humide.');
+      mk(f, 'f', `✂️ Faucher l’engrais vert : ${nom}`, e.fauche);
+    }
+    (g.setup || []).filter(t => /Mettre en culture/.test(t.titre)).forEach((t, i) => {
+      const k = `${t.key}|sem`, d = Logic.addDays(Logic.parseYmd(t.date), -21);
+      out.push({ date: d < today ? today : d, kind: 'germination', key: k, title: '🧊 Semer en cubes de laine de roche ou de coco', detail: `Pour ${t.titre.replace('Mettre en culture : ', '')} : ${t.detail}. Repiquer dans les paniers quand les racines sortent du cube.`, fait: !!faits[k] });
+    });
     return out.sort((a, z) => a.date - z.date);
   }
-  return { setup, items, moisAnnee };
+  return { setup, items, avant, moisAnnee };
 })();
 
 Object.assign(Views, {
@@ -7545,17 +7706,17 @@ Object.assign(Views, {
     if (!list.length) return `<p class="muted">Aucune tâche : ajoutez des cultures dans les planches pour voir le planning.</p>`;
     const total = list.length, fait = list.filter(t => t.fait).length;
     let h = `<p class="small muted">${h0} ${total} tâches, ${fait} faites. Cochez au fur et à mesure : le planning se met à jour avec le calendrier lunaire et vos dates de semis.</p>`;
-    let cur = '';
+    let cur = ''; let shown = 0;
     for (const t of list) {
       const k = `${t.date.getFullYear()}-${t.date.getMonth()}`;
-      if (k !== cur) { if (cur) h += '</ul>'; cur = k; h += `<h2>${esc(MOIS_NOMS[t.date.getMonth()])} ${t.date.getFullYear()}</h2><ul class="list">`; }
+      if (k !== cur) { if (cur) h += '</ul>'; cur = k; const av = g.debut && (t.date.getFullYear() * 12 + t.date.getMonth()) < (g.debut.year * 12 + g.debut.month - 1); h += `<h2>${esc(MOIS_NOMS[t.date.getMonth()])} ${t.date.getFullYear()}${av ? ' · 🪴 avant le départ du jardin' : ''}</h2>${av && !shown++ ? '<p class="small muted">Préparation des plants : semis sous abri, levée, repiquage et endurcissement pour que tout soit prêt à planter dès le départ.</p>' : ''}<ul class="list">`; }
       h += `<li class="task">${forPrint ? '☐' : `<input type="checkbox" data-act="task-done" data-key="${esc(t.key)}" ${t.fait ? 'checked' : ''} aria-label="Fait">`}<div class="grow"><div class="title" ${t.fait ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${esc(t.title)}</div><div class="sub"><b>${esc(Logic.fmtShort(t.date))}</b> · ${esc(t.detail || '')}</div></div></li>`;
     }
     return h + '</ul>';
   },
   planningSheet(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '<p>Jardin introuvable.</p>';
-    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
+    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn" data-act="germ-guide">🌱 Guide germination</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
   },
   printPlanning(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';
@@ -7629,10 +7790,397 @@ Object.assign(Views, {
   }
 });
 
+
+</script>
+  <script>
+/* Me soigner : implantation des plantes médicinales ajoutées, schéma de préparation, guide dans Jardiner au naturel. */
+Object.assign(IMPL, {
+  guimauve: { d: 'poquet', p: 60, r: 60 }, plantain: { d: 'rang', p: 25, r: 30 },
+  echinacee: { d: 'poquet', p: 40, r: 40 }, achillee: { d: 'poquet', p: 40, r: 40 }
+});
+
+Schemas.soinPrepa2d = () => {
+  const { open, T, R, L, E, EM } = SV;
+  let s = open(320, 200, 'Du jardin au baume : récolte, séchage, macération dans l’huile, filtrage, baume');
+  s += T(160, 14, 'Du jardin au baume', { a: 'middle', s: 10, b: 1 });
+  const bx = [8, 70, 132, 194, 256];
+  const titres = ['1 Cueillir', '2 Sécher', '3 Macérer', '4 Filtrer', '5 Baume'];
+  const sous = ['matin, temps sec', 'à l’ombre', '3 sem. dans l’huile', 'linge fin', 'huile + cire'];
+  bx.forEach((x, i) => {
+    s += R(x, 28, 56, 100, '#f1f8e9', { st: '#7cb342', sw: 1.5, r: 6 });
+    s += T(x + 28, 42, titres[i], { a: 'middle', s: 9, b: 1 }) + T(x + 28, 144, sous[i], { a: 'middle', s: 8, c: '#555' });
+    if (i < 4) s += L(x + 57, 78, x + 61, 78, '#555', 1.5);
+  });
+  s += E(36, 90, 14, 4, '#fdd835', { st: '#f9a825', sw: 1 }) + E(30, 80, 6, 4, '#ffb300', {}) + E(42, 84, 6, 4, '#ffb300', {}) + L(36, 94, 36, 116, '#558b2f', 2);
+  s += L(80, 66, 120, 66, '#8d6e63', 2) + L(84, 66, 84, 74, '#555', 1) + L(98, 66, 98, 74, '#555', 1) + L(112, 66, 112, 74, '#555', 1);
+  for (const x of [84, 98, 112]) s += E(x, 90, 4, 12, '#ffb300', {});
+  s += R(150, 64, 36, 50, '#fff9c4', { st: '#546e7a', sw: 2, r: 5 }) + E(168, 94, 10, 6, '#ffb300', {}) + R(148, 58, 40, 8, '#8d6e63', { r: 3 });
+  s += `<path d="M214 70 h32 l-10 22 h-12 Z" fill="#cfd8dc" stroke="#546e7a"/>` + R(220, 96, 20, 20, '#fff9c4', { st: '#546e7a', sw: 1.5, r: 3 });
+  s += R(268, 84, 32, 26, '#fffde7', { st: '#8d6e63', sw: 2, r: 4 }) + R(266, 78, 36, 8, '#8d6e63', { r: 3 });
+  s += T(160, 170, 'Plantes bien sèches, pots propres, étiquette avec la date', { a: 'middle', s: 9, b: 1 });
+  s += T(160, 184, 'Macérat 1 an · baume 6 à 12 mois à l’abri de la chaleur', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Object.assign(Views, {
+  soignerGuide() {
+    const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+    const tbl = (head, rows) => `<div class="cal-wrap"><table class="cal" style="min-width:0"><thead><tr>${head.map(h => `<th style="text-align:left">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="text-align:left">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const plants = SOIN_PLANTES.map(t => {
+      const c = Logic.byId(t.id);
+      const mois = c && c.re && c.re.length ? c.re.map(m => MOIS_NOMS[m - 1].slice(0, 3)).join(', ') : '';
+      return `<details><summary>${t.emoji} ${esc(t.nom)}</summary>
+        <p class="small"><b>Partie utilisée :</b> ${esc(t.partie)}</p>
+        <p class="small"><b>Pour quoi (usage traditionnel) :</b> ${esc(t.usages)}</p>
+        <p class="small"><b>Comment récolter :</b> ${esc(t.recolte)}${mois ? ` <span class="muted">(période au jardin : ${esc(mois)})</span>` : ''}</p>
+        <p class="small"><b>Conservation :</b> ${esc(t.conserv)}</p>
+        <p class="small"><b>Préparation :</b> ${esc(t.prepa)}</p>
+        <p class="small muted">⚠️ ${esc(t.precautions)}</p>
+        ${c ? `<div class="btn-row"><button class="btn small" data-act="fiche" data-id="${esc(c.id)}">📗 Fiche de culture</button></div>` : ''}</details>`;
+    }).join('');
+    const prepas = SOIN_PREPAS.map(p => `<details><summary>${p.emoji} ${esc(p.nom)}</summary><p class="small muted">Pour : ${esc(p.q)}</p><ol class="small">${li(p.etapes)}</ol></details>`).join('');
+    const recettes = SOIN_RECETTES.map(r => `<details><summary>${r.emoji} ${esc(r.nom)}</summary>
+        <p class="small"><b>Pour :</b> ${esc(r.pour)}</p>
+        <p class="small"><b>Ingrédients :</b> ${esc(r.ingr)}</p>
+        <p class="small"><b>Préparation :</b> ${esc(r.prep)}</p>
+        <p class="small"><b>Conservation :</b> ${esc(r.conserv)}</p>
+        <p class="small muted">⚠️ ${esc(r.precautions)}</p></details>`).join('');
+    return `<div class="card"><strong>⚠️ À lire d’abord</strong><ul class="small">${li(SOIN_REGLES)}</ul></div>
+      <h3>🩺 Petits maux : quelles plantes ?</h3>${tbl(['Petit mal', 'Plantes', 'Préparation'], SOIN_MAUX)}
+      <h3>🌿 Les plantes médicinales de mon jardin</h3><p class="muted small">Toutes se plantent au jardin ; touchez une plante pour sa récolte, sa conservation et sa préparation.</p><div class="card">${plants}</div>
+      <h3>🫙 Les préparations</h3><div class="card">${prepas}</div>
+      <div class="card">${Schemas.soinPrepa2d()}</div>
+      <h3>📖 Recettes</h3><div class="card">${recettes}</div>
+      <p class="muted small">Ce guide rassemble des usages traditionnels pour des petits maux. Il ne remplace pas l’avis d’un médecin ou d’un pharmacien ; en cas de doute, de symptômes qui durent ou d’urgence, appelez le 15 ou le 112.</p>`;
+  }
+});
+
+</script>
+  <script>
+/* Germination, repiquage, endurcissement : méthodes et schémas ; rétro-planning des semis avant la plantation. */
+const GERM_METHODES = [
+  { nom: 'Test de germination (graines gardées)', e: '🧪', q: 'Vérifier une vieille graine avant de semer', etapes: ['Poser 10 graines sur un papier absorbant humide (pas détrempé).', 'Plier ou mettre dans un sachet à zip entrouvert, à 20 °C environ, à l’abri du soleil direct.', 'Compter les graines germées après la durée indiquée dans le tableau (5 à 14 jours selon la plante).', '8 à 10 germées : excellent. 5 à 7 : semer plus dense. Moins de 5 : renouveler les graines.'] },
+  { nom: 'Semis en caissette ou en godet', e: '🌱', q: 'Tomate, poivron, aubergine, chou, salade, céleri, aromates', etapes: ['Remplir de terreau fin tamisé, tasser légèrement, arroser avant de semer.', 'Semer en surface et recouvrir de 2 à 3 fois la hauteur de la graine (les graines minuscules : ne pas recouvrir).', 'Humidifier en brumisant, couvrir d’un film ou d’un couvercle transparent.', 'Placer à 18–22 °C (25 °C pour poivron et aubergine) ; retirer le couvercle dès la levée.', 'Donner beaucoup de lumière : fenêtre sud ou lampe horticole à 10 cm, 12 à 14 h par jour.'] },
+  { nom: 'Semis en godets biodégradables ou blocs de terre', e: '🥚', q: 'Courge, courgette, concombre, haricot, maïs (racines fragiles)', etapes: ['Un godet ou bloc de 6 à 8 cm par graine : aucun repiquage nécessaire.', 'Semer 1 à 2 graines, garder la plus belle.', 'Planter le godet entier en terre : les racines ne sont pas dérangées.'] },
+  { nom: 'Semis en cubes de laine de roche ou fibre de coco', e: '🧊', q: 'Hydroponie : salades, herbes', etapes: ['Tremper les cubes dans de l’eau à pH 5,5–6.', 'Déposer 1 à 2 graines dans le trou, sans recouvrir.', 'Garder humide et couvert 3 à 5 jours.', 'Repiquer dans le panier quand les racines sortent du cube.'] },
+  { nom: 'Mini-serre, tapis chauffant et lumière', e: '🔆', q: 'Plantes frileuses : poivron, aubergine, patate douce, basilic', etapes: ['Tapis chauffant à thermostat : 22 à 26 °C sous le terreau.', 'Mini-serre à couvercle transparent, aérée 10 minutes par jour contre les moisissures.', 'Lumière : plantes plus à 10 cm de la lampe, jamais en plein soleil derrière une vitre.', 'Dès que la tige se couche ou s’étire (étiolement) : plus de lumière et moins de chaleur.'] },
+  { nom: 'Graines difficiles : trempage, scarification, froid', e: '❄️', q: 'Persil (lent), panais, haricots durs, fleurs vivaces', etapes: ['Trempage 12 à 24 h dans l’eau tiède : persil, haricots, pois, betterave.', 'Scarification : frotter doucement les graines à coque dure sur du papier de verre fin.', 'Stratification froide : mélanger au sable humide, 4 à 8 semaines au réfrigérateur (aromatiques vivaces, certaines fleurs).', 'Graines à lumière (laitue, aneth, céleri) : ne pas recouvrir ou à peine.'] }
+];
+
+/* Nombre de semaines entre le semis sous abri et la plantation (valeurs courantes ; défaut 6) */
+const SEM_AVANT = { tomate: 7, poivron: 9, aubergine: 9, 'celeri-rave': 10, poireau: 9, 'chou-pomme': 5, brocoli: 5, 'chou-fleur': 5, 'chou-kale': 5, salade: 4, courgette: 3, courge: 3, concombre: 3, basilic: 6, fenouil: 4, 'patate-douce': 8, stevia: 8, verveine: 8, agastache: 8 };
+const REPIQUE = /^(tomate|poivron|aubergine|celeri|poireau|chou|brocoli|basilic|stevia|verveine|agastache)/;
+
+Schemas.germRetro2d = () => {
+  const { open, T, R, L, E } = SV;
+  let s = open(320, 200, 'Rétro-planning des semis avant la plantation');
+  s += T(160, 14, 'De la graine au jardin (exemple tomate, 7 semaines)', { a: 'middle', s: 10, b: 1 });
+  s += L(20, 70, 300, 70, '#8d6e63', 4);
+  const pts = [[46, 'S-7', 'Semis sous abri', '20–25 °C', '#8d6e63'], [102, 'S-6', 'Levée', 'lumière !', '#7cb342'], [160, 'S-4', 'Repiquage', 'godet 8–10 cm', '#43a047'], [216, 'S-1', 'Endurcissement', '7 à 10 jours dehors', '#ef6c00'], [274, 'S0', 'Plantation', 'après les gelées', '#2e7d32']];
+  pts.forEach(([x, w, t, d, c], i) => { s += E(x, 70, 9, 9, c, { st: '#333', sw: 1 }) + T(x, 52, w, { a: 'middle', s: 10, b: 1 }) + T(x, 100 + (i % 2) * 38, t, { a: 'middle', s: 9, b: 1 }) + T(x, 112 + (i % 2) * 38, d, { a: 'middle', s: 8, c: '#555' }) + L(x, 79, x, 94 + (i % 2) * 38, '#aaa', 1, 1); });
+  s += T(160, 186, 'Plantes lentes : semer plus tôt · courges, concombres : 3 semaines', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Schemas.germCaissette2d = () => {
+  const { open, T, R, L, E, dim } = SV;
+  let s = open(320, 238, 'Coupe d’un semis en godet : terreau, profondeur, humidité et lumière');
+  s += T(160, 14, 'Un semis réussi en coupe', { a: 'middle', s: 10, b: 1 });
+  s += `<path d="M90 90 L230 90 L220 190 L100 190 Z" fill="#8d6e63" stroke="#4e342e" stroke-width="3"/>`;
+  s += R(98, 100, 124, 90, '#5d4037', { op: 0.6 });
+  s += E(130, 102, 4, 2.5, '#f9a825', {}) + E(160, 102, 4, 2.5, '#f9a825', {}) + E(190, 102, 4, 2.5, '#f9a825', {});
+  s += L(130, 90, 130, 102, '#2e7d32', 2) + L(160, 90, 160, 100, '#2e7d32', 2);
+  s += `<path d="M130 90 q-12 -14 -2 -22 q10 8 2 22" fill="#7cb342"/><path d="M160 90 q12 -14 2 -22 q-10 8 -2 22" fill="#7cb342"/>`;
+  s += R(84, 56, 152, 6, '#bbdefb', { op: 0.55, st: '#64b5f6', sw: 1 });
+  s += T(160, 50, 'couvercle ou film transparent (jusqu’à la levée)', { a: 'middle', s: 8, c: '#555' });
+  s += L(136, 150, 136, 170, '#1976d2', 1.5) + L(184, 150, 184, 170, '#1976d2', 1.5);
+  s += T(248, 108, 'profondeur', { s: 8, b: 1 }) + T(248, 119, '= 2 à 3 fois', { s: 8, c: '#555' }) + T(248, 130, 'la graine', { s: 8, c: '#555' });
+  s += T(248, 162, 'trous de', { s: 8, b: 1 }) + T(248, 173, 'drainage', { s: 8, c: '#555' });
+  s += T(20, 100, 'terreau fin', { s: 8, b: 1 }) + T(20, 111, 'humide, pas', { s: 8, c: '#555' }) + T(20, 122, 'détrempé', { s: 8, c: '#555' });
+  s += T(20, 150, '18–22 °C', { s: 9, b: 1 }) + T(20, 162, '(25 °C poivron,', { s: 8, c: '#555' }) + T(20, 172, 'aubergine)', { s: 8, c: '#555' });
+  s += T(160, 208, 'Brumiser plutôt qu’arroser en jet · lumière dès la levée', { a: 'middle', s: 9, c: '#555' });
+  s += T(160, 224, 'Un semis trop chaud et sombre s’étire et se couche : plus de lumière', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Schemas.germRepiquage2d = () => {
+  const { open, T, R, L, E } = SV;
+  let s = open(320, 236, 'Repiquer un semis en quatre étapes');
+  s += T(160, 14, 'Repiquage en godet', { a: 'middle', s: 10, b: 1 });
+  const step = (x, n, t1, t2, draw) => R(x, 28, 72, 150, '#f5f5f5', { st: '#bbb', sw: 1, r: 6 }) + `<circle cx="${x + 12}" cy="42" r="9" fill="#2e7d32"/>` + T(x + 12, 46, String(n), { a: 'middle', s: 10, c: '#fff', b: 1 }) + draw(x) + T(x + 36, 192, t1, { a: 'middle', s: 8, b: 1 }) + T(x + 36, 203, t2, { a: 'middle', s: 8, c: '#555' });
+  s += step(8, 1, 'Au stade', '2 vraies feuilles', x => R(x + 12, 120, 48, 40, '#5d4037') + L(x + 36, 120, x + 36, 80, '#2e7d32', 2) + `<path d="M${x + 36} 82 q-14 -4 -16 -14 q12 0 16 14M${x + 36} 82 q14 -4 16 -14 q-12 0 -16 14" fill="#9ccc65"/><path d="M${x + 36} 98 q-10 -2 -12 -10 q9 0 12 10M${x + 36} 98 q10 -2 12 -10 q-9 0 -12 10" fill="#558b2f"/>`);
+  s += step(88, 2, 'Soulever avec', 'une cuillère', x => R(x + 12, 120, 48, 40, '#5d4037') + L(x + 36, 130, x + 36, 80, '#2e7d32', 2) + `<path d="M${x + 20} 150 q16 20 32 0" fill="none" stroke="#9e9e9e" stroke-width="5"/><path d="M${x + 36} 84 q-12 -4 -14 -12 q10 0 14 12M${x + 36} 84 q12 -4 14 -12 q-10 0 -14 12" fill="#9ccc65"/>`);
+  s += step(168, 3, 'Tenir par une', 'feuille, pas la tige', x => L(x + 36, 140, x + 36, 80, '#2e7d32', 2) + `<path d="M${x + 36} 140 l-8 14 M${x + 36} 140 l8 14 M${x + 36} 140 l0 16" stroke="#bcaaa4" stroke-width="1.5"/><path d="M${x + 36} 84 q-12 -4 -14 -12 q10 0 14 12M${x + 36} 84 q12 -4 14 -12 q-10 0 -14 12" fill="#9ccc65"/><path d="M${x + 60} 70 q-8 -4 -10 8" stroke="#333" stroke-width="2" fill="none"/><circle cx="${x + 60}" cy="68" r="4" fill="#f4c7a1"/>`);
+  s += step(248, 4, 'Godet 8–10 cm,', 'enterrer le plant', x => `<path d="M${x + 10} 120 L${x + 62} 120 L${x + 56} 166 L${x + 16} 166 Z" fill="#a1887f" stroke="#5d4037" stroke-width="2"/><rect x="${x + 12}" y="122" width="48" height="12" fill="#5d4037" opacity=".7"/>` + L(x + 36, 124, x + 36, 86, '#2e7d32', 2) + `<path d="M${x + 36} 88 q-12 -4 -14 -12 q10 0 14 12M${x + 36} 88 q12 -4 14 -12 q-10 0 -14 12" fill="#9ccc65"/>`);
+  s += T(160, 222, 'Arroser doucement, garder à l’ombre 2 jours, puis en pleine lumière', { a: 'middle', s: 9, c: '#555' });
+  return s + '</svg>';
+};
+
+Schemas.germEndurcir2d = () => {
+  const { open, T, R, L, E } = SV;
+  let s = open(320, 216, 'Endurcissement : habituer les plants à l’extérieur pendant 7 à 10 jours');
+  s += T(160, 14, 'Acclimater progressivement', { a: 'middle', s: 10, b: 1 });
+  const jours = [[16, 'Jours 1–2', '2 h à l’ombre', '#bbdefb'], [112, 'Jours 3–5', 'demi-journée, soleil doux', '#ffe082'], [208, 'Jours 6–8', 'journée entière', '#ffcc80']];
+  jours.forEach(([x, t, d, c]) => { s += R(x, 30, 92, 100, c, { st: '#999', sw: 1, r: 6 }) + `<circle cx="${x + 70}" cy="56" r="14" fill="${c === '#bbdefb' ? '#e0e0e0' : '#fdd835'}"/>` + R(x + 18, 96, 46, 28, '#a1887f', { st: '#5d4037', sw: 1.5 }) + `<path d="M${x + 41} 96 q-10 -14 -12 -26 q10 4 12 26 q2 -22 12 -26 q-2 12 -12 26" fill="#7cb342"/>` + T(x + 48, 148, t, { a: 'middle', s: 9, b: 1 }) + T(x + 48, 160, d, { a: 'middle', s: 8, c: '#555' }); });
+  s += T(160, 186, 'Dernières nuits : laisser dehors si la température reste au-dessus de 8–10 °C', { a: 'middle', s: 9, c: '#555' });
+  s += T(160, 202, 'Protéger du vent et des pluies battantes ; rentrer si gel annoncé', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Schemas.germPdt2d = () => {
+  const { open, T, R, L, E } = SV;
+  let s = open(320, 214, 'Pré-germination des pommes de terre : tubercules posés dans des caisses claires');
+  s += T(160, 14, 'Faire germer les plants de pommes de terre', { a: 'middle', s: 10, b: 1 });
+  s += R(30, 70, 150, 8, '#8d6e63') + R(30, 120, 150, 8, '#8d6e63') + L(34, 70, 34, 130, '#8d6e63', 3) + L(176, 70, 176, 130, '#8d6e63', 3);
+  for (let i = 0; i < 5; i++) s += E(52 + i * 28, 62, 11, 8, '#d7b27a', { st: '#8d6e63' }) + L(52 + i * 28 - 3, 54, 52 + i * 28 - 4, 46, '#7b1fa2', 2.5) + L(52 + i * 28 + 3, 54, 52 + i * 28 + 5, 46, '#7b1fa2', 2.5);
+  for (let i = 0; i < 5; i++) s += E(52 + i * 28, 112, 11, 8, '#d7b27a', { st: '#8d6e63' }) + L(52 + i * 28, 104, 52 + i * 28, 96, '#7b1fa2', 2.5);
+  s += `<circle cx="250" cy="52" r="22" fill="#fdd835"/>` + T(250, 90, 'lumière claire', { a: 'middle', s: 9, b: 1 }) + T(250, 102, 'sans soleil direct', { a: 'middle', s: 8, c: '#555' });
+  s += T(250, 130, '10–15 °C', { a: 'middle', s: 9, b: 1 }) + T(250, 142, 'hors gel', { a: 'middle', s: 8, c: '#555' });
+  s += T(160, 160, '4 à 5 semaines avant la plantation', { a: 'middle', s: 9, b: 1 });
+  s += T(160, 176, 'Germes courts, trapus et violets : bonne germination', { a: 'middle', s: 8, c: '#555' });
+  s += T(160, 190, 'Germes longs et blancs : trop chaud, trop sombre', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Schemas.germTest2d = () => {
+  const { open, T, R, L, E } = SV;
+  let s = open(320, 200, 'Test de germination sur papier absorbant');
+  s += T(160, 14, 'Tester ses graines avant de semer', { a: 'middle', s: 10, b: 1 });
+  s += R(40, 40, 110, 80, '#f5f5f5', { st: '#9e9e9e', sw: 2 }) + R(40, 76, 110, 4, '#90caf9');
+  for (let i = 0; i < 10; i++) s += E(54 + (i % 5) * 20, 52 + Math.floor(i / 5) * 26, 5, 3.5, '#d7b27a', { st: '#8d6e63' });
+  s += T(95, 138, '10 graines, papier humide', { a: 'middle', s: 9, b: 1 });
+  s += R(190, 40, 92, 80, '#fff', { st: '#78909c', sw: 2, r: 6 }) + R(190, 40, 92, 18, '#cfd8dc', { st: '#78909c', sw: 2, r: 6 });
+  for (let i = 0; i < 6; i++) s += L(206 + i * 12, 110, 206 + i * 12, 98 - (i % 3) * 6, '#7cb342', 2);
+  s += T(236, 138, 'Sachet à zip, 20 °C', { a: 'middle', s: 9, b: 1 });
+  s += T(160, 164, '8 à 10 germées sur 10 : bon · 5 à 7 : semer plus dense · moins de 5 : renouveler', { a: 'middle', s: 8, c: '#555' });
+  s += T(160, 180, 'Compter après 5 à 14 jours selon la plante', { a: 'middle', s: 8, c: '#555' });
+  return s + '</svg>';
+};
+
+Views.germSchemas = function () {
+  const fig = (k, c) => `<figure class="schema">${Schemas[k]()}<figcaption>${c}</figcaption></figure>`;
+  return `<h2>📅 À quelle date semer ?</h2>${fig('germRetro2d', 'Comptez à rebours depuis la date de plantation : le planning du jardin le fait pour vous.')}
+    <h2>🧪 Tester ses graines</h2>${fig('germTest2d', 'Test de germination.')}
+    <h2>🌱 Réussir un semis</h2>${fig('germCaissette2d', 'Profondeur, humidité, chaleur et lumière.')}
+    <h2>🪴 Repiquer</h2>${fig('germRepiquage2d', 'Les 4 gestes du repiquage.')}
+    <h2>🌤️ Endurcir</h2>${fig('germEndurcir2d', 'Acclimatation progressive avant plantation.')}
+    <h2>🥔 Pré-germer les pommes de terre</h2>${fig('germPdt2d', 'Caisses claires, 10–15 °C.')}
+    <h2>Les méthodes de germination</h2>${GERM_METHODES.map(m => `<details><summary>${m.e} ${esc(m.nom)}</summary><p class="small muted">Pour : ${esc(m.q)}</p><ol class="tip-list">${m.etapes.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`).join('')}`;
+};
+
 (() => {
-  SAVOIR.SUBS_G.push(['tis', '🍵 Tisanes et infusions']);
-  SAVOIR.TITLES.tis = 'Tisanes et infusions';
-  SAVOIR.BODY_G.tis = function () { return Views.tisanesGuide(); };
+  const old = SAVOIR.BODY_G.germ;
+  SAVOIR.BODY_G.germ = function (open) { return old(open) + Views.germSchemas(); };
+})();
+
+</script>
+  <script>
+/* Engrais verts sur les planches vides : propositions, matérialisation sur le plan, tâches du planning. */
+const EV_INFO = {
+  'Phacélie': { id: 'phacelie', emoji: '💜', dose: '≈ 2 g/m²', prof: 'en surface, griffer légèrement', fin: { sem: 7 }, fauche: 'Faucher à la floraison (6 à 8 semaines), laisser sécher sur place.', avant: 'Idéale avant tomates, courges, poireaux.' },
+  'Moutarde blanche': { id: 'moutarde', emoji: '🌼', dose: '≈ 3 g/m²', prof: '1 cm', fin: { sem: 7 }, fauche: 'Faucher avant la floraison, au plus tard à 8 semaines, puis recouvrir de paillis.', avant: 'À éviter avant les choux et les radis (même famille).' },
+  'Sarrasin': { id: 'sarrasin', emoji: '🌾', dose: '≈ 8 g/m²', prof: '2 cm', fin: { sem: 8 }, fauche: 'Faucher à la floraison avant les graines, laisser flétrir.', avant: 'Excellent avant salades et légumes-feuilles ; étouffe les adventices.' },
+  'Trèfle incarnat': { id: 'trefle', emoji: '🍀', dose: '≈ 3 g/m²', prof: '1 cm, rouler ou tasser', fin: { mois: 4 }, fauche: 'Faucher en avril à la floraison, laisser sécher puis pailler : l’azote fixé profite aux cultures suivantes.', avant: 'Parfait avant courges, tomates, choux.' },
+  'Seigle + vesce': { id: 'seigle-vesce', emoji: '🌱', dose: '≈ 10 g/m² de seigle + 5 g/m² de vesce', prof: '2 cm', fin: { mois: 4 }, fauche: 'Faucher en avril avant les épis, laisser sécher puis pailler ou incorporer en surface.', avant: 'Couvre le sol tout l’hiver ; laisser 3 semaines avant de planter.' },
+  'Fèverole': { id: 'feverole', emoji: '🫘', dose: '≈ 15 g/m²', prof: '5 cm', fin: { mois: 4 }, fauche: 'Couper au pied à la floraison (avril-mai), laisser les racines en terre : elles libèrent l’azote.', avant: 'Excellente avant les cultures gourmandes.' }
+};
+ENGRAIS_VERTS.forEach(e => Object.assign(e, EV_INFO[e.nom] || {}));
+
+const EV = (() => {
+  const pad = n => String(n).padStart(2, '0');
+  /** Date de semis proposée pour une année, ou null si la saison est passée. */
+  function semis(ev, yr) {
+    const t = new Date(), m = t.getMonth() + 1;
+    if (yr === t.getFullYear()) {
+      if (ev.sem.includes(m)) return Logic.ymd(t);
+      const nx = ev.sem.find(x => x > m); return nx ? `${yr}-${pad(nx)}-15` : null;
+    }
+    return `${yr}-${pad(ev.sem[0])}-15`;
+  }
+  /** Date de fauche / fin de couvert. */
+  function fin(ev, dateStr) {
+    const d = Logic.parseYmd(dateStr);
+    if (ev.fin && ev.fin.mois) return new Date(d.getFullYear() + (d.getMonth() + 1 > ev.fin.mois ? 1 : 0), ev.fin.mois - 1, 15, 12);
+    return Logic.addDays(d, 7 * ((ev.fin && ev.fin.sem) || 7));
+  }
+  const propositions = yr => ENGRAIS_VERTS.map(e => ({ e, date: semis(e, yr) })).filter(x => x.date);
+  const enYear = (b, yr) => (b.engrais || []).find(x => Number(String(x.date).slice(0, 4)) === yr);
+  const videAn = (b, yr) => !Layout.ofYear(b, yr).length;
+  function add(b, idx, yr) {
+    const e = ENGRAIS_VERTS[idx]; if (!e) return false; const d = semis(e, yr); if (!d) return false;
+    b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr);
+    b.engrais.push({ id: e.id, nom: e.nom, emoji: e.emoji, date: d }); return true;
+  }
+  /** Choix automatique : légumineuse si l'hiver approche, sinon phacélie ou sarrasin. */
+  function auto(b, yr) {
+    const props = propositions(yr); if (!props.length) return false;
+    const m = new Date().getMonth() + 1; const pref = (yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1]);
+    for (const i of pref) { const e = ENGRAIS_VERTS[i]; if (e && props.some(x => x.e === e)) return add(b, i, yr); }
+    return add(b, ENGRAIS_VERTS.indexOf(props[0].e), yr);
+  }
+  return { semis, fin, propositions, enYear, videAn, add, auto };
+})();
+
+Schemas.engraisVert = (b, ev) => {
+  const { open, T, R, E, dim } = SV;
+  let s = open(320, 150, 'Planche semée en engrais vert');
+  s += R(30, 30, 200, 70, '#e6ee9c', { st: '#33691e', sw: 3, r: 6 });
+  for (let i = 0; i < 34; i++) s += `<path d="M${40 + (i * 37) % 180} ${90 - ((i * 13) % 6)} q-3 -${10 + (i % 4) * 3} 1 -${14 + (i % 3) * 3}" stroke="#558b2f" stroke-width="2" fill="none"/>`;
+  s += T(130, 20, `${ev.emoji} ${ev.nom}`, { a: 'middle', s: 10, b: 1 });
+  s += dim(30, 114, 230, 114, `${b.longueur} m`) + T(130, 138, `${ev.dose} · ${ev.prof}`, { a: 'middle', s: 9, c: '#555' });
+  return s + '</svg>';
+};
+
+Object.assign(Views, {
+  engraisBlock(g, b) {
+    const yr = Layout.getYear(), cur = EV.enYear(b, yr), gid = esc(g.id), bid = esc(b.id);
+    if (cur) {
+      const e = ENGRAIS_VERTS.find(x => x.id === cur.id) || {}, f = EV.fin(e, cur.date);
+      return `<div class="reco" style="background:#f1f8e9"><div class="small"><strong>🌱 Engrais vert : ${esc(cur.emoji)} ${esc(cur.nom)}</strong></div>
+        <figure class="schema">${Schemas.engraisVert(b, Object.assign({}, e, { emoji: cur.emoji, nom: cur.nom }))}</figure>
+        <p class="small">Semis le <b>${esc(Logic.fmtShort(Logic.parseYmd(cur.date)))}</b> (${esc(e.dose || '')}, ${esc(e.prof || '')}) · à faucher vers le <b>${esc(Logic.fmtShort(f))}</b>.</p>
+        <p class="small">${esc(e.fauche || '')} ${esc(e.avant || '')}</p>
+        <button class="btn small danger" data-act="ev-del" data-gid="${gid}" data-bid="${bid}">Retirer l’engrais vert</button></div>`;
+    }
+    if (!EV.videAn(b, yr)) return '';
+    const props = EV.propositions(yr);
+    if (!props.length) return `<div class="reco"><p class="small">🌱 Planche vide en ${yr}. La saison des engrais verts est passée : paillez le sol (feuilles, paille, BRF) pour le protéger.</p></div>`;
+    return `<div class="reco" style="background:#f1f8e9"><div class="small"><strong>🌱 Planche vide en ${yr} : semez un engrais vert</strong></div>
+      <p class="small muted">Il couvre le sol, étouffe les herbes, nourrit la vie du sol et enrichit la planche pour la culture suivante.</p>
+      <div class="chips">${props.map(x => `<span class="chip" data-act="ev-add" data-gid="${gid}" data-bid="${bid}" data-i="${ENGRAIS_VERTS.indexOf(x.e)}">${x.e.emoji} ${esc(x.e.nom)} · ${esc(Logic.fmtShort(Logic.parseYmd(x.date)))}</span>`).join('')}</div></div>`;
+  }
+});
+
+(() => {
+  const oldBed = Views.bedCard;
+  Views.bedCard = function (g, b, UI) {
+    const h = oldBed.call(this, g, b, UI); const blk = Views.engraisBlock(g, b);
+    return blk ? h.replace(/<\/div>\s*$/, blk + '</div>') : h;
+  };
+  const oldG = Views.garden;
+  Views.garden = function (UI) {
+    const h = oldG.call(this, UI); const st = Store.get(); const g = st.jardins.length && (st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0]);
+    if (!g) return h; const yr = Layout.getYear();
+    const vides = (g.planches || []).filter(b => EV.videAn(b, yr) && !EV.enYear(b, yr));
+    const a = h.indexOf('<h2>🧱 Planches</h2>'); if (a < 0 || !vides.length || !EV.propositions(yr).length) return h;
+    return h.slice(0, a) + `<div class="card"><div class="btn-row" style="align-items:center"><div class="grow"><strong>🌱 ${vides.length} planche${vides.length > 1 ? 's' : ''} vide${vides.length > 1 ? 's' : ''} en ${yr}</strong><div class="small muted">Semez des engrais verts pour les enrichir ; ils apparaissent sur le plan et dans le planning.</div></div><button class="btn primary small" data-act="ev-auto" data-gid="${esc(g.id)}">Proposer</button></div></div>` + h.slice(a);
+  };
+})();
+
+/* Nombre de plants choisi : recalcul des zones et allongement de la planche si besoin */
+Object.assign(Views, {
+  fitBed(g, b, yr) {
+    const need = Layout.needed(b, yr);
+    if (need > Number(b.longueur) + 0.001) { b.longueur = Math.ceil(need * 10) / 10; Shape.place(g); return b.longueur; }
+    return 0;
+  },
+  nbChange(el, d) {
+    const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid), p = b && b.cultures.find(x => x.id === el.dataset.pid); if (!p) return 0;
+    const yr = Layout.yearOf(p) || Layout.getYear(), lay = Layout.compute(b, yr), sg = lay.segs.find(x => x.p.id === p.id); const cur = Number(p.nb) || (sg ? sg.count : 1);
+    const step = sg && sg.sp.d === 'volee' ? 10 : 1; p.nb = Math.max(1, cur + d * step);
+    return Views.fitBed(g, b, yr);
+  }
+});
+
+/* Engrais vert dessiné directement sur le plan de la planche (touffes, couleur, étiquette) */
+(() => {
+  const old = Schemas.planche;
+  Schemas.planche = function (bed, opts) {
+    const svg = old.call(this, bed, opts);
+    const yr = (opts && opts.year) || Layout.getYear();
+    const cur = !bed.mod && EV.videAn(bed, yr) ? EV.enYear(bed, yr) : null;
+    if (!cur) return svg;
+    const m = /<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="3" fill="#d7b98c"/.exec(svg);
+    if (!m) return svg;
+    const x0 = +m[1], y0 = +m[2], w = +m[3], h = +m[4], f = v => v.toFixed(1);
+    let t = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="3" fill="#c5e1a5" fill-opacity=".85"/><g>`;
+    const nx = Math.max(4, Math.floor(w / 11)), ny = Math.max(2, Math.floor(h / 11));
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const cx = x0 + (i + 0.5 + (j % 2 ? 0.5 : 0)) * w / nx, cy = y0 + (j + 0.8) * h / ny, hh = 7 + ((i * 3 + j * 5) % 4);
+      if (cx > x0 + w - 2) continue;
+      t += `<path d="M${f(cx - 3)} ${f(cy)} q1 -${hh * 0.8} -2 -${hh} M${f(cx)} ${f(cy)} q0 -${hh} 1 -${hh + 2} M${f(cx + 3)} ${f(cy)} q-1 -${hh * 0.8} 2 -${hh}" stroke="#33691e" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    }
+    t += `</g><rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="3" fill="none" stroke="#33691e" stroke-width="1.6"/>`;
+    t += `<text x="${f(x0 + w / 2)}" y="${f(y0 + h / 2 + 4)}" font-size="11" text-anchor="middle" fill="#1b3a0f" stroke="#fff" stroke-width="3" paint-order="stroke" font-weight="700">${cur.emoji} Engrais vert : ${esc(cur.nom)}</text>`;
+    // insère juste après le rectangle de terre
+    return svg.replace(m[0], m[0]).replace(/(<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" rx="3" fill="#d7b98c"[^>]*\/>)/, '$1' + t);
+  };
+})();
+
+/* Paillage d'une planche vide (saison des engrais verts passée, ou simple choix) : dessiné sur le plan */
+const PAILLIS = [
+  { id: 'paille', nom: 'Paille', emoji: '🌾', ep: '10 à 15 cm', note: 'Réserve d’eau, étouffe les herbes ; légère et facile à étaler. Ôter ou repousser au printemps avant de semer.' },
+  { id: 'feuilles', nom: 'Feuilles mortes', emoji: '🍂', ep: '10 cm', note: 'Gratuites à l’automne ; nourrissent le sol et les vers de terre. Mouiller pour qu’elles ne s’envolent pas.' },
+  { id: 'brf', nom: 'BRF (bois raméal fragmenté)', emoji: '🪵', ep: '5 à 8 cm', note: 'Copeaux de branches fraîches : humus durable. Ne pas l’enfouir ; planter en surface.' },
+  { id: 'tonte', nom: 'Tonte de gazon séchée', emoji: '🌿', ep: '2 à 3 cm', note: 'Riche en azote ; la laisser faner 1 jour et l’étaler en fines couches pour éviter qu’elle fermente.' },
+  { id: 'carton', nom: 'Carton + compost', emoji: '📦', ep: 'carton + 5 cm', note: 'Carton brut sans encre ni scotch, mouillé, recouvert de compost ou de paille : étouffe les herbes tenaces.' }
+];
+const PAIL = (() => {
+  const yrOf = x => Number(String(x.date).slice(0, 4));
+  const enYear = (b, yr) => (b.paillage || []).find(x => yrOf(x) === yr);
+  function add(b, id, yr) {
+    const p = PAILLIS.find(x => x.id === id); if (!p) return false;
+    const t = new Date(), d = yr === t.getFullYear() ? Logic.ymd(t) : `${yr}-01-15`;
+    b.paillage = (b.paillage || []).filter(x => yrOf(x) !== yr);
+    b.paillage.push({ id: p.id, nom: p.nom, emoji: p.emoji, date: d });
+    b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); return true;
+  }
+  function del(b, yr) { b.paillage = (b.paillage || []).filter(x => yrOf(x) !== yr); }
+  return { enYear, add, del };
+})();
+
+(() => {
+  const oldAdd = EV.add; EV.add = function (b, idx, yr) { const ok = oldAdd.call(EV, b, idx, yr); if (ok) PAIL.del(b, yr); return ok; };
+  const oldBlock = Views.engraisBlock;
+  Views.engraisBlock = function (g, b) {
+    const yr = Layout.getYear(), gid = esc(g.id), bid = esc(b.id), cur = PAIL.enYear(b, yr);
+    if (!EV.videAn(b, yr)) return '';
+    if (cur) {
+      const p = PAILLIS.find(x => x.id === cur.id) || {};
+      return `<div class="reco" style="background:#fff8e1"><div class="small"><strong>🍂 Planche paillée : ${esc(cur.emoji)} ${esc(cur.nom)}</strong></div>
+        <p class="small">Épaisseur : <b>${esc(p.ep || '')}</b>. ${esc(p.note || '')}</p>
+        <p class="small muted">Le sol reste couvert, humide et vivant pendant la pause ; il est dessiné sur le plan de la planche.</p>
+        <button class="btn small danger" data-act="pail-del" data-gid="${gid}" data-bid="${bid}">Retirer le paillage</button></div>`;
+    }
+    const base = oldBlock.call(this, g, b);
+    if (EV.enYear(b, yr)) return base;
+    return base + `<div class="reco" style="background:#fff8e1"><div class="small"><strong>🍂 Ou protégez le sol avec un paillage</strong></div>
+      <p class="small muted">Utile quand la saison des engrais verts est passée : le sol nu se tasse et s’appauvrit sous la pluie et le gel.</p>
+      <div class="chips">${PAILLIS.map(p => `<span class="chip" data-act="pail-add" data-gid="${gid}" data-bid="${bid}" data-id="${p.id}">${p.emoji} ${esc(p.nom)}</span>`).join('')}</div></div>`;
+  };
+  const oldPl = Schemas.planche;
+  Schemas.planche = function (bed, opts) {
+    const svg = oldPl.call(this, bed, opts);
+    const yr = (opts && opts.year) || Layout.getYear();
+    const cur = !bed.mod && EV.videAn(bed, yr) ? PAIL.enYear(bed, yr) : null;
+    if (!cur) return svg;
+    const re = /(<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="3" fill="#d7b98c"[^>]*\/>)/, m = re.exec(svg); if (!m) return svg;
+    const x0 = +m[2], y0 = +m[3], w = +m[4], h = +m[5], f = v => v.toFixed(1);
+    const col = { paille: ['#e8cf7c', '#b8902b'], feuilles: ['#d9a066', '#8d4e1c'], brf: ['#a1744a', '#5d3a1a'], tonte: ['#b5cc72', '#4f7a1e'], carton: ['#d7bf98', '#8a6d3b'] }[cur.id] || ['#e8cf7c', '#b8902b'];
+    let t = `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="3" fill="${col[0]}" fill-opacity=".92"/>`;
+    const n = Math.round(w * h / 38);
+    for (let i = 0; i < n; i++) {
+      const a = (i * 137.5) % 360, cx = x0 + 4 + ((i * 53) % 1000) / 1000 * (w - 8), cy = y0 + 4 + ((i * 97) % 1000) / 1000 * (h - 8), L = cur.id === 'brf' ? 3 : cur.id === 'feuilles' ? 4 : 6, r = a * Math.PI / 180;
+      t += cur.id === 'feuilles'
+        ? `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${L}" ry="${L / 2}" transform="rotate(${f(a)} ${f(cx)} ${f(cy)})" fill="${col[1]}" fill-opacity=".55"/>`
+        : `<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx + Math.cos(r) * L)}" y2="${f(cy + Math.sin(r) * L)}" stroke="${col[1]}" stroke-width="${cur.id === 'brf' ? 2.2 : 1.2}" stroke-linecap="round" stroke-opacity=".8"/>`;
+    }
+    t += `<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="3" fill="none" stroke="${col[1]}" stroke-width="1.6"/>`;
+    t += `<text x="${f(x0 + w / 2)}" y="${f(y0 + h / 2 + 4)}" font-size="11" text-anchor="middle" fill="#3e2723" stroke="#fff" stroke-width="3" paint-order="stroke" font-weight="700">${cur.emoji} Paillage : ${esc(cur.nom)}</text>`;
+    return svg.replace(re, '$1' + t);
+  };
+  const oldItems = Planning.items;
+  Planning.items = function (g, state) {
+    const out = oldItems.call(this, g, state), faits = (state || Store.get()).faits || {};
+    const d0 = g.debut ? new Date(g.debut.year, g.debut.month - 1, 1, 12) : new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
+    const to = new Date(d0.getFullYear() + 1, d0.getMonth(), 0, 12);
+    for (const b of g.planches || []) for (const p of b.paillage || []) {
+      const info = PAILLIS.find(x => x.id === p.id) || {}, d = Logic.parseYmd(p.date), key = `pail|${b.id}|${p.date}`;
+      if (d < d0 || d > to) continue;
+      out.push({ date: d, kind: 'engrais', key, title: `🍂 Pailler la planche : ${p.nom}`, detail: `${b.nom} · épaisseur ${info.ep || ''}. ${info.note || ''}`, fait: !!faits[key] });
+    }
+    return out.sort((x, y) => x.date - y.date);
+  };
 })();
 
 </script>
@@ -7892,6 +8440,7 @@ const Web = (() => {
       if (q && H[q.act]) H[q.act]({ dataset: Object.assign({}, q.data, { confirmed: '1' }) });
     },
     'plan-type'() { openSheet(Views.planTypeForm()); },
+    'garden-med'() { openSheet(Views.gardenForm({ medical: true })); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     compose() { openSheet(Views.composeForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
@@ -7919,6 +8468,14 @@ const Web = (() => {
       Store.save(); render(true); $('#sheet-body').innerHTML = Views.arrosageSheet(g.id, b.id);
     },
     'print-bed'(el) { openPrint(Views.printBed(el.dataset.gid, el.dataset.bid), 'Planche'); },
+    'germ-guide'() { UI.tab = 'care'; UI.careTab = 'graines'; UI.grSub = 'germ'; closeSheet(); render(); $('#view').scrollTop = 0; },
+    'nb-moins'(el) { const r = Views.nbChange(el, -1); Store.save(); render(true); if (r) toast(`Planche allongée à ${r} m.`); },
+    'nb-plus'(el) { const r = Views.nbChange(el, 1); Store.save(); render(true); if (r) toast(`Planche allongée à ${r} m pour tous les plants souhaités.`); },
+    'ev-add'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; if (EV.add(b, Number(el.dataset.i), Layout.getYear())) { Store.save(); render(true); toast('Engrais vert ajouté à la planche, au plan et au planning.'); } },
+    'pail-add'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; if (PAIL.add(b, el.dataset.id, Layout.getYear())) { Store.save(); render(true); toast('Paillage ajouté : il est dessiné sur la planche et dans le planning.'); } },
+    'pail-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; PAIL.del(b, Layout.getYear()); Store.save(); render(true); },
+    'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
+    'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
@@ -8099,7 +8656,7 @@ const Web = (() => {
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
-        UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
+        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
@@ -8134,10 +8691,11 @@ const Web = (() => {
         else {
           const d = String(fd.get('dispo')); if (DISPOS[d]) p.dispo = d;
           const opt = (k, min, max) => { const v = fd.get(k); if (v === null || v === '') return ''; return clampNum(v, min, max, ''); };
+          { const v = fd.get('nb'); if (v === null || v === '') delete p.nb; else p.nb = Math.round(clampNum(v, 1, 2000, 1)); }
           p.espP = opt('espP', 2, 500); p.espR = opt('espR', 5, 500); p.lg = opt('lg', 0.2, Number(b.longueur));
           if (p.espP === '') delete p.espP; if (p.espR === '') delete p.espR; if (p.lg === '') delete p.lg;
         }
-        Store.save(); closeSheet(); render(true); rescheduleSoon(); toast('Culture modifiée : plan et calculs mis à jour.'); break;
+        { const r = Views.fitBed(g, b, Layout.yearOf(p)); Store.save(); closeSheet(); render(true); rescheduleSoon(); toast(r ? `Planche allongée à ${r} m pour tous les plants souhaités.` : 'Culture modifiée : plan et calculs mis à jour.'); break; }
       }
       case 'custom': {
         const res = Custom.save({ id: fd.get('id'), nom: fd.get('nom'), emoji: fd.get('emoji'), cat: fd.get('cat'), famille: fd.get('famille'), rot: fd.get('rot'),

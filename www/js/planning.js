@@ -22,16 +22,38 @@ const Planning = (() => {
     return out;
   }
 
+  /** Tâches à faire AVANT la plantation : semis sous abri, levée, repiquage, endurcissement, pré-germination. */
+  function avant(p, c, b, faits, today) {
+    const out = [], plant = Logic.parseYmd(p.date); if (p.mode !== 'plantation') return out;
+    const tab = (typeof GRAINES !== 'undefined' && GRAINES.germination.table.find(r => r.id === c.id)) || null;
+    const temp = tab ? tab.t : '18 à 22 °C', levee = tab ? Math.max(3, parseInt(String(tab.j).replace(/[^\d]/g, ''), 10) || 8) : 8;
+    const nom = `${c.emoji} ${c.nom}`, lieu = b.nom;
+    const push = (date, kind, k, title, detail) => { let d = date, d2 = detail; if (d < today) { d = today; d2 += ' (date idéale dépassée : faites-le dès que possible, ou achetez des plants)'; } out.push({ date: d, kind, key: `${p.id}|${k}`, title, detail: d2, fait: !!faits[`${p.id}|${k}`] }); return d; };
+    if (c.sa && c.sa.length) {
+      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
+      push(Logic.addDays(sem, levee), 'germination', 'lev', `👀 Vérifier la levée : ${nom}`, `Mettre en pleine lumière, aérer, arroser en brumisant. Levée en ${tab ? tab.j : '5 à 10 jours'}.`);
+      if (REPIQUE.test(c.id)) { const rep = Logic.addDays(sem, 21); if (rep < Logic.addDays(plant, -12)) push(rep, 'germination', 'rep', `🪴 Repiquer en godet : ${nom}`, 'Quand 2 vraies feuilles sont sorties : soulever à la cuillère, tenir par une feuille, enterrer jusqu’aux premières feuilles dans un godet de 8 à 10 cm.'); }
+      push(Logic.addDays(plant, -10), 'germination', 'end', `🌤️ Endurcir (acclimater) : ${nom}`, 'Sortir les plants 2 h à l’ombre, allonger chaque jour jusqu’à laisser dehors la nuit : 7 à 10 jours avant la plantation.');
+    } else if (c.id === 'pomme-de-terre') {
+      push(Logic.addDays(plant, -35), 'germination', 'pre', `🥔 Pré-germer : ${nom}`, 'Poser les plants en une couche dans des caisses claires, 10–15 °C, hors gel : germes courts et violets au bout de 4 à 5 semaines.');
+    } else if (c.id === 'patate-douce') {
+      push(Logic.addDays(plant, -56), 'germination', 'pre', `🍠 Faire germer les slips : ${nom}`, 'Poser les tubercules à moitié enterrés dans du sable humide à 25 °C ; détacher les pousses (slips) de 15 cm et les mettre à racines dans l’eau.');
+    }
+    return out;
+  }
+
   /** Toutes les tâches du planning (création + semis, plantation, suivi, 1re récolte) sur 12 mois. */
   function items(g, state) {
     const st = state || Store.get(), faits = st.faits || {};
     const d0 = g.debut ? new Date(g.debut.year, g.debut.month - 1, 1, 12) : new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
     const to = new Date(d0.getFullYear() + 1, d0.getMonth(), 0, 12);
+    const today = new Date(); today.setHours(12, 0, 0, 0);
     const out = [];
     (g.setup || []).forEach(t => out.push({ date: Logic.parseYmd(t.date), kind: 'creation', key: t.key, title: t.titre, detail: t.detail, fait: !!faits[t.key] }));
     for (const b of g.planches || []) for (const p of b.cultures || []) {
       const c = Logic.byId(p.cropId); if (!c) continue;
       const start = Logic.parseYmd(p.date);
+      if (start >= d0 && start <= to) avant(p, c, b, faits, today).forEach(t => out.push(t));
       if (start >= d0 && start <= to) { const k = `${p.id}|start`; out.push({ date: start, kind: p.mode === 'semis' ? 'semis' : 'plantation', key: k, title: `${c.emoji} ${p.mode === 'semis' ? 'Semer' : 'Planter'} : ${c.nom}`, detail: `${b.nom}${p.qte ? ' · ' + p.qte : ''}`, fait: !!faits[k] }); }
       for (const t of Logic.tachesPlanting(p, st.settings, d0, to)) {
         if (t.kind === 'arrosage') continue;
@@ -39,9 +61,20 @@ const Planning = (() => {
         out.push({ date: t.date, kind: t.kind, key: t.key, title: t.title, detail: `${b.nom} · ${t.detail}`, fait: !!faits[t.key] });
       }
     }
+    for (const b of g.planches || []) for (const ev of b.engrais || []) {
+      const e = ENGRAIS_VERTS.find(x => x.id === ev.id); if (!e) continue; const d = Logic.parseYmd(ev.date), f = EV.fin(e, ev.date), nom = `${ev.emoji} ${ev.nom}`;
+      const mk = (date, k, title, detail) => { const key = `ev|${b.id}|${ev.date}|${k}`; if (date >= d0 && date <= to) out.push({ date, kind: 'engrais', key, title, detail: `${b.nom} · ${detail}`, fait: !!faits[key] }); };
+      mk(d, 's', `🌱 Semer l’engrais vert : ${nom}`, `${e.dose}, ${e.prof}. Griffer, semer à la volée, tasser et arroser si sec.`);
+      mk(Logic.addDays(d, 14), 'l', `👀 Contrôler la levée : ${nom}`, 'Ressemer les zones nues ; garder le sol légèrement humide.');
+      mk(f, 'f', `✂️ Faucher l’engrais vert : ${nom}`, e.fauche);
+    }
+    (g.setup || []).filter(t => /Mettre en culture/.test(t.titre)).forEach((t, i) => {
+      const k = `${t.key}|sem`, d = Logic.addDays(Logic.parseYmd(t.date), -21);
+      out.push({ date: d < today ? today : d, kind: 'germination', key: k, title: '🧊 Semer en cubes de laine de roche ou de coco', detail: `Pour ${t.titre.replace('Mettre en culture : ', '')} : ${t.detail}. Repiquer dans les paniers quand les racines sortent du cube.`, fait: !!faits[k] });
+    });
     return out.sort((a, z) => a.date - z.date);
   }
-  return { setup, items, moisAnnee };
+  return { setup, items, avant, moisAnnee };
 })();
 
 Object.assign(Views, {
@@ -50,17 +83,17 @@ Object.assign(Views, {
     if (!list.length) return `<p class="muted">Aucune tâche : ajoutez des cultures dans les planches pour voir le planning.</p>`;
     const total = list.length, fait = list.filter(t => t.fait).length;
     let h = `<p class="small muted">${h0} ${total} tâches, ${fait} faites. Cochez au fur et à mesure : le planning se met à jour avec le calendrier lunaire et vos dates de semis.</p>`;
-    let cur = '';
+    let cur = ''; let shown = 0;
     for (const t of list) {
       const k = `${t.date.getFullYear()}-${t.date.getMonth()}`;
-      if (k !== cur) { if (cur) h += '</ul>'; cur = k; h += `<h2>${esc(MOIS_NOMS[t.date.getMonth()])} ${t.date.getFullYear()}</h2><ul class="list">`; }
+      if (k !== cur) { if (cur) h += '</ul>'; cur = k; const av = g.debut && (t.date.getFullYear() * 12 + t.date.getMonth()) < (g.debut.year * 12 + g.debut.month - 1); h += `<h2>${esc(MOIS_NOMS[t.date.getMonth()])} ${t.date.getFullYear()}${av ? ' · 🪴 avant le départ du jardin' : ''}</h2>${av && !shown++ ? '<p class="small muted">Préparation des plants : semis sous abri, levée, repiquage et endurcissement pour que tout soit prêt à planter dès le départ.</p>' : ''}<ul class="list">`; }
       h += `<li class="task">${forPrint ? '☐' : `<input type="checkbox" data-act="task-done" data-key="${esc(t.key)}" ${t.fait ? 'checked' : ''} aria-label="Fait">`}<div class="grow"><div class="title" ${t.fait ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${esc(t.title)}</div><div class="sub"><b>${esc(Logic.fmtShort(t.date))}</b> · ${esc(t.detail || '')}</div></div></li>`;
     }
     return h + '</ul>';
   },
   planningSheet(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '<p>Jardin introuvable.</p>';
-    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
+    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn" data-act="germ-guide">🌱 Guide germination</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
   },
   printPlanning(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';

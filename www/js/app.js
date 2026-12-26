@@ -140,6 +140,7 @@
       if (q && H[q.act]) H[q.act]({ dataset: Object.assign({}, q.data, { confirmed: '1' }) });
     },
     'plan-type'() { openSheet(Views.planTypeForm()); },
+    'garden-med'() { openSheet(Views.gardenForm({ medical: true })); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     compose() { openSheet(Views.composeForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
@@ -167,6 +168,14 @@
       Store.save(); render(true); $('#sheet-body').innerHTML = Views.arrosageSheet(g.id, b.id);
     },
     'print-bed'(el) { openPrint(Views.printBed(el.dataset.gid, el.dataset.bid), 'Planche'); },
+    'germ-guide'() { UI.tab = 'care'; UI.careTab = 'graines'; UI.grSub = 'germ'; closeSheet(); render(); $('#view').scrollTop = 0; },
+    'nb-moins'(el) { const r = Views.nbChange(el, -1); Store.save(); render(true); if (r) toast(`Planche allongée à ${r} m.`); },
+    'nb-plus'(el) { const r = Views.nbChange(el, 1); Store.save(); render(true); if (r) toast(`Planche allongée à ${r} m pour tous les plants souhaités.`); },
+    'ev-add'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; if (EV.add(b, Number(el.dataset.i), Layout.getYear())) { Store.save(); render(true); toast('Engrais vert ajouté à la planche, au plan et au planning.'); } },
+    'pail-add'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; if (PAIL.add(b, el.dataset.id, Layout.getYear())) { Store.save(); render(true); toast('Paillage ajouté : il est dessiné sur la planche et dans le planning.'); } },
+    'pail-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; PAIL.del(b, Layout.getYear()); Store.save(); render(true); },
+    'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
+    'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
@@ -347,7 +356,7 @@
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
-        UI.gardenId = g.id; UI.gardenYear = new Date().getFullYear(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
+        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
@@ -382,10 +391,11 @@
         else {
           const d = String(fd.get('dispo')); if (DISPOS[d]) p.dispo = d;
           const opt = (k, min, max) => { const v = fd.get(k); if (v === null || v === '') return ''; return clampNum(v, min, max, ''); };
+          { const v = fd.get('nb'); if (v === null || v === '') delete p.nb; else p.nb = Math.round(clampNum(v, 1, 2000, 1)); }
           p.espP = opt('espP', 2, 500); p.espR = opt('espR', 5, 500); p.lg = opt('lg', 0.2, Number(b.longueur));
           if (p.espP === '') delete p.espP; if (p.espR === '') delete p.espR; if (p.lg === '') delete p.lg;
         }
-        Store.save(); closeSheet(); render(true); rescheduleSoon(); toast('Culture modifiée : plan et calculs mis à jour.'); break;
+        { const r = Views.fitBed(g, b, Layout.yearOf(p)); Store.save(); closeSheet(); render(true); rescheduleSoon(); toast(r ? `Planche allongée à ${r} m pour tous les plants souhaités.` : 'Culture modifiée : plan et calculs mis à jour.'); break; }
       }
       case 'custom': {
         const res = Custom.save({ id: fd.get('id'), nom: fd.get('nom'), emoji: fd.get('emoji'), cat: fd.get('cat'), famille: fd.get('famille'), rot: fd.get('rot'),

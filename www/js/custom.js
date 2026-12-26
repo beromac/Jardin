@@ -301,7 +301,7 @@ Object.assign(Views, {
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
-      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
+      <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" ${opts.medical ? '' : 'checked'}> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
       <div class="card" id="compose-info" style="position:sticky;top:0;z-index:2"></div>
       ${sel}
       <p class="small muted">Besoin d’une plante qui n’est pas dans la liste ? Ajoutez-la dans l’onglet Fiches (➕ Ajouter une plante), elle apparaîtra ici.</p>
@@ -320,7 +320,8 @@ Object.assign(Views, {
   Views.garden = function (UI) {
     let h = oldG.call(this, UI);
     h = h.replace(/(<div class="btn-row"><button class="btn primary" data-act="garden-new">)/, '<div class="btn-row"><button class="btn primary" data-act="compose">🧩 Composer mon jardin</button></div>$1');
-    if (!/data-act="compose"/.test(h)) h = h.replace('<h2>🏡 Autosuffisance', '<div class="btn-row"><button class="btn" data-act="compose">🧩 Composer un jardin</button></div><h2>🏡 Autosuffisance');
+    h = h.replace(/(<div class="btn-row"><button class="btn primary" data-act="garden-new">)/, '<div class="btn-row"><button class="btn primary" data-act="garden-med">🩺 Créer mon jardin médicinal</button></div>$1');
+    if (!/data-act="compose"/.test(h)) h = h.replace('<h2>🏡 Autosuffisance', '<div class="btn-row"><button class="btn" data-act="compose">🧩 Composer un jardin</button><button class="btn" data-act="garden-med">🩺 Jardin médicinal</button></div><h2>🏡 Autosuffisance');
     return h;
   };
 })();
@@ -333,12 +334,15 @@ Object.assign(Views, {
     const st = Store.get(), n = st.settings.foyer;
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
-      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${opts.compose && BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
-    return `<h1>${opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+    const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
+    const groups = opts.medical ? [['med', '🩺 Plantes médicinales et de tisane']] : [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const MEDBASE = ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? MEDIDS.has(c.id) : c.cat === k).map(c =>
+      `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
+    return `<h1>${opts.medical ? '🩺 Créer mon jardin médicinal' : opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
+      ${opts.medical ? '<p class="small muted">Le jardin est composé de planches de plantes médicinales (déjà cochées : modifiez la sélection). Récolte, séchage et recettes : onglet Jardiner au naturel › 🩺 Me soigner. Usages traditionnels, pas un avis médical.</p>' : ''}
       <p class="muted small">Indiquez la forme et les dimensions du terrain, puis choisissez des plantes : l’application place automatiquement les planches ou les carrés dans votre terrain, avec les allées, la rotation, les bonnes associations et les fleurs bénéfiques. Sans plante choisie, vous obtenez un terrain vide à remplir.</p>
-      <form data-form="garden"><label>Nom</label><input name="nom" value="Mon potager" required maxlength="40">
+      <form data-form="garden"><label>Nom</label><input name="nom" value="${opts.medical ? 'Mon jardin médicinal' : 'Mon potager'}" required maxlength="40">
       <h2>1. Le terrain</h2>
       <div class="pick-grid">${radio('forme', 'rect', '▭ Carré / rectangle', true)}${radio('forme', 'rond', '⭕ Rond / ovale', false)}${radio('forme', 'libre', '✏️ Je le dessine', false)}</div>
       <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label id="lbl-l">Largeur (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="10" required></div>
@@ -367,7 +371,7 @@ Object.assign(Views, {
       <p class="small muted">Panachez la terre et l’eau : bassin à poissons, aquaponie, gouttières NFT, bac à radeau, Kratky, tour verticale. Les salades et herbes choisies ci-dessous iront dans ces modules plutôt qu’en planche.</p>
       <label class="pick"><input type="checkbox" name="modauto"> ✨ L’appli me propose les modules qui conviennent</label>
       <div class="pick-grid">${HYDRO.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
-      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+      <div class="btn-row"><button class="btn primary" type="submit">${opts.compose || opts.medical ? 'Calculer mon jardin' : 'Créer mon jardin'}</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
   },
   composeForm() { return Views.gardenForm({ compose: true }); },
 
