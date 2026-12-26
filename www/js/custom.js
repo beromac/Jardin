@@ -199,15 +199,18 @@ const Compose = (() => {
     START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
+    const fruitIds = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat === 'fruit').map(c => c.id);
     /* Modules eau (aquaculture / hydroculture) : choisis ou proposés ; les plantes qu'ils portent quittent les planches */
     let modIds = Array.isArray(opts.modules) ? opts.modules.slice() : (opts.modules === 'auto' ? Hydro.suggest(crops.map(c => c.id)) : []);
     modIds = [...new Set(modIds)].filter(id => HYDRO_BY[id]);
-    const prevMods = Hydro.make(modIds, crops.map(c => c.id));
+    if (fruitIds.length && !modIds.some(id => HYDRO_BY[id].maxp)) modIds.push(fruitIds.length >= 3 ? 'verger' : 'haie');
+    const modCrops = crops.map(c => c.id).concat(fruitIds);
+    const prevMods = Hydro.make(modIds, modCrops);
     const aMod = new Set(); prevMods.forEach(m => (m.plants || []).forEach(p => aMod.add(p.cropId)));
     const soilCrops = crops.filter(c => !aMod.has(c.id));
     const mkGarden = (pl, side) => {
       const forme = opts.forme || 'rect';
-      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, crops.map(c => c.id)) };
+      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, modCrops) };
       if (forme === 'libre' && opts.poly) g.poly = opts.poly;
       return g;
     };
@@ -335,7 +338,7 @@ Object.assign(Views, {
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
     const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
-    const groups = opts.medical ? [['med', '🩺 Plantes médicinales et de tisane']] : [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates et plantes médicinales'], ['compagne', '🌼 Fleurs et plantes compagnes']];
     const MEDBASE = ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'];
     const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? MEDIDS.has(c.id) : c.cat === k).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');

@@ -150,6 +150,9 @@ Object.assign(Views, {
     return `<h1>📐 Jardin type</h1><p class="muted">Le jardin est dimensionné pour couvrir l’essentiel des besoins en légumes et en fruits des personnes qui le mangent. Choisissez le nombre de personnes :</p>
       <form data-form="plantype"><label>Nombre de personnes</label>
       <div class="row2"><button class="btn" type="button" data-act="foyer-moins" aria-label="Moins">−</button><input name="n" id="plantype-n" type="number" min="1" max="20" step="1" value="${n}" data-bind="plantype-n" inputmode="numeric"><button class="btn" type="button" data-act="foyer-plus" aria-label="Plus">+</button></div>
+      <label>Que voulez-vous générer ? (cochez un ou plusieurs)</label>
+      <div class="pick-grid"><label class="pick"><input type="checkbox" name="gt" value="potager" checked>🥕 Potager</label><label class="pick"><input type="checkbox" name="gt" value="verger">🍎 Verger</label><label class="pick"><input type="checkbox" name="gt" value="serres">🏠 Serres</label></div>
+      <p class="small muted">Potager seul, verger seul, serres seules, ou n’importe quelle combinaison : tout est placé dans le même terrain.</p>
       <div class="card" id="plantype-info">${Views.planTypeInfo(n)}</div>
       <label class="check"><input type="checkbox" name="save" checked> Enregistrer ce nombre dans mes réglages</label>
       <div class="btn-row"><button class="btn primary" type="submit">Créer le jardin</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;

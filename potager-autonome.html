@@ -4551,7 +4551,7 @@ const Views = {
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
     const evOf = b => (typeof EV !== 'undefined' && !b.mod && EV.videAn(b, Layout.getYear())) ? (EV.enYear(b, Layout.getYear()) || (typeof PAIL !== 'undefined' && PAIL.enYear(b, Layout.getYear()) ? Object.assign({ pail: true }, PAIL.enYear(b, Layout.getYear())) : null)) : null;
     const emojisOf = (b, n) => b.mod ? modEm(b, n) : evOf(b) ? (evOf(b).pail ? [evOf(b).emoji] : [evOf(b).emoji, '🌱']) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
-    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare', haie: 'Haie', treille: 'Treille', verger: 'Verger', tunnel: 'Tunnel', 'serre-adossee': 'Serre', chassis: 'Châssis' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
     let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
@@ -4564,7 +4564,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : HYDRO_BY[b.mod].kind === 'serre' ? '#b2dfdb' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow
@@ -6760,6 +6760,9 @@ Object.assign(Views, {
     return `<h1>📐 Jardin type</h1><p class="muted">Le jardin est dimensionné pour couvrir l’essentiel des besoins en légumes et en fruits des personnes qui le mangent. Choisissez le nombre de personnes :</p>
       <form data-form="plantype"><label>Nombre de personnes</label>
       <div class="row2"><button class="btn" type="button" data-act="foyer-moins" aria-label="Moins">−</button><input name="n" id="plantype-n" type="number" min="1" max="20" step="1" value="${n}" data-bind="plantype-n" inputmode="numeric"><button class="btn" type="button" data-act="foyer-plus" aria-label="Plus">+</button></div>
+      <label>Que voulez-vous générer ? (cochez un ou plusieurs)</label>
+      <div class="pick-grid"><label class="pick"><input type="checkbox" name="gt" value="potager" checked>🥕 Potager</label><label class="pick"><input type="checkbox" name="gt" value="verger">🍎 Verger</label><label class="pick"><input type="checkbox" name="gt" value="serres">🏠 Serres</label></div>
+      <p class="small muted">Potager seul, verger seul, serres seules, ou n’importe quelle combinaison : tout est placé dans le même terrain.</p>
       <div class="card" id="plantype-info">${Views.planTypeInfo(n)}</div>
       <label class="check"><input type="checkbox" name="save" checked> Enregistrer ce nombre dans mes réglages</label>
       <div class="btn-row"><button class="btn primary" type="submit">Créer le jardin</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
@@ -7183,15 +7186,18 @@ const Compose = (() => {
     START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
+    const fruitIds = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat === 'fruit').map(c => c.id);
     /* Modules eau (aquaculture / hydroculture) : choisis ou proposés ; les plantes qu'ils portent quittent les planches */
     let modIds = Array.isArray(opts.modules) ? opts.modules.slice() : (opts.modules === 'auto' ? Hydro.suggest(crops.map(c => c.id)) : []);
     modIds = [...new Set(modIds)].filter(id => HYDRO_BY[id]);
-    const prevMods = Hydro.make(modIds, crops.map(c => c.id));
+    if (fruitIds.length && !modIds.some(id => HYDRO_BY[id].maxp)) modIds.push(fruitIds.length >= 3 ? 'verger' : 'haie');
+    const modCrops = crops.map(c => c.id).concat(fruitIds);
+    const prevMods = Hydro.make(modIds, modCrops);
     const aMod = new Set(); prevMods.forEach(m => (m.plants || []).forEach(p => aMod.add(p.cropId)));
     const soilCrops = crops.filter(c => !aMod.has(c.id));
     const mkGarden = (pl, side) => {
       const forme = opts.forme || 'rect';
-      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, crops.map(c => c.id)) };
+      const g = { id: Store.uid(), nom: opts.nom || `Jardin composé (${n} pers.)`, forme, largeur: opts.largeur || side, longueur: opts.longueur || side, allee: ALLEE, planches: pl, modules: Hydro.make(modIds, modCrops) };
       if (forme === 'libre' && opts.poly) g.poly = opts.poly;
       return g;
     };
@@ -7319,7 +7325,7 @@ Object.assign(Views, {
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
     const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
-    const groups = opts.medical ? [['med', '🩺 Plantes médicinales et de tisane']] : [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates et plantes médicinales'], ['compagne', '🌼 Fleurs et plantes compagnes']];
     const MEDBASE = ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'];
     const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? MEDIDS.has(c.id) : c.cat === k).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
@@ -7618,6 +7624,271 @@ Object.assign(FAB_SCHEMAS, {
   };
 })();
 
+
+</script>
+  <script>
+/* Jardin verger : haies fruitières (pommiers et poiriers en cordon, vigne, petits fruits), espaliers et treilles,
+   verger mélangé avec plantes compagnes et médicinales ; types de jardin cumulables à la création. */
+STYLES.push(
+  { id: 'haie', nom: 'Haie fruitière (cordons et arbustes)', emoji: '🌳', kind: 'perma', w: 1.2, l: 10, cap: 10, maxp: 6, fab: 'haie',
+    plantes: ['pommier', 'poirier', 'vigne', 'prunier', 'noisetier', 'framboisier', 'groseillier', 'cassissier', 'myrtillier'],
+    resume: 'Une haie de 10 m qui nourrit : pommiers et poiriers conduits en cordon sur fils, vigne palissée, petits fruits et noisetier. Brise-vent, abri pour les oiseaux et récolte à hauteur de main. Placez-la en limite du jardin.',
+    eau: '', energie: 'Aucune', cout: '3 à 25 € le plant',
+    avantages: ['Brise-vent et clôture comestible', 'Beaucoup de fruits sur peu de largeur', 'Abri et nourriture pour oiseaux et auxiliaires'],
+    limites: ['Taille annuelle indispensable pour les cordons', 'Les premières récoltes demandent 3 à 4 ans', 'Prévoir des poteaux et des fils tendus'],
+    entretien: ['Hiver : planter et tailler les cordons (décembre à février, hors gel)', 'Printemps : pailler en bande de 1 m et palisser', 'Été : pincer les pousses, récolter les petits fruits', 'Automne : récolter pommes, poires, raisin, noisettes'] },
+  { id: 'treille', nom: 'Espalier et treille (mur ou clôture)', emoji: '🍇', kind: 'perma', w: 0.8, l: 6, cap: 4, maxp: 4, fab: 'espalier',
+    plantes: ['pommier', 'poirier', 'vigne', 'kiwi', 'figuier', 'pecher', 'abricotier'],
+    resume: 'Des arbres palissés sur fils contre un mur ou un grillage : pêcher et abricotier au sud, poirier et pommier en espalier, vigne ou kiwi en treille. On gagne de la place et de la chaleur.',
+    eau: '', energie: 'Aucune', cout: '20 à 120 €',
+    avantages: ['Prend très peu de place au sol', 'Le mur réchauffe et protège de la gelée', 'Récolte facile'],
+    limites: ['Taille et palissage réguliers', 'Mur chaud : arroser en été', 'Fils solides à prévoir pour vigne et kiwi'],
+    entretien: ['Hiver : tailler et tendre les fils', 'Printemps : palisser les jeunes pousses', 'Été : pincer et arroser', 'Automne : récolter et pailler'] },
+  { id: 'verger', nom: 'Verger mélangé (arbres, compagnes, médicinales)', emoji: '🍎', kind: 'perma', w: 6, l: 8, cap: 8, maxp: 8, schema: 'vergerMixte2d', fab: 'verger-mixte',
+    plantes: ['pommier', 'poirier', 'prunier', 'cerisier', 'figuier', 'abricotier', 'pecher', 'noisetier', 'consoude', 'ciboulette', 'souci', 'lavande', 'capucine'],
+    resume: 'Un petit verger de 6 × 8 m : arbres fruitiers espacés, et au pied de chacun une guilde de plantes utiles : consoude qui nourrit le sol, ciboulette et capucine qui éloignent les pucerons, souci et lavande qui attirent les pollinisateurs et se récoltent.',
+    eau: '', energie: 'Aucune', cout: '100 à 400 €',
+    avantages: ['Les plantes compagnes protègent les arbres et se récoltent', 'Sol couvert toute l’année, peu d’arrosage', 'Plusieurs étages de production sur la même surface'],
+    limites: ['Plantation à prévoir à l’automne ou en hiver', 'Respecter les distances pour la lumière', 'Choisir au moins 2 variétés pour la pollinisation'],
+    entretien: ['Hiver : planter et tailler les arbres', 'Printemps : semer les plantes compagnes au pied', 'Été : faucher la consoude et pailler avec', 'Automne : récolter, ramasser les fruits tombés'] }
+);
+STYLES.forEach(m => { HYDRO_BY[m.id] = m; });
+
+FAB.push({ id: 'verger-mixte', nom: 'Verger mélangé avec plantes compagnes', emoji: '🍎', niveau: 'Moyen', duree: '1 à 2 jours', cout: '100 à 400 €', schema: null,
+  resume: 'Quatre à huit arbres fruitiers espacés de 4 m, chacun entouré de plantes compagnes en cercle (guilde) : consoude, ciboulette, souci, lavande, capucine.',
+  dims: 'Arbres tous les 4 m (demi-tige) · cercle de 1,2 m de diamètre paillé autour de chaque tronc · plantes compagnes à 40 à 60 cm du tronc',
+  materiel: ['Arbres fruitiers de 2 variétés compatibles au moins', 'Tuteurs et protections contre lapins et chevreuils', 'Paillis (paille, BRF) et compost', 'Plants de consoude, ciboulette, souci, lavande', 'Pioche, bêche, arrosoir'],
+  etapes: ['Choisir l’emplacement ensoleillé et marquer les arbres tous les 4 m.', 'Creuser des trous de 60 cm de large, planter à racines nues de novembre à mars, tuteurer et pailler.', 'Au printemps, planter autour de chaque arbre : consoude (côté nord), ciboulette, capucine, souci, lavande.', 'Faucher la consoude 3 à 4 fois par an et l’étaler en paillage au pied.', 'Tailler les arbres en hiver, récolter fruits et plantes utiles selon la saison.'],
+  conseils: ['Ne pas laisser l’herbe pousser contre le tronc la première année.', 'Laisser quelques fleurs pour les pollinisateurs.'] });
+Object.assign(FAB_SCHEMAS, { 'verger-mixte': [['Vue du dessus', 'vergerMixte2d']] });
+
+Schemas.vergerMixte2d = () => {
+  const { open, T, R } = SV;
+  let s = open(340, 230, 'Verger mélangé vu du dessus : arbres et guildes de plantes compagnes') + R(0, 0, 340, 230, '#e8f5e9');
+  const arbres = [[70, 60, '🍎'], [170, 60, '🍐'], [270, 60, '🍒'], [70, 140, '🍑'], [170, 140, '🌰'], [270, 140, '🍎']];
+  for (const [x, y, e] of arbres) {
+    s += `<circle cx="${x}" cy="${y}" r="34" fill="#c8e6c9" stroke="#558b2f" stroke-dasharray="4 3"/><circle cx="${x}" cy="${y}" r="13" fill="#8bc34a" stroke="#33691e"/><text x="${x}" y="${y + 5}" font-size="14" text-anchor="middle">${e}</text>`;
+    ['💜', '🌼', '🌿', '🌸'].forEach((c, i) => { const a = i * Math.PI / 2 + Math.PI / 4; s += `<text x="${(x + Math.cos(a) * 25).toFixed(1)}" y="${(y + Math.sin(a) * 25 + 4).toFixed(1)}" font-size="10" text-anchor="middle">${c}</text>`; });
+  }
+  s += T(170, 14, 'Verger mélangé 6 × 8 m', { a: 'middle', s: 10, b: 1 });
+  s += T(170, 200, 'Arbres tous les 4 m · 💜 consoude · 🌼 souci · 🌿 ciboulette · 🌸 lavande', { a: 'middle', s: 8.5 });
+  s += T(170, 214, 'Cercle paillé de 1,2 m autour de chaque tronc', { a: 'middle', s: 8.5, c: '#555' });
+  return s + '</svg>';
+};
+
+/* Les modules à arbres : tri par ordre de priorité, nombre de plantes différentes limité par `maxp` */
+(() => {
+  const oldMake = Hydro.make;
+  Hydro.make = function (modIds, cropIds) {
+    if (!(modIds || []).some(id => HYDRO_BY[id] && HYDRO_BY[id].maxp)) return oldMake.call(this, modIds, cropIds);
+    const used = new Set(), out = [];
+    (modIds || []).forEach(id => {
+      const t = HYDRO_BY[id]; if (!t) return;
+      let ids = (cropIds || []).filter(c => !used.has(c) && t.plantes.includes(c));
+      if (t.maxp) ids.sort((a, b) => t.plantes.indexOf(a) - t.plantes.indexOf(b));
+      ids = ids.slice(0, t.maxp || 4);
+      if (t.cap && !ids.length) ids = t.plantes.filter(c => !used.has(c)).slice(0, t.maxp ? Math.min(t.maxp, 4) : 3);
+      ids.forEach(c => used.add(c));
+      out.push({ id: Store.uid(), mod: t.id, nom: t.nom, largeur: t.w, longueur: t.l, plants: Hydro.split(t.cap, ids), note: '' });
+    });
+    return out;
+  };
+  const oldSug = Hydro.suggestStyles;
+  Hydro.suggestStyles = function (ids) {
+    const o = oldSug.call(this, ids), has = a => ids.filter(i => a.includes(i)).length;
+    if (has(['pommier', 'poirier', 'vigne', 'framboisier', 'groseillier', 'cassissier', 'noisetier', 'myrtillier']) >= 2) o.push('haie');
+    if (has(['pommier', 'poirier', 'prunier', 'cerisier', 'figuier', 'abricotier', 'pecher']) >= 2) o.push('verger');
+    if (has(['pecher', 'abricotier', 'kiwi']) >= 1) o.push('treille');
+    return o;
+  };
+})();
+
+/* Types de jardin cumulables : chaque type coche ses plantes et ses structures */
+const GTYPES = {
+  potager: { crops: ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'], mods: [] },
+  medical: { crops: ['aromatiques-vivaces', 'lavande', 'souci', 'camomille', 'melisse', 'menthe', 'mauve', 'guimauve', 'plantain', 'echinacee', 'achillee', 'oignon', 'ail'], mods: [] },
+  verger: { crops: ['pommier', 'poirier', 'vigne', 'framboisier', 'groseillier', 'cassissier', 'noisetier', 'consoude', 'ciboulette', 'souci'], mods: ['haie', 'verger'] }
+};
+Object.assign(Views, {
+  gardenTypesBlock(sel) {
+    const row = (v, l) => `<label class="pick"><input type="checkbox" name="gtype" value="${v}" ${sel.includes(v) ? 'checked' : ''}>${l}</label>`;
+    return `<h2>Type de jardin (cochez-en plusieurs)</h2>
+      <div class="pick-grid">${row('potager', '🥕 Potager')}${row('medical', '🩺 Jardin médicinal')}${row('verger', '🍎 Jardin verger')}${row('serres', '🏠 Sous serres')}</div>
+      <p class="small muted">Chaque type coche pour vous des plantes (que vous pouvez modifier plus bas). Les serres ajoutent un tunnel pour tomates, poivrons et aubergines. Le jardin verger ajoute des arbres fruitiers, avec une haie fruitière (pommiers et poiriers en cordon, vigne, petits fruits) et un verger mélangé où les plantes compagnes et médicinales poussent au pied des arbres.</p>`;
+  },
+  fruitGroup(checked) {
+    return `<h2>🍎 Arbres fruitiers et petits fruits (haies, vergers)</h2><div class="pick-grid">${FRUITS.map(c => `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${checked.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>
+      <p class="small muted">Les arbres cochés sont placés en haie, en espalier ou en verger mélangé selon les structures choisies à l’étape 2 (ou proposées par l’appli).</p>`;
+  },
+  applyGardenTypes(form) {
+    const types = [...form.querySelectorAll('input[name="gtype"]')];
+    const want = { c: new Set(), mod: new Set() }, all = { c: new Set(), mod: new Set() };
+    for (const t of types) { const p = GTYPES[t.value]; if (!p) continue; p.crops.forEach(c => { all.c.add(c); if (t.checked) want.c.add(c); }); p.mods.forEach(m => { all.mod.add(m); if (t.checked) want.mod.add(m); }); }
+    form.querySelectorAll('input[name="c"]').forEach(i => { if (all.c.has(i.value)) i.checked = want.c.has(i.value); });
+    form.querySelectorAll('input[name="mod"]').forEach(i => { if (all.mod.has(i.value)) i.checked = want.mod.has(i.value); });
+  }
+});
+(() => {
+  const old = Views.gardenForm;
+  Views.gardenForm = function (opts) {
+    opts = opts || {};
+    let h = old.call(this, opts);
+    const sel = opts.medical ? ['medical'] : opts.compose ? ['potager'] : [];
+    h = h.replace('<h2>1. Le terrain</h2>', Views.gardenTypesBlock(sel) + '<h2>1. Le terrain</h2>');
+    h = h.replace('<p class="small muted">Une plante manque ?', Views.fruitGroup([]) + '<p class="small muted">Une plante manque ?');
+    return h;
+  };
+})();
+
+</script>
+  <script>
+/* Nichoirs et abris pour la faune utile : plans cotés (oiseaux, chauves-souris, hérisson, coccinelles, crapauds). */
+FAB.push(
+  { id: 'nichoir-semi-ouvert', nom: 'Nichoir semi-ouvert (rouge-gorge, troglodyte, rougequeue)', emoji: '🐦', niveau: 'Facile', duree: '1 h', cout: '3 à 8 €', schema: null,
+    resume: 'Certains oiseaux refusent le trou rond et préfèrent une façade ouverte : rouge-gorge, rougequeue noir, bergeronnette, troglodyte. Ils mangent limaces, chenilles et pucerons.',
+    dims: 'Fond 12 × 12 cm · dos 25 cm · façade basse de 8 cm · ouverture de 12 × 10 cm en haut de la façade · toit débordant de 5 cm',
+    materiel: ['Planches de pin ou d’épicéa brut non traité de 15 à 20 mm', 'Vis inox ou clous', 'Scie, perceuse, équerre', 'Un peu de lierre ou de branches pour cacher le nichoir'],
+    etapes: ['Débiter : fond 12 × 12 cm, dos 14 × 25 cm, 2 côtés en pente (12 cm devant, 20 cm derrière), façade basse de 12 × 8 cm, toit de 18 × 16 cm.', 'Visser le fond sur le dos, puis les côtés ; fixer la façade basse en bas : l’ouverture reste libre au-dessus.', 'Poser le toit avec un débord de 5 cm devant ; ne pas peindre ni vernir.', 'Fixer entre 1 et 2 m de haut, dans le lierre, une haie dense ou contre un mur abrité, ouverture vers l’est ou le nord-est, à l’abri des chats.', 'Installer de février à mars ; nettoyer en octobre.'],
+    conseils: ['Troglodyte : préférer un trou rond de 32 mm dans un fourré à 1 à 2 m.', 'Éviter la pleine exposition au soleil et à la pluie battante.', 'Laisser un tas de feuilles et de brindilles à proximité.'] },
+  { id: 'nichoir-hirondelle', nom: 'Nid artificiel d’hirondelle et planchette anti-salissures', emoji: '🪶', niveau: 'Moyen', duree: '2 h', cout: '10 à 25 €', schema: null,
+    resume: 'Les hirondelles de fenêtre mangent des milliers de moustiques et de pucerons volants. Un nid en coupelle fixé sous l’avancée du toit, avec une planchette qui reçoit les fientes, les attire.',
+    dims: 'Nid en coupelle de 14 cm de diamètre, 7 cm de hauteur, entrée ovale ouverte en haut · planchette de 50 × 20 cm à 50 cm sous le nid · hauteur de pose 3 m minimum',
+    materiel: ['Nid en bois-ciment ou en terre cuite du commerce (ou boue + paille pour un nid maison)', 'Planche de 50 × 20 cm × 2 cm', 'Équerres, vis et chevilles adaptées au mur', 'Échelle stable'],
+    etapes: ['Choisir le mur sous un débord de toit, côté est, nord-est ou nord, au-dessus d’un espace dégagé.', 'Visser le nid à 3 m minimum du sol, le plus près possible du bord du toit (5 à 10 cm), entrée orientée vers l’extérieur.', 'Fixer la planchette sur deux équerres à 50 cm sous le nid : elle protège le sol, les fenêtres et le mur.', 'Poser plusieurs nids côte à côte (4 à 6) : les hirondelles nichent en colonie.', 'Installer avant avril, laisser une mare de boue au printemps (terre argileuse mouillée) pour qu’elles réparent leurs nids.'],
+    conseils: ['Ne jamais détruire un nid : l’hirondelle est protégée.', 'Aucune pose de fil ou grillage sous le toit.', 'Éloigner les chats des murs concernés.'] },
+  { id: 'gite-chauves-souris', nom: 'Gîte à chauves-souris', emoji: '🦇', niveau: 'Moyen', duree: '3 h', cout: '15 à 30 €', schema: null,
+    resume: 'Une pipistrelle mange jusqu’à 600 moustiques et insectes par nuit. Ce gîte plat, aux parois rainurées, leur offre un abri chaud pour l’été et la mise bas.',
+    dims: 'Dos 60 × 25 cm · fente d’entrée de 2 cm × 20 cm en bas · profondeur 2 à 3 cm entre planches · toit débordant de 5 cm · hauteur de pose 3 à 6 m',
+    materiel: ['Planches de bois brut non traité (résineux) de 20 mm', 'Tasseaux de 2 cm', 'Vis inox, équerre, scie, rabot ou gouge pour les rainures', 'Aucune peinture ni vernis, ni produit de traitement'],
+    etapes: ['Débiter un dos de 60 × 25 cm, une façade de 50 × 25 cm, deux côtés et un toit incliné de 30 × 28 cm.', 'Rayer l’intérieur du dos et de la façade avec des rainures horizontales de 3 mm de profondeur, tous les 1 cm : les chauves-souris s’y accrochent.', 'Visser deux tasseaux de 2 cm entre dos et façade pour créer l’espace d’accrochage ; laisser une fente d’entrée de 2 cm en bas.', 'Poser le toit débordant de 5 cm ; fixer à 3 m minimum (idéalement 4 à 6 m) sur un mur ou un tronc, orientation sud, sud-est, avec 6 heures de soleil.', 'Ne jamais ouvrir ni nettoyer le gîte une fois occupé.'],
+    conseils: ['Toutes les chauves-souris sont protégées : ne pas les déranger.', 'Laisser le gîte libre de lierre et de branches devant l’entrée.', 'Une lumière extérieure fixe éloigne les insectes comme les chauves-souris : l’éteindre la nuit.', 'Contacter une association locale de protection des chauves-souris pour du conseil.'] },
+  { id: 'abri-herisson', nom: 'Abri à hérisson', emoji: '🦔', niveau: 'Facile', duree: '2 h', cout: '10 à 25 €', schema: null,
+    resume: 'Le hérisson mange limaces, escargots et larves de hannetons. Un abri sec et tranquille lui permet de passer l’hiver au jardin.',
+    dims: 'Caisse de 40 × 30 × 25 cm · tunnel d’entrée coudé de 13 × 13 cm et 30 cm de long · toit amovible débordant · sol surélevé de 5 cm',
+    materiel: ['Planches de bois brut non traité de 15 à 20 mm (ou caisse en bois solide)', 'Bâche ou carton goudronné pour le toit', 'Feuilles mortes et paille sèches pour la litière', 'Branches, bûches et feuilles pour couvrir l’abri'],
+    etapes: ['Assembler une caisse de 40 × 30 × 25 cm avec un fond sur 2 tasseaux (sol surélevé de 5 cm).', 'Percer ou ajouter un couloir d’entrée de 13 × 13 cm, long de 30 cm, avec un coude : il empêche les chats et les renards d’entrer.', 'Poser un toit amovible incliné, couvert d’une bâche ou de carton goudronné.', 'Placer l’abri dans un coin tranquille et sec du jardin, entrée au sud-est ou à l’est, sous une haie ; garnir de feuilles et de paille sèches.', 'Recouvrir de branches, feuilles et terre pour l’isoler ; ne pas déranger de novembre à mars.'],
+    conseils: ['Pas de pain, ni de lait ; une soucoupe d’eau fraîche suffit.', 'Laisser une ouverture de 13 × 13 cm dans les clôtures pour que les hérissons circulent.', 'Pas de produit anti-limaces.', 'Un hérisson vu de jour, amaigri ou blessé : contacter un centre de soins pour la faune sauvage.'] },
+  { id: 'gite-coccinelles', nom: 'Gîte à coccinelles, chrysopes et perce-oreilles', emoji: '🐞', niveau: 'Facile', duree: '1 h', cout: '2 à 6 €', schema: null,
+    resume: 'Une coccinelle croque jusqu’à 50 pucerons par jour, une larve de chrysope plus encore. Ce gîte leur offre un abri d’hiver près des cultures.',
+    dims: 'Boîte de 15 × 15 × 25 cm · fentes d’entrée de 5 mm en façade · planchettes intérieures espacées de 5 mm · hauteur de pose 1 à 1,5 m',
+    materiel: ['Planches brutes non traitées de 15 mm', 'Planchettes fines de 3 à 5 mm ou carton ondulé', 'Paille, pommes de pin, bois mort', 'Ficelle ou vis pour la fixation'],
+    etapes: ['Monter une boîte de 15 × 15 × 25 cm avec une façade amovible.', 'Percer ou scier des fentes de 5 mm de large dans la façade, au niveau des planchettes.', 'Empiler à l’intérieur des planchettes verticales ou du carton ondulé espacés de 5 mm ; remplir le haut de paille pour les chrysopes.', 'Fixer à 1 à 1,5 m de haut sur un mur, une clôture ou un arbre, orienté sud ou sud-est, près des rosiers ou des cultures à pucerons.', 'Poser en septembre, avant l’arrivée du froid.'],
+    conseils: ['Les perce-oreilles, qui mangent les pucerons, se logent dans un pot retourné rempli de paille.', 'Laisser quelques orties et tiges creuses près du gîte.', 'Ne pas utiliser d’insecticide.'] },
+  { id: 'abri-crapaud', nom: 'Refuge à crapauds, grenouilles et lézards', emoji: '🐸', niveau: 'Facile', duree: '1 h', cout: '0 à 10 €', schema: null,
+    resume: 'Un crapaud mange chaque nuit des dizaines de limaces, vers gris et insectes. Un pot de terre retourné, à demi enterré à l’ombre, devient son abri d’été.',
+    dims: 'Pot de terre cuite de 25 à 30 cm de diamètre · entrée ébréchée de 10 × 10 cm · enterré à moitié · à 2 à 10 m d’une mare ou d’un coin humide',
+    materiel: ['Pot en terre cuite de 25 à 30 cm de diamètre ou tuile creuse', 'Pierres plates et branches', 'Feuilles mortes, terre', 'Gants, pelle'],
+    etapes: ['Choisir un endroit ombragé, frais et humide, à l’abri de la tondeuse.', 'Casser un bord du pot pour dégager une entrée d’environ 10 × 10 cm, ou le poser sur deux pierres.', 'Retourner le pot et l’enterrer à moitié, entrée vers le coin humide ; recouvrir de branches et de feuilles.', 'Ajouter un tas de pierres et de bois mort à côté : abri pour lézards et orvets.', 'Laisser un passage dans la clôture et ne rien déranger en hiver.'],
+    conseils: ['Une soucoupe d’eau au sol ou une mare aident beaucoup.', 'Éviter anti-limaces et pesticides : ils tuent les crapauds.', 'Tous les amphibiens sont protégés.'] }
+);
+
+(() => {
+  const { open, T, R, L, E, poly, dim } = SV, W = '#d9b77e', WS = '#8a6a3a', ROOF = '#8d6e63', RS = '#5d4037';
+  const note = (s, y, t, c) => T(170, y, t, { a: 'middle', s: 8.5, c: c || '#555' });
+
+  Schemas.nichoirSemi2d = () => {
+    let s = open(340, 230, 'Nichoir semi-ouvert vu de face et de côté') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Nichoir semi-ouvert', { a: 'middle', s: 10, b: 1 });
+    const u = 5, fx = 62, fy = 36;
+    s += R(fx, fy, 12 * u, 25 * u, W, { st: WS, sw: 2 }) + R(fx - 8, fy - 6, 12 * u + 16, 8, ROOF, { st: RS });
+    s += R(fx + 4, fy + 25 * u - 8 * u, 12 * u - 8, 8 * u - 4, '#a77f4d', { st: WS, sw: 1.5 });
+    s += T(fx + 6 * u, fy + 25 * u - 8 * u - 8, 'ouvert 12 × 10', { a: 'middle', s: 8 });
+    s += dim(fx, fy + 25 * u + 12, fx + 12 * u, fy + 25 * u + 12, '12 cm', { dy: 13 }) + dim(48, fy, 48, fy + 25 * u, '25 cm', { v: 1, a: 'end', dx: -5, dy: 3 });
+    const sx = 200;
+    s += R(sx, fy, 6, 25 * u, '#c9a96a', { st: WS, sw: 1.5 }) + R(sx, fy + 25 * u - 5, 12 * u, 5, '#b98f55', { st: RS });
+    s += poly(`${sx + 6},${fy + 25 * u - 8 * u} ${sx + 12 * u},${fy + 25 * u - 8 * u} ${sx + 12 * u},${fy + 25 * u - 5} ${sx + 6},${fy + 25 * u - 5}`, '#a77f4d', WS, 1.5);
+    s += poly(`${sx - 4},${fy - 6} ${sx + 12 * u + 8},${fy + 6} ${sx + 12 * u + 8},${fy + 12} ${sx - 4},${fy}`, ROOF, RS, 1.5);
+    s += T(sx + 8, fy + 60, 'dos de 25 cm', { s: 8.5 }) + T(sx + 8, fy + 72, 'façade basse de 8 cm', { s: 8.5 });
+    s += note(s, 214, 'Fixer à 1-2 m, dans le lierre ou une haie, ouverture à l’est ou au nord-est');
+    return s.replace(/<text[^>]*><\/text>/, '') + '</svg>';
+  };
+
+  Schemas.nichoirHirondelle2d = () => {
+    let s = open(340, 230, 'Nid d’hirondelle sous le toit avec planchette anti-salissures') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Nid d’hirondelle et planchette', { a: 'middle', s: 10, b: 1 });
+    s += R(40, 30, 180, 150, '#e9dcc3', { st: '#b8a37a', sw: 1.5 }) + poly('20,36 240,36 224,20 36,20', ROOF, RS, 1.5);
+    s += E(130, 70, 32, 16, '#e0cfa8', { st: '#8a6a3a', sw: 2 }) + E(130, 66, 24, 8, '#4a3527');
+    s += T(236, 34, 'bord du toit', { s: 8.5 });
+    s += R(80, 108, 100, 8, W, { st: WS, sw: 1.5 }) + L(95, 116, 95, 128, RS, 2) + L(165, 116, 165, 128, RS, 2);
+    s += dim(200, 70, 200, 108, '50 cm', { v: 1, a: 'start', dx: 8, dy: 3 });
+    s += T(130, 134, 'planchette 50 × 20 cm', { a: 'middle', s: 8.5 });
+    s += L(40, 180, 220, 180, '#8a6a3a', 2) + dim(300, 20, 300, 180, '3 m mini', { v: 1, a: 'end', dx: -4, dy: 3 });
+    s += T(170, 206, 'Entrée ovale vers l’extérieur · poser 4 à 6 nids côte à côte', { a: 'middle', s: 8.5, c: '#555' }) + T(170, 220, 'Mur est, nord-est ou nord · avant avril', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  Schemas.giteChauves2d = () => {
+    let s = open(340, 240, 'Gîte à chauves-souris vu de face et en coupe') + R(0, 0, 340, 240, '#f4f9f1');
+    s += T(170, 14, 'Gîte à chauves-souris', { a: 'middle', s: 10, b: 1 });
+    const u = 2.3, fx = 54, fy = 30;
+    s += R(fx, fy, 25 * u, 60 * u, W, { st: WS, sw: 2 }) + R(fx - 6, fy - 6, 25 * u + 12, 8, ROOF, { st: RS });
+    for (let i = 0; i < 8; i++) s += L(fx + 4, fy + 22 + i * 16, fx + 25 * u - 4, fy + 22 + i * 16, '#a77f4d', 1);
+    s += R(fx + 3, fy + 60 * u - 6, 25 * u - 6, 6, '#2b2b2b');
+    s += T(fx + 25 * u / 2, fy + 60 * u + 14, 'fente 2 cm × 20 cm', { a: 'middle', s: 8.5 });
+    s += dim(fx, fy + 60 * u + 24, fx + 25 * u, fy + 60 * u + 24, '25 cm', { dy: 12 }) + dim(40, fy, 40, fy + 60 * u, '60 cm', { v: 1, a: 'end', dx: -4, dy: 3 });
+    const sx = 170;
+    s += R(sx, fy, 6, 60 * u, '#c9a96a', { st: WS, sw: 1.5 }) + R(sx + 6 + 22, fy + 8, 6, 60 * u - 8, '#d9b77e', { st: WS, sw: 1.5 });
+    s += R(sx + 6, fy + 8, 22, 60 * u - 8, '#8b6b44', { op: 0.5 }) + poly(`${sx - 4},${fy - 4} ${sx + 48},${fy + 8} ${sx + 48},${fy + 14} ${sx - 4},${fy + 2}`, ROOF, RS, 1.5);
+    s += T(sx + 58, fy + 40, 'dos rainuré :', { s: 8.5 }) + T(sx + 58, fy + 52, 'rainures de 3 mm', { s: 8.5 }) + T(sx + 58, fy + 64, 'tous les 1 cm', { s: 8.5 });
+    s += dim(sx + 6, fy + 60 * u + 12, sx + 28, fy + 60 * u + 12, '2-3 cm', { dy: 12 });
+    s += T(170, 228, 'Bois brut non traité · 3 à 6 m de haut · sud ou sud-est · 6 h de soleil', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  Schemas.abriHerisson2d = () => {
+    let s = open(340, 230, 'Abri à hérisson vu de dessus et de côté') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Abri à hérisson', { a: 'middle', s: 10, b: 1 });
+    const x0 = 30, y0 = 40;
+    s += R(x0 + 50, y0, 120, 90, W, { st: WS, sw: 2.5 }) + R(x0 + 50 + 10, y0 + 10, 100, 70, '#c9a574') + R(x0, y0 + 60, 60, 26, W, { st: WS, sw: 2 }) + R(x0 + 4, y0 + 64, 56, 18, '#4a3527');
+    s += T(x0 + 110, y0 + 48, 'chambre', { a: 'middle', s: 8.5 }) + T(x0 + 28, y0 + 112, 'couloir coudé', { a: 'middle', s: 8 });
+    s += dim(x0 + 50, y0 + 104, x0 + 170, y0 + 104, '40 cm', { dy: 12 }) + dim(x0 + 184, y0, x0 + 184, y0 + 90, '30 cm', { v: 1, dx: 6, dy: 3 }) + T(x0 + 28, y0 + 98, "13 × 13 cm", { a: 'middle', s: 8.5 });
+    s += T(x0 + 110, y0 - 6, 'Vue de dessus', { a: 'middle', s: 8.5, b: 1 });
+    const bx = 200, by = 170;
+    s += R(bx, by - 25, 110, 25, W, { st: WS, sw: 2 }) + R(bx, by, 110, 5, '#b98f55', { st: RS }) + poly(`${bx - 6},${by - 25} ${bx + 116},${by - 25} ${bx + 110},${by - 34} ${bx},${by - 34}`, ROOF, RS, 1.5);
+    s += R(bx + 6, by - 12, 98, 10, '#e8dcb6') + R(bx - 22, by - 14, 22, 14, '#4a3527');
+    s += T(bx + 55, by - 40, 'toit amovible', { a: 'middle', s: 8.5 }) + T(bx + 55, by + 18, 'sol surélevé de 5 cm · litière de feuilles', { a: 'middle', s: 8.5 });
+    s += T(170, 216, 'Coin tranquille, entrée sud-est, sous une haie, recouvert de branches et de feuilles', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  Schemas.giteCoccinelles2d = () => {
+    let s = open(340, 230, 'Gîte à coccinelles et chrysopes en coupe') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Gîte à coccinelles et chrysopes', { a: 'middle', s: 10, b: 1 });
+    const fx = 60, fy = 36, w = 90, h = 140;
+    s += R(fx, fy, w, h, W, { st: WS, sw: 2 }) + R(fx - 6, fy - 6, w + 12, 8, ROOF, { st: RS });
+    for (let i = 0; i < 9; i++) s += R(fx + 8, fy + 40 + i * 10, w - 16, 3, '#2b2b2b');
+    s += T(fx + w / 2, fy + 28, 'paille (chrysopes)', { a: 'middle', s: 8.5 });
+    s += dim(fx, fy + h + 12, fx + w, fy + h + 12, '15 cm', { dy: 12 }) + dim(46, fy, 46, fy + h, '25 cm', { v: 1, a: 'end', dx: -4, dy: 3 });
+    const sx = 190;
+    s += T(sx, 62, 'Fentes de 5 mm', { s: 9, b: 1 }) + T(sx, 76, 'en façade', { s: 8.5 }) + T(sx, 98, 'Planchettes ou carton', { s: 9, b: 1 }) + T(sx, 112, 'ondulé espacés de 5 mm', { s: 8.5 });
+    for (let i = 0; i < 4; i++) s += E(sx + 14 + i * 28, 150, 7, 5, '#e53935', { st: '#7f1d1d' }) + E(sx + 14 + i * 28, 148, 1.2, 1.2, '#2b2b2b');
+    s += T(sx, 176, 'Pose à 1-1,5 m · sud / sud-est', { s: 8.5 });
+    s += T(170, 214, 'Installer en septembre, près des rosiers ou des cultures à pucerons', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  Schemas.abriCrapaud2d = () => {
+    let s = open(340, 220, 'Refuge à crapauds : pot retourné à demi enterré, en coupe') + R(0, 0, 340, 220, '#f4f9f1');
+    s += T(170, 14, 'Refuge à crapauds', { a: 'middle', s: 10, b: 1 });
+    s += R(0, 120, 340, 100, '#8d6e63', { op: 0.6 }) + R(0, 112, 340, 10, '#7cb342');
+    s += `<path d="M110 120 Q110 60 170 60 Q230 60 230 120 Z" fill="#d98a5f" stroke="#8a4b25" stroke-width="2"/>` + R(104, 112, 14, 10, '#f4f9f1') + `<path d="M104 120 Q104 112 112 112" fill="#d98a5f"/>`;
+    s += E(170, 76, 28, 6, '#b8683c', { st: '#8a4b25' });
+    s += dim(110, 134, 230, 134, '25-30 cm', { dy: 12 }) + T(60, 100, 'entrée 10 × 10 cm', { a: 'middle', s: 8.5 }) + L(84, 104, 108, 116, '#555', 1);
+    s += E(130, 130, 8, 5, '#6b8e23', { st: '#33691e' }) + T(236, 40, 'pot de terre cuite', { s: 8.5 }) + T(236, 52, 'retourné', { s: 8.5 }) + T(250, 150, 'enterré à moitié', { s: 8.5 });
+    s += R(236, 104, 40, 16, '#bdbdbd', { st: '#757575', r: 4 }) + R(280, 108, 34, 12, '#bdbdbd', { st: '#757575', r: 4 }) + T(280, 102, 'pierres et bois mort', { a: 'middle', s: 8 });
+    s += T(170, 190, 'À l’ombre, près d’un coin humide ou d’une mare · ni tondeuse ni produit anti-limaces', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  Object.assign(FAB_SCHEMAS, {
+    'nichoir-semi-ouvert': [['Plan coté', 'nichoirSemi2d']],
+    'nichoir-hirondelle': [['Pose du nid', 'nichoirHirondelle2d']],
+    'gite-chauves-souris': [['Plan coté', 'giteChauves2d']],
+    'abri-herisson': [['Plan coté', 'abriHerisson2d']],
+    'gite-coccinelles': [['Coupe', 'giteCoccinelles2d']],
+    'abri-crapaud': [['Coupe', 'abriCrapaud2d']]
+  });
+})();
 
 </script>
   <script>
@@ -7985,6 +8256,8 @@ const EV_INFO = {
   'Fèverole': { id: 'feverole', emoji: '🫘', dose: '≈ 15 g/m²', prof: '5 cm', fin: { mois: 4 }, fauche: 'Couper au pied à la floraison (avril-mai), laisser les racines en terre : elles libèrent l’azote.', avant: 'Excellente avant les cultures gourmandes.' }
 };
 ENGRAIS_VERTS.forEach(e => Object.assign(e, EV_INFO[e.nom] || {}));
+const EV_FAMILLE = { phacelie: ['Hydrophyllacées'], moutarde: ['Brassicacées'], sarrasin: ['Polygonacées'], trefle: ['Fabacées'], 'seigle-vesce': ['Poacées', 'Fabacées'], feverole: ['Fabacées'] };
+ENGRAIS_VERTS.forEach(e => { e.familles = EV_FAMILLE[e.id] || []; });
 
 const EV = (() => {
   const pad = n => String(n).padStart(2, '0');
@@ -8013,12 +8286,34 @@ const EV = (() => {
   }
   /** Choix automatique : légumineuse si l'hiver approche, sinon phacélie ou sarrasin. */
   function auto(b, yr) {
-    const props = propositions(yr); if (!props.length) return false;
-    const m = new Date().getMonth() + 1; const pref = (yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1]);
-    for (const i of pref) { const e = ENGRAIS_VERTS[i]; if (e && props.some(x => x.e === e)) return add(b, i, yr); }
-    return add(b, ENGRAIS_VERTS.indexOf(props[0].e), yr);
+    const r = best(b, yr); if (!r) return false;
+    return add(b, ENGRAIS_VERTS.indexOf(r.e), yr);
   }
-  return { semis, fin, propositions, enYear, videAn, add, auto };
+  /** Familles des cultures de la planche une année donnée. */
+  const famillesAn = (b, y) => [...new Set(Layout.ofYear(b, y).map(p => { const c = Logic.byId(p.cropId); return c && c.famille; }).filter(Boolean))];
+  const GOURMANDES = ['Solanacées', 'Cucurbitacées', 'Brassicacées', 'Poacées'];
+  /** Classe les engrais verts selon la rotation : cultures de l'an passé et de l'an prochain. */
+  function rank(b, yr) {
+    const prev = famillesAn(b, yr - 1), next = famillesAn(b, yr + 1), m = new Date().getMonth() + 1;
+    const pref = yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1];
+    return propositions(yr).map(x => {
+      const e = x.e, fam = e.familles || [], why = []; let sc = 0;
+      const clashP = fam.filter(f => prev.includes(f)), clashN = fam.filter(f => next.includes(f));
+      if (clashP.length) { sc -= 3; why.push(`même famille que la culture de l’an passé (${clashP[0]}) : risque de maladies communes`); }
+      if (clashN.length) { sc -= 3; why.push(`même famille que la culture prévue après (${clashN[0]})`); }
+      if (fam.includes('Fabacées')) {
+        if (next.some(f => GOURMANDES.includes(f))) { sc += 3; why.push('fixe l’azote pour la culture gourmande qui suit (' + next.filter(f => GOURMANDES.includes(f))[0] + ')'); }
+        if (prev.some(f => GOURMANDES.includes(f))) { sc += 1.5; why.push('reconstitue le sol après une culture gourmande'); }
+      }
+      if (e.id === 'phacelie') { sc += 1; why.push('neutre pour la rotation (famille isolée) : convient avant toutes les cultures'); if (next.includes('Solanacées') || next.includes('Cucurbitacées')) { sc += 1; why.push('aère le sol avant tomates et courges'); } }
+      if (e.id === 'sarrasin') { sc += 0.8; why.push('famille isolée, étouffe les adventices'); if (next.includes('Astéracées') || next.includes('Apiacées')) { sc += 1; why.push('bon précédent pour salades et carottes'); } }
+      if (e.id === 'moutarde' && !clashP.length && !clashN.length) { sc += 0.5; why.push('croissance rapide, assainit le sol'); }
+      sc += (pref.indexOf(ENGRAIS_VERTS.indexOf(e)) >= 0 ? 0.3 : 0);
+      return { e, date: x.date, score: sc, why, bad: clashP.length + clashN.length > 0 };
+    }).sort((a, z) => z.score - a.score);
+  }
+  function best(b, yr) { const r = rank(b, yr); return r.length ? r[0] : null; }
+  return { semis, fin, propositions, enYear, videAn, add, auto, rank, best, famillesAn };
 })();
 
 Schemas.engraisVert = (b, ev) => {
@@ -8043,11 +8338,13 @@ Object.assign(Views, {
         <button class="btn small danger" data-act="ev-del" data-gid="${gid}" data-bid="${bid}">Retirer l’engrais vert</button></div>`;
     }
     if (!EV.videAn(b, yr)) return '';
-    const props = EV.propositions(yr);
+    const props = EV.rank(b, yr);
     if (!props.length) return `<div class="reco"><p class="small">🌱 Planche vide en ${yr}. La saison des engrais verts est passée : paillez le sol (feuilles, paille, BRF) pour le protéger.</p></div>`;
     return `<div class="reco" style="background:#f1f8e9"><div class="small"><strong>🌱 Planche vide en ${yr} : semez un engrais vert</strong></div>
       <p class="small muted">Il couvre le sol, étouffe les herbes, nourrit la vie du sol et enrichit la planche pour la culture suivante.</p>
-      <div class="chips">${props.map(x => `<span class="chip" data-act="ev-add" data-gid="${gid}" data-bid="${bid}" data-i="${ENGRAIS_VERTS.indexOf(x.e)}">${x.e.emoji} ${esc(x.e.nom)} · ${esc(Logic.fmtShort(Logic.parseYmd(x.date)))}</span>`).join('')}</div></div>`;
+      <p class="small">⭐ <b>Conseillé d’après la rotation : ${props[0].e.emoji} ${esc(props[0].e.nom)}</b>${props[0].why.length ? ' : ' + esc(props[0].why.join(' ; ')) : ''}.</p>
+      <div class="chips">${props.map((x, i) => `<span class="chip${i === 0 ? ' on' : ''}" data-act="ev-add" data-gid="${gid}" data-bid="${bid}" data-i="${ENGRAIS_VERTS.indexOf(x.e)}">${i === 0 ? '⭐ ' : x.bad ? '⚠️ ' : ''}${x.e.emoji} ${esc(x.e.nom)} · ${esc(Logic.fmtShort(Logic.parseYmd(x.date)))}</span>`).join('')}</div>
+      ${props.some(x => x.bad) ? '<p class="small muted">⚠️ : même famille qu’une culture voisine dans la rotation, à éviter.</p>' : ''}</div>`;
   }
 });
 
@@ -8182,6 +8479,196 @@ const PAIL = (() => {
     return out.sort((x, y) => x.date - y.date);
   };
 })();
+
+</script>
+  <script>
+/* Onglets « Mon verger » et « Sous serres » dans Mon jardin ; serres, tunnels et châssis comme modules du jardin. */
+HYDRO_KINDS.serre = 'Sous abri';
+STYLES.push(
+  { id: 'tunnel', nom: 'Tunnel maraîcher (serre froide)', emoji: '🏠', kind: 'serre', w: 3, l: 6, cap: 24, maxp: 6, schema: 'tunnel2d', fab: 'tunnel-maraicher',
+    plantes: ['tomate', 'poivron', 'aubergine', 'concombre', 'basilic', 'haricot-vert', 'patate-douce', 'courgette', 'salade'],
+    resume: 'Un tunnel de 3 × 6 m en arceaux et bâche : de 3 à 5 °C de plus que dehors. Tomates, poivrons, aubergines et concombres donnent bien plus tôt et plus tard, et les salades d’hiver passent le gel.',
+    eau: '', energie: 'Aucune (solaire)', cout: '300 à 900 €',
+    avantages: ['Saison allongée de 4 à 8 semaines au printemps et à l’automne', 'Protège de la pluie : moins de mildiou sur tomates', 'Récoltes de salades et de légumes-feuilles en hiver'],
+    limites: ['Aérer chaque jour dès les premiers beaux jours', 'Chaleur excessive en été : ombrer ou ouvrir les portes', 'La bâche vieillit en 5 à 8 ans'],
+    entretien: ['Février-mars : semer et planter les légumes-fruits primeurs', 'Avril-mai : aérer chaque jour, pailler et arroser au pied', 'Été : ombrer et ouvrir portes et côtés', 'Automne : semer mâche, épinards et salades d’hiver'] },
+  { id: 'serre-adossee', nom: 'Serre adossée (contre un mur)', emoji: '🏡', kind: 'serre', w: 2, l: 4, cap: 8, maxp: 5, schema: 'serreAdossee2d', fab: 'serre-adossee',
+    plantes: ['tomate', 'poivron', 'aubergine', 'concombre', 'basilic', 'citronnier', 'figuier', 'vigne'],
+    resume: 'Une serre vitrée de 2 × 4 m adossée à un mur orienté sud : le mur stocke la chaleur du jour et la rend la nuit. Idéale pour agrumes en pots, tomates précoces et semis.',
+    eau: '', energie: 'Aucune (solaire)', cout: '400 à 1 500 €',
+    avantages: ['Le mur garde la chaleur : on gagne 3 à 6 °C la nuit', 'Peut abriter citronnier, oranger, figuier en pot l’hiver', 'Plus solide au vent qu’un tunnel'],
+    limites: ['Demande un mur sud ou sud-est dégagé', 'Aération haute et basse indispensable', 'Coût plus élevé qu’un tunnel'],
+    entretien: ['Hiver : rentrer les agrumes, hors gel et lumineux', 'Printemps : semis chauffés par le soleil, durcir les plants avant de sortir', 'Été : ombrer, aérer, arroser le matin', 'Automne : nettoyer les vitres pour garder la lumière'] },
+  { id: 'chassis', nom: 'Châssis froid (mini-serre)', emoji: '🪟', kind: 'serre', w: 1.2, l: 2, cap: 12, maxp: 4, schema: 'chassisFroid2d', fab: 'chassis',
+    plantes: ['salade', 'radis', 'mache', 'epinard', 'carotte', 'basilic'],
+    resume: 'Un cadre de bois de 1,2 × 2 m couvert d’un vitrage ou d’un polycarbonate relevable : primeurs en février, salades d’hiver, semis et repiquage avant la plantation.',
+    eau: '', energie: 'Aucune', cout: '40 à 150 €',
+    avantages: ['Très simple et peu coûteux', 'Salades et radis 3 à 4 semaines plus tôt', 'Idéal pour les semis et le repiquage'],
+    limites: ['Aérer à la moindre chaleur (risque de brûlure)', 'Surface réduite', 'Se couvre d’un voile par gel fort'],
+    entretien: ['Ouvrir le matin, fermer le soir dès février', 'Arroser peu : l’humidité favorise les maladies', 'Couvrir d’un voile ou d’une couverture par gel marqué'] }
+);
+STYLES.forEach(m => { HYDRO_BY[m.id] = m; });
+
+const VERGER_IDS = ['haie', 'treille', 'verger'], SERRE_IDS = ['tunnel', 'serre-adossee', 'chassis'];
+
+FAB.push(
+  { id: 'tunnel-maraicher', nom: 'Tunnel maraîcher 3 × 6 m', emoji: '🏠', niveau: 'Moyen', duree: '1 à 2 jours à deux', cout: '300 à 900 €', schema: null,
+    resume: 'Une serre froide solide, démontable, qui allonge la saison des légumes-fruits.',
+    dims: '3 m de large × 6 m de long × 1,8 m de haut au faîte · arceaux tous les 1 m · bâche polyéthylène 180 à 200 µ stabilisée UV · portes aux deux bouts',
+    materiel: ['7 arceaux en tube d’acier galvanisé Ø 25 à 32 mm de 4 m de long', '2 lisses de faîtage et 4 lisses latérales de 6 m', 'Bâche polyéthylène de 5 × 7,5 m environ, stabilisée UV', 'Planches de 2,5 × 20 cm pour tendre la bâche sur les côtés et enterrer les bords', 'Vis, serre-câbles, 2 portes en bois, piquets d’ancrage'],
+    etapes: ['Choisir une surface plane, bien exposée, à l’abri des grands arbres, grand axe nord-sud.', 'Enfoncer les arceaux de 40 cm dans le sol tous les 1 m, 3 m d’écartement entre pieds.', 'Fixer la lisse de faîtage et les lisses latérales aux arceaux avec des colliers.', 'Poser les portes à chaque extrémité avec un cadre en bois de 1,8 m de haut.', 'Dérouler la bâche par temps sans vent, la tendre et l’enterrer sur 30 cm sur les côtés ; fixer avec des planches ou des clips.', 'Prévoir des côtés relevables pour aérer et un pare-vent côté ouest.'],
+    conseils: ['Ouvrir les portes dès que la température dépasse 25 °C.', 'Une résistance chauffante et un thermomètre mini-maxi évitent les mauvaises surprises.', 'Vérifier les règles d’urbanisme : déclaration préalable au-delà de 5 m², selon la commune.'] },
+  { id: 'serre-adossee', nom: 'Serre adossée 2 × 4 m', emoji: '🏡', niveau: 'Difficile', duree: '3 à 5 jours', cout: '400 à 1 500 €', schema: null,
+    resume: 'Une serre vitrée contre un mur sud, qui profite de la chaleur du mur et abrite agrumes et semis l’hiver.',
+    dims: '2 m de profondeur × 4 m de long · mur de 2,4 m · avant de 1,2 m · pente du toit 30° · aérations haute et basse = 10 % de la surface',
+    materiel: ['Poteaux et chevrons en bois traité classe 3 (ou aluminium)', 'Polycarbonate alvéolaire 8 à 10 mm (ou verre trempé)', 'Joints et capuchons d’étanchéité', 'Une porte vitrée et un ouvrant de toit', 'Dalle ou graviers, vis inox, chevilles pour le mur'],
+    etapes: ['Vérifier que le mur est sain, orienté sud ou sud-est et porteur.', 'Réaliser une assise (plots, dalle ou lisse bois) de 2 × 4 m.', 'Monter la structure : poteaux avant de 1,2 m, chevrons posés sur une lisse murale fixée à 2,4 m, pente de 30°.', 'Poser le vitrage avec joints, étancher en haut contre le mur.', 'Installer porte, ouvrant haut et aération basse pour créer un courant d’air.', 'Peindre le mur côté serre en blanc pour réfléchir la lumière.'],
+    conseils: ['Ombrer en juin-août (filet ou badigeon).', 'Placer le thermomètre côté nord de la serre pour contrôler les températures.', 'Pour les agrumes en pot, maintenir 5 à 12 °C en hiver, jamais en dessous de 2 °C.'] }
+);
+
+(() => {
+  const { open, T, R, L, E, dim } = SV;
+  Schemas.tunnel2d = () => {
+    let s = open(340, 230, 'Tunnel maraîcher en coupe et vue de côté') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Tunnel maraîcher 3 × 6 m', { a: 'middle', s: 10, b: 1 });
+    s += R(46, 150, 160, 8, '#8d6e63') + `<path d="M56 150 Q126 20 196 150" fill="#e8f5e9" fill-opacity=".7" stroke="#546e7a" stroke-width="3"/>`;
+    for (const x of [96, 126, 156]) s += E(x, 140, 6, 6, '#e53935') + L(x, 148, x, 128, '#558b2f', 1.5);
+    s += dim(56, 172, 196, 172, '3 m', { dy: 12 }) + dim(40, 150, 40, 52, '1,8 m', { v: 1, a: 'end', dx: -3, dy: 3 }) + T(126, 40, 'bâche PE 180-200 µ', { a: 'middle', s: 8.5 });
+    s += R(228, 80, 102, 70, '#e8f5e9', { st: '#546e7a', sw: 2, op: 0.8 }) + L(228, 80, 330, 80, '#546e7a', 3);
+    for (let i = 0; i <= 6; i++) s += L(228 + i * 17, 80, 228 + i * 17, 150, '#546e7a', 2);
+    s += dim(228, 166, 330, 166, '6 m', { dy: 12 }) + T(279, 68, 'arceaux tous les 1 m', { a: 'middle', s: 8.5 });
+    s += T(170, 206, 'Aérer : portes et côtés relevables · bâche enterrée 30 cm', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+  Schemas.serreAdossee2d = () => {
+    let s = open(340, 230, 'Serre adossée en coupe') + R(0, 0, 340, 230, '#f4f9f1');
+    s += T(170, 14, 'Serre adossée 2 × 4 m', { a: 'middle', s: 10, b: 1 });
+    s += R(40, 30, 24, 140, '#bcaaa4', { st: '#6d4c41', sw: 2 }) + R(64, 168, 180, 8, '#8d6e63');
+    s += `<path d="M64 52 L224 120" stroke="#546e7a" stroke-width="3" fill="none"/><path d="M224 120 L224 168" stroke="#546e7a" stroke-width="3"/><path d="M64 52 L224 120 L224 168 L64 168Z" fill="#e0f2f1" fill-opacity=".6"/>`;
+    s += E(110, 150, 12, 14, '#7cb342', { st: '#33691e' }) + T(110, 154, '🍋', { a: 'middle', s: 12 }) + E(160, 150, 8, 8, '#e53935');
+    s += dim(64, 190, 224, 190, '2 m', { dy: 12 }) + dim(28, 30, 28, 168, '2,4 m', { v: 1, a: 'end', dx: -3, dy: 3 }) + dim(240, 120, 240, 168, '1,2 m', { v: 1, dx: 8, dy: 3 });
+    s += T(80, 44, 'pente 30°', { s: 8.5 }) + T(250, 80, 'aération haute', { s: 8.5 }) + L(246, 84, 150, 90, '#555', 1) + T(250, 160, 'aération basse', { s: 8.5 });
+    s += T(170, 216, 'Mur sud ou sud-est peint en blanc · polycarbonate 8-10 mm', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+  Schemas.chassisFroid2d = () => {
+    let s = open(340, 200, 'Châssis froid en coupe') + R(0, 0, 340, 200, '#f4f9f1');
+    s += T(170, 14, 'Châssis froid 1,2 × 2 m', { a: 'middle', s: 10, b: 1 });
+    s += R(50, 130, 240, 30, '#8d6e63', { op: 0.6 }) + `<path d="M50 130 L50 100 L290 70 L290 130" fill="#e0f2f1" fill-opacity=".6" stroke="#546e7a" stroke-width="3"/>`;
+    for (let i = 0; i < 8; i++) s += L(70 + i * 28, 130, 70 + i * 28, 118, '#558b2f', 2);
+    s += dim(50, 172, 290, 172, '2 m', { dy: 12 }) + dim(36, 100, 36, 130, '30 cm', { v: 1, a: 'end', dx: -3, dy: 3 }) + dim(304, 70, 304, 130, '45 cm', { v: 1, dx: 8, dy: 3 });
+    s += T(170, 56, 'vitrage ou polycarbonate relevable', { a: 'middle', s: 8.5 }) + T(170, 192, 'Ouvrir chaque matin dès février, fermer le soir', { a: 'middle', s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+  Object.assign(FAB_SCHEMAS, { 'tunnel-maraicher': [['Coupe et vue de côté', 'tunnel2d']], 'serre-adossee': [['Coupe', 'serreAdossee2d']] });
+})();
+
+/* ---- Calendrier sous abri ---- */
+const SERRE_CAL = [
+  ['Janvier', 'Salades d’hiver, mâche et épinards sous abri ; semer les poivrons et aubergines à 20-25 °C, au chaud dans la maison. Voile d’hivernage par gel fort.'],
+  ['Février', 'Semer les tomates précoces au chaud ; radis, carottes primeurs et laitues sous châssis ; aérer à la moindre éclaircie.'],
+  ['Mars', 'Repiquer les semis dans des godets ; planter les premières laitues et pommes de terre primeurs ; semer concombres et courgettes au chaud.'],
+  ['Avril', 'Planter tomates, poivrons et aubergines sous tunnel ; tuteurer, pailler. Aérer chaque jour, fermer le soir.'],
+  ['Mai', 'Tomates et concombres en croissance ; effeuiller, pincer les gourmands ; arroser au pied le matin ; durcir les plants avant la pleine terre.'],
+  ['Juin', 'Premières récoltes de concombres et courgettes ; ombrer si chaleur ; ouvrir portes et côtés.'],
+  ['Juillet', 'Récoltes de tomates, poivrons, aubergines ; arrosage régulier ; surveiller araignées rouges et aleurodes.'],
+  ['Août', 'Récolte abondante ; ombrage, aération maximale ; semer mâche et épinards pour l’automne.'],
+  ['Septembre', 'Dernières tomates ; semer salades d’hiver, mâche, épinards, radis d’hiver ; nettoyer les vitres.'],
+  ['Octobre', 'Arracher les plants finis ; repiquer salades et choux de Chine ; rentrer les agrumes en pot.'],
+  ['Novembre', 'Soigner les salades d’hiver, limiter l’arrosage pour éviter les maladies ; pailler le sol.'],
+  ['Décembre', 'Aérer par temps doux ; protéger du gel ; préparer le semis des poivrons et aubergines pour janvier.']
+];
+const SERRE_CONSEILS = [
+  'Aérer chaque jour dès que la température dépasse 20 à 25 °C : la chaleur et l’humidité favorisent le botrytis et le mildiou.',
+  'Arroser au pied, le matin, rarement mais copieusement ; pailler pour garder l’eau.',
+  'Faire tourner les cultures : jamais deux fois de suite tomates, poivrons ou aubergines à la même place.',
+  'Attirer les auxiliaires : œillets d’Inde, basilic et capucine sous la serre ; coccinelles contre les pucerons.',
+  'Ombrer par chaleur forte (filet ou badigeon de chaux), nettoyer les vitres en automne pour garder la lumière.',
+  'Hivernage des agrumes : lumière, 5 à 12 °C, arrosage rare, jamais de gel.',
+  'Une serre de moins de 5 m² ne demande pas d’autorisation, au-delà vérifiez les règles d’urbanisme de votre commune.'
+];
+
+/* ---- Vues ---- */
+(() => {
+  const oldMS = Views.modulesSection;
+  Views.modulesSection = function (g) {
+    const sp = new Set(VERGER_IDS.concat(SERRE_IDS));
+    return oldMS.call(this, Object.assign({}, g, { modules: (g.modules || []).filter(m => !sp.has(m.mod)) }));
+  };
+  const chooser = (gid, ids, titre, intro) => `<h1>${titre}</h1><p class="muted small">${intro}</p>
+    <ul class="list">${ids.map(id => HYDRO_BY[id]).map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${num(m.w)} × ${num(m.l)} m · ${esc(m.resume.slice(0, 90))}…</div></div></li>`).join('')}</ul>
+    <div class="btn-row"><button class="btn" data-act="sheet-close">Annuler</button></div>`;
+  const tabs = sub => `<div class="chips">${[['potager', '🥕 Potager'], ['verger', '🍎 Mon verger'], ['serres', '🏠 Sous serres']].map(([v, l]) => `<span class="chip ${sub === v ? 'active' : ''}" data-act="garden-sub" data-v="${v}">${l}</span>`).join('')}</div>`;
+  const mods = (g, ids) => (g.modules || []).filter(m => ids.includes(m.mod));
+  const treesOf = g => { const o = {}; (g.modules || []).forEach(m => (m.plants || []).forEach(p => { const c = Logic.byId(p.cropId); if (c && c.cat === 'fruit') o[c.id] = (o[c.id] || 0) + (Number(p.n) || 0); })); return o; };
+
+  Object.assign(Views, {
+    besoinVerger(n) { const ex = ['citronnier', 'oranger', 'mandarinier', 'kumquat', 'fraisier']; let nbArbres = 0, kgFruits = 0; for (const f of FRUITS) { if (ex.includes(f.id)) continue; const b = Logic.besoinFruit(f, n); nbArbres += b.nb; kgFruits += b.kg; } return { nbArbres, kgFruits }; },
+    vergerTab(g) {
+      const st = Store.get(), n = st.settings.foyer, tot = Views.besoinVerger(n), gid = esc(g.id), m0 = new Date().getMonth() + 1;
+      const trees = treesOf(g), ids = Object.keys(trees), nb = ids.reduce((s, i) => s + trees[i], 0);
+      const kg = Math.round(ids.reduce((s, i) => { const f = Logic.byId(i); return s + (f.kgPied || 0) * trees[i]; }, 0));
+      const sts = mods(g, VERGER_IDS);
+      let h = `<h2>🍎 Mon verger</h2><div class="card"><p class="small">Besoin pour <b>${n} personne${n > 1 ? 's' : ''}</b> : environ <b>${tot.nbArbres}</b> arbres et petits fruitiers (hors agrumes et fraisiers), soit ≈ <b>${tot.kgFruits} kg</b> de fruits par an.</p>
+        <p class="small">Votre verger : <b>${nb}</b> arbre${nb > 1 ? 's' : ''} et fruitier${nb > 1 ? 's' : ''} · ≈ <b>${kg} kg</b> par an à maturité.</p>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(nb / Math.max(1, tot.nbArbres) * 100))}%"></i></div>
+        <p class="small muted">${nb >= tot.nbArbres ? 'Vous couvrez le besoin du foyer.' : 'Il manque ' + (tot.nbArbres - nb) + ' arbres ou fruitiers pour couvrir le besoin du foyer.'}</p>
+        <div class="btn-row"><button class="btn primary small" data-act="verger-new" data-gid="${gid}">➕ Ajouter des arbres</button><button class="btn small" data-act="verger-struct" data-gid="${gid}">🌳 Haie, espalier ou verger</button></div></div>`;
+      if (sts.length) h += '<h3>Structures du verger</h3>' + sts.map(m => Views.moduleCard(g, m)).join('');
+      if (ids.length) {
+        h += '<h3>🌳 Mes arbres et fruitiers</h3><div class="card"><ul class="list">' + ids.map(i => { const f = Logic.byId(i); return `<li class="item" data-act="fiche" data-id="${esc(f.id)}"><div class="emoji">${f.emoji}</div><div class="grow"><div class="title">${esc(f.nom)} × ${trees[i]}</div><div class="sub">≈ ${Math.round((f.kgPied || 0) * trees[i])} kg/an adulte · ${esc(f.dist || '')} · ${esc(f.prod1 || '')}</div></div></li>`; }).join('') + '</ul></div>';
+        const todo = [];
+        for (const i of ids) { const f = Logic.byId(i);
+          if ((f.ta || []).includes(m0)) todo.push(`✂️ Tailler : ${f.emoji} ${f.nom.split(' (')[0]}`);
+          if ((f.re || []).includes(m0)) todo.push(`🧺 Récolter : ${f.emoji} ${f.nom.split(' (')[0]}`);
+          if ((f.pl || []).includes(m0)) todo.push(`🌱 Saison de plantation : ${f.emoji} ${f.nom.split(' (')[0]}`);
+        }
+        h += `<h3>📌 Ce mois-ci</h3><div class="card">${todo.length ? `<ul class="tip-list">${todo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="muted small">Rien de particulier ce mois-ci pour vos arbres : arrosage en été, paillage en automne.</p>'}</div>`;
+        const poll = ids.filter(i => ['pommier', 'poirier', 'cerisier', 'prunier'].includes(i) && trees[i] < 2);
+        if (poll.length) h += `<div class="reco"><p class="small">🐝 Pollinisation : ajoutez une 2e variété de ${poll.map(i => Logic.byId(i).nom.split(' (')[0].toLowerCase()).join(', ')} qui fleurit en même temps.</p></div>`;
+      } else h += '<div class="card"><p class="muted small">Aucun arbre pour l’instant. Ajoutez des arbres : l’appli les place en haie fruitière (cordons, vigne, petits fruits), en espalier ou en verger mélangé avec plantes compagnes.</p></div>';
+      return h + '<div class="btn-row"><button class="btn small" data-act="fab" data-id="haie">📐 Plan haie fruitière</button><button class="btn small" data-act="fab" data-id="espalier">📐 Plan espalier</button><button class="btn small" data-act="fab" data-id="verger-mixte">📐 Plan verger mélangé</button></div>';
+    },
+    serresTab(g) {
+      const gid = esc(g.id), ss = mods(g, SERRE_IDS), mo = new Date().getMonth();
+      let h = `<h2>🏠 Sous serres</h2><div class="card"><p class="small">Tunnel, serre adossée ou châssis : on gagne de 3 à 5 °C, on avance et on prolonge la saison des tomates, poivrons, aubergines, concombres et salades d’hiver.</p>
+        <div class="btn-row"><button class="btn primary small" data-act="serre-new" data-gid="${gid}">➕ Ajouter une serre</button><button class="btn small" data-act="fab" data-id="tunnel-maraicher">📐 Plan tunnel</button><button class="btn small" data-act="fab" data-id="serre-adossee">📐 Plan serre adossée</button><button class="btn small" data-act="fab" data-id="chassis">📐 Plan châssis</button></div></div>`;
+      h += ss.length ? ss.map(m => Views.moduleCard(g, m)).join('') : '<div class="card"><p class="muted small">Aucune serre. Ajoutez-en une : l’appli la place dans le terrain et y range vos légumes-fruits.</p></div>';
+      h += `<h3>📅 Ce mois-ci sous abri</h3><div class="card"><p class="small"><b>${SERRE_CAL[mo][0]}</b> : ${esc(SERRE_CAL[mo][1])}</p></div>
+        <details><summary>Calendrier de l’année sous abri</summary><ul class="tip-list">${SERRE_CAL.map(r => `<li><b>${r[0]}</b> : ${esc(r[1])}</li>`).join('')}</ul></details>
+        <details><summary>Conseils pour réussir sous serre</summary><ul class="tip-list">${SERRE_CONSEILS.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+      return h;
+    },
+    vergerForm(gid) {
+      return `<h1>➕ Ajouter des arbres</h1><p class="muted small">Cochez les arbres et petits fruits : l’appli les place en haie, en espalier ou en verger mélangé.</p>
+        <form data-form="verger-add"><input type="hidden" name="gid" value="${esc(gid)}">
+        <label>Structure</label><select name="struct"><option value="auto">✨ L’appli choisit</option>${VERGER_IDS.map(id => `<option value="${id}">${HYDRO_BY[id].emoji} ${esc(HYDRO_BY[id].nom)}</option>`).join('')}</select>
+        <div class="pick-grid">${FRUITS.map(c => `<label class="pick"><input type="checkbox" name="f" value="${esc(c.id)}">${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>
+        <div class="btn-row"><button class="btn primary" type="submit">Ajouter</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
+    },
+    moduleChooserOnly(gid, kind) {
+      return kind === 'serre' ? chooser(gid, SERRE_IDS, '🏠 Ajouter une serre', 'Choisissez un type : il est placé dans le terrain, puis ✏️ pour choisir les plantes.')
+        : chooser(gid, VERGER_IDS, '🌳 Ajouter une structure', 'Haie fruitière, espalier ou verger mélangé : placé automatiquement dans le terrain.');
+    }
+  });
+
+  const oldGarden = Views.garden;
+  Views.garden = function (UI) {
+    const st = Store.get(), g = st.jardins.length && (st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0]);
+    const sub = UI.gardenSub || 'potager';
+    if (!g) return oldGarden.call(this, UI);
+    if (sub === 'potager') return oldGarden.call(this, UI).replace('<h1>Mon jardin virtuel</h1>', '<h1>Mon jardin virtuel</h1>' + tabs(sub));
+    UI.gardenId = g.id; Layout.setYear(UI.gardenYear || new Date().getFullYear());
+    let h = '<h1>Mon jardin virtuel</h1>' + tabs(sub);
+    if (st.jardins.length > 1) h += `<div class="chips">${st.jardins.map(j => `<span class="chip ${j.id === g.id ? 'active' : ''}" data-act="garden-select" data-id="${esc(j.id)}">${esc(j.nom)}</span>`).join('')}</div>`;
+    return h + (sub === 'verger' ? Views.vergerTab(g) : Views.serresTab(g));
+  };
+  const oldPG = Views.printGarden;
+  Views.printGarden = function (gid) { return oldPG.call(this, gid).replace('<h2>Modules eau</h2>', '<h2>Structures et modules</h2>'); };
+})();
+
+/* Types de jardin : la case « sous serres » du formulaire de création */
+GTYPES.serres = { crops: ['tomate', 'poivron', 'aubergine', 'concombre', 'basilic'], mods: ['tunnel'] };
 
 </script>
   <script>
@@ -8410,6 +8897,10 @@ const Web = (() => {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
+    'garden-sub'(el) { UI.gardenSub = el.dataset.v; render(true); },
+    'verger-new'(el) { openSheet(Views.vergerForm(el.dataset.gid)); },
+    'verger-struct'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'verger')); },
+    'serre-new'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'serre')); },
     'mod-new'(el) { openSheet(Views.moduleChooser(el.dataset.gid)); },
     'mod-add'(el) {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
@@ -8568,19 +9059,42 @@ const Web = (() => {
     pending = { act: el.dataset.act, data: Object.assign({}, el.dataset) };
     openSheet(`<h1>Confirmer</h1><p>${esc(message)}</p><div class="btn-row"><button class="btn danger" data-act="confirm-yes">${esc(label)}</button><button class="btn" data-act="sheet-close">Annuler</button></div>`);
   }
-  function creerJardinType(n, saveFoyer) {
+  /** Modules du verger et des serres dimensionnés pour n personnes. */
+  function vergerEtSerres(n, types) {
+    const out = [], chunk = (list, cap) => { const res = []; let cur = [], s = 0; for (const p of list) { let k = p.n; while (k > 0) { const t = Math.min(k, cap - s); cur.push({ cropId: p.cropId, n: t }); s += t; k -= t; if (s >= cap) { res.push(cur); cur = []; s = 0; } } } if (cur.length) res.push(cur); return res; };
+    const mk = (mod, plants, w, l, nom) => ({ id: Store.uid(), mod, nom: nom || HYDRO_BY[mod].nom, largeur: w, longueur: l, plants, note: '' });
+    if (types.includes('verger')) {
+      const need = FRUITS.filter(f => !['citronnier', 'oranger', 'mandarinier', 'kumquat', 'fraisier'].includes(f.id)).map(f => ({ f, nb: Logic.besoinFruit(f, n).nb }));
+      const arbres = need.filter(x => HYDRO_BY.verger.plantes.includes(x.f.id) || x.f.id === 'noyer').map(x => ({ cropId: x.f.id, n: x.nb }));
+      const petits = need.filter(x => !arbres.some(a => a.cropId === x.f.id)).map(x => ({ cropId: x.f.id, n: x.nb }));
+      chunk(arbres, 8).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('verger', pl, 6, Math.max(8, Math.ceil(k * 16 / 6)), 'Verger mélangé ' + (i + 1))); });
+      chunk(petits, 10).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('haie', pl, 1.2, Math.max(6, k), 'Haie fruitière ' + (i + 1))); });
+    }
+    if (types.includes('serres')) {
+      const plants = [['tomate', 1.2], ['poivron', 1], ['aubergine', 0.5], ['concombre', 0.5], ['basilic', 0.4]].map(([c, k]) => ({ cropId: c, n: Math.max(1, Math.round(n * k)) }));
+      chunk(plants, 24).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('tunnel', pl, 3, Math.max(4, Math.min(12, Math.ceil(k / 4) * 1)), 'Tunnel maraîcher ' + (i + 1))); });
+      out.push(mk('chassis', Hydro.split(12, ['salade', 'radis', 'mache', 'epinard']), 1.2, 2, 'Châssis froid'));
+    }
+    return out;
+  }
+  function creerJardinType(n, saveFoyer, types) {
     const st = Store.get(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
+    types = (types && types.length ? types : ['potager']);
     const grp = Logic.parGroupe(n);
-    const total = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface;
-    const side = Math.max(6, Math.ceil(Math.sqrt(total * 1.4)));
-    const planches = ['A', 'B', 'C', 'D'].map(k => {
-      const area = Math.max(2, grp[k].surface); const w = Math.min(side, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
+    const planches = !types.includes('potager') ? [] : ['A', 'B', 'C', 'D'].map(k => {
+      const area = Math.max(2, grp[k].surface), total0 = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface, side0 = Math.max(6, Math.ceil(Math.sqrt(total0 * 1.4)));
+      const w = Math.min(side0, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
       return { id: Store.uid(), nom: `Zone ${k} · ${GROUPES_NOMS[k]}`, largeur: w, longueur: Math.round(area / w * 10) / 10, zone: k, zoneAn: new Date().getFullYear(),
         note: 'Cultures de cette zone : ' + grp[k].crops.map(c => c.nom).join(', ') + '.', cultures: [] };
     });
-    const g = { id: Store.uid(), nom: `Potager familial (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches };
+    const modules = vergerEtSerres(n, types);
+    const total = planches.concat(modules).reduce((s, b) => s + (b.largeur + 0.5) * (b.longueur + 0.5), 0);
+    const side = Math.max(6, Math.ceil(Math.sqrt(total * (modules.length ? 1.8 : 1.4))));
+    const lab = types.length === 3 ? 'Jardin familial complet' : types.length === 1 ? ({ potager: 'Potager familial', verger: 'Verger familial', serres: 'Serres familiales' })[types[0]] : types.map(t => ({ potager: 'Potager', verger: 'Verger', serres: 'Serres' })[t]).join(' + ');
+    const g = { id: Store.uid(), nom: `${lab} (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches, modules };
     if (saveFoyer) st.settings.foyer = n;
-    st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; closeSheet(); render(); toast(`Jardin type créé pour ${n} personne${n > 1 ? 's' : ''} : 4 zones à faire tourner chaque année.`);
+    st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; UI.gardenSub = types.length === 1 && types[0] === 'verger' ? 'verger' : types.length === 1 && types[0] === 'serres' ? 'serres' : 'potager'; closeSheet(); render();
+    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}.`);
   }
 
   document.addEventListener('click', e => {
@@ -8609,7 +9123,7 @@ const Web = (() => {
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'garden') { Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form); Views.gardenFormSync(form); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -8671,6 +9185,15 @@ const Web = (() => {
         const tot = Hydro.places(m); Store.save(); closeSheet(); render(true);
         toast(t.cap && tot > t.cap ? `Attention : ${tot} plants pour ${t.cap} places.` : 'Module modifié.'); break;
       }
+      case 'verger-add': {
+        const g = st.jardins.find(x => x.id === fd.get('gid')); const ids = fd.getAll('f').filter(i => Logic.byId(i));
+        if (!g || !ids.length) { toast('Cochez au moins un arbre.'); break; }
+        const struct = fd.get('struct');
+        let ms = struct === 'auto' ? [] : [struct];
+        if (!ms.length) { const tree = ids.filter(i => HYDRO_BY.verger.plantes.includes(i)), cord = ids.filter(i => HYDRO_BY.haie.plantes.includes(i) && !tree.includes(i)), mur = ids.filter(i => HYDRO_BY.treille.plantes.includes(i) && !tree.includes(i) && !cord.includes(i)); if (tree.length) ms.push('verger'); if (cord.length) ms.push('haie'); if (mur.length) ms.push('treille'); if (!ms.length) ms.push('verger'); }
+        (g.modules = g.modules || []).push(...Hydro.make(ms, ids));
+        Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast('Arbres ajoutés et placés dans le verger.'); break;
+      }
       case 'bed-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')); if (!b) break;
         b.nom = String(fd.get('nom')).trim() || b.nom; b.largeur = clampNum(fd.get('largeur'), 0.3, 100, b.largeur); b.longueur = clampNum(fd.get('longueur'), 0.3, 200, b.longueur); b.note = String(fd.get('note') || '').trim();
@@ -8711,7 +9234,7 @@ const Web = (() => {
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
       }
-      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on'); break; }
+      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt')); break; }
       case 'planting': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); const b = g && g.planches.find(x => x.id === fd.get('bid')); const c = Logic.byId(fd.get('crop'));
         const date = String(fd.get('date'));

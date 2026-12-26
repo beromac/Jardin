@@ -8,6 +8,8 @@ const EV_INFO = {
   'Fèverole': { id: 'feverole', emoji: '🫘', dose: '≈ 15 g/m²', prof: '5 cm', fin: { mois: 4 }, fauche: 'Couper au pied à la floraison (avril-mai), laisser les racines en terre : elles libèrent l’azote.', avant: 'Excellente avant les cultures gourmandes.' }
 };
 ENGRAIS_VERTS.forEach(e => Object.assign(e, EV_INFO[e.nom] || {}));
+const EV_FAMILLE = { phacelie: ['Hydrophyllacées'], moutarde: ['Brassicacées'], sarrasin: ['Polygonacées'], trefle: ['Fabacées'], 'seigle-vesce': ['Poacées', 'Fabacées'], feverole: ['Fabacées'] };
+ENGRAIS_VERTS.forEach(e => { e.familles = EV_FAMILLE[e.id] || []; });
 
 const EV = (() => {
   const pad = n => String(n).padStart(2, '0');
@@ -36,12 +38,34 @@ const EV = (() => {
   }
   /** Choix automatique : légumineuse si l'hiver approche, sinon phacélie ou sarrasin. */
   function auto(b, yr) {
-    const props = propositions(yr); if (!props.length) return false;
-    const m = new Date().getMonth() + 1; const pref = (yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1]);
-    for (const i of pref) { const e = ENGRAIS_VERTS[i]; if (e && props.some(x => x.e === e)) return add(b, i, yr); }
-    return add(b, ENGRAIS_VERTS.indexOf(props[0].e), yr);
+    const r = best(b, yr); if (!r) return false;
+    return add(b, ENGRAIS_VERTS.indexOf(r.e), yr);
   }
-  return { semis, fin, propositions, enYear, videAn, add, auto };
+  /** Familles des cultures de la planche une année donnée. */
+  const famillesAn = (b, y) => [...new Set(Layout.ofYear(b, y).map(p => { const c = Logic.byId(p.cropId); return c && c.famille; }).filter(Boolean))];
+  const GOURMANDES = ['Solanacées', 'Cucurbitacées', 'Brassicacées', 'Poacées'];
+  /** Classe les engrais verts selon la rotation : cultures de l'an passé et de l'an prochain. */
+  function rank(b, yr) {
+    const prev = famillesAn(b, yr - 1), next = famillesAn(b, yr + 1), m = new Date().getMonth() + 1;
+    const pref = yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1];
+    return propositions(yr).map(x => {
+      const e = x.e, fam = e.familles || [], why = []; let sc = 0;
+      const clashP = fam.filter(f => prev.includes(f)), clashN = fam.filter(f => next.includes(f));
+      if (clashP.length) { sc -= 3; why.push(`même famille que la culture de l’an passé (${clashP[0]}) : risque de maladies communes`); }
+      if (clashN.length) { sc -= 3; why.push(`même famille que la culture prévue après (${clashN[0]})`); }
+      if (fam.includes('Fabacées')) {
+        if (next.some(f => GOURMANDES.includes(f))) { sc += 3; why.push('fixe l’azote pour la culture gourmande qui suit (' + next.filter(f => GOURMANDES.includes(f))[0] + ')'); }
+        if (prev.some(f => GOURMANDES.includes(f))) { sc += 1.5; why.push('reconstitue le sol après une culture gourmande'); }
+      }
+      if (e.id === 'phacelie') { sc += 1; why.push('neutre pour la rotation (famille isolée) : convient avant toutes les cultures'); if (next.includes('Solanacées') || next.includes('Cucurbitacées')) { sc += 1; why.push('aère le sol avant tomates et courges'); } }
+      if (e.id === 'sarrasin') { sc += 0.8; why.push('famille isolée, étouffe les adventices'); if (next.includes('Astéracées') || next.includes('Apiacées')) { sc += 1; why.push('bon précédent pour salades et carottes'); } }
+      if (e.id === 'moutarde' && !clashP.length && !clashN.length) { sc += 0.5; why.push('croissance rapide, assainit le sol'); }
+      sc += (pref.indexOf(ENGRAIS_VERTS.indexOf(e)) >= 0 ? 0.3 : 0);
+      return { e, date: x.date, score: sc, why, bad: clashP.length + clashN.length > 0 };
+    }).sort((a, z) => z.score - a.score);
+  }
+  function best(b, yr) { const r = rank(b, yr); return r.length ? r[0] : null; }
+  return { semis, fin, propositions, enYear, videAn, add, auto, rank, best, famillesAn };
 })();
 
 Schemas.engraisVert = (b, ev) => {
@@ -66,11 +90,13 @@ Object.assign(Views, {
         <button class="btn small danger" data-act="ev-del" data-gid="${gid}" data-bid="${bid}">Retirer l’engrais vert</button></div>`;
     }
     if (!EV.videAn(b, yr)) return '';
-    const props = EV.propositions(yr);
+    const props = EV.rank(b, yr);
     if (!props.length) return `<div class="reco"><p class="small">🌱 Planche vide en ${yr}. La saison des engrais verts est passée : paillez le sol (feuilles, paille, BRF) pour le protéger.</p></div>`;
     return `<div class="reco" style="background:#f1f8e9"><div class="small"><strong>🌱 Planche vide en ${yr} : semez un engrais vert</strong></div>
       <p class="small muted">Il couvre le sol, étouffe les herbes, nourrit la vie du sol et enrichit la planche pour la culture suivante.</p>
-      <div class="chips">${props.map(x => `<span class="chip" data-act="ev-add" data-gid="${gid}" data-bid="${bid}" data-i="${ENGRAIS_VERTS.indexOf(x.e)}">${x.e.emoji} ${esc(x.e.nom)} · ${esc(Logic.fmtShort(Logic.parseYmd(x.date)))}</span>`).join('')}</div></div>`;
+      <p class="small">⭐ <b>Conseillé d’après la rotation : ${props[0].e.emoji} ${esc(props[0].e.nom)}</b>${props[0].why.length ? ' : ' + esc(props[0].why.join(' ; ')) : ''}.</p>
+      <div class="chips">${props.map((x, i) => `<span class="chip${i === 0 ? ' on' : ''}" data-act="ev-add" data-gid="${gid}" data-bid="${bid}" data-i="${ENGRAIS_VERTS.indexOf(x.e)}">${i === 0 ? '⭐ ' : x.bad ? '⚠️ ' : ''}${x.e.emoji} ${esc(x.e.nom)} · ${esc(Logic.fmtShort(Logic.parseYmd(x.date)))}</span>`).join('')}</div>
+      ${props.some(x => x.bad) ? '<p class="small muted">⚠️ : même famille qu’une culture voisine dans la rotation, à éviter.</p>' : ''}</div>`;
   }
 });
 

@@ -163,3 +163,10 @@ Quand un engrais vert est choisi pour une planche vide, il est dessiné directem
 
 ### Paillage des planches vides
 Sur une planche vide, en plus des engrais verts (ou quand leur saison est passée), 5 paillages au choix : paille, feuilles mortes, BRF, tonte séchée, carton + compost. Le paillage est dessiné sur le plan de la planche et du jardin, avec épaisseur conseillée, et une tâche est ajoutée au planning.
+
+## 🍎 Mon verger, 🏠 Sous serres, types de jardin
+- **Mon jardin** a trois onglets : 🥕 Potager, 🍎 Mon verger (arbres comptés, kg attendus, besoin du foyer, tâches du mois, pollinisation, haies/espaliers/vergers mélangés) et 🏠 Sous serres (tunnel maraîcher, serre adossée, châssis froid, calendrier sous abri, conseils).
+- **Générer un jardin type pour x personnes** : cases Potager / Verger / Serres, seules ou combinées.
+- **Créer mon jardin** : cases « Type de jardin » cumulables (potager, médicinal, verger, serres) qui cochent les plantes et structures correspondantes ; les arbres fruitiers se placent en haie (cordons, vigne, petits fruits), espalier ou verger mélangé avec plantes compagnes.
+- **Engrais vert** proposé d'après la rotation (famille de la culture de l'an passé et de la suivante).
+- **Plans** : nichoir semi-ouvert, nid d'hirondelle, gîte à chauves-souris, abri à hérisson, gîte à coccinelles, refuge à crapauds, tunnel maraîcher, serre adossée.
