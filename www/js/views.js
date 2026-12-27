@@ -435,10 +435,14 @@ const Views = {
   },
 
   bedForm(gid) {
+    const TYPES = [['planche', '🟩 Planche (rectangle long)', 1.2, 5], ['carre', '🔲 Carré potager (1,2 × 1,2 m)', 1.2, 1.2]]
+      .concat(['butte', 'spirale', 'pyramide', 'totem', 'tipi'].map(id => HYDRO_BY[id]).filter(Boolean).map(m => [m.id, `${m.emoji} ${m.nom}`, m.w, m.l]));
     return `<h1>Nouvelle planche</h1><form data-form="bed"><input type="hidden" name="gid" value="${esc(gid)}">
-      <label>Nom</label><input name="nom" value="Planche 1" required maxlength="40">
-      <label>Largeur (m)</label><input name="largeur" type="number" step="0.1" min="0.3" max="100" value="1.2" required>
-      <label>Longueur (m)</label><input name="longueur" type="number" step="0.1" min="0.3" max="200" value="5" required>
+      <label>Type de culture</label><select name="type" data-act="bed-type">${TYPES.map(t => `<option value="${t[0]}" data-w="${t[2]}" data-l="${t[3]}">${t[1]}</option>`).join('')}<option value="autre" data-w="" data-l="">➕ Autre style (voir tous les styles…)</option></select>
+      <p class="hint" id="bed-type-hint">Planche : rectangle long, cultures en rangs. Carré : petit carré divisé en cases. Butte, spirale, pyramide, totem, tipi : structures permaculture, placées automatiquement sur le terrain avec plan et fiche de fabrication.</p>
+      <div id="bed-dims"><label>Nom</label><input name="nom" value="Planche 1" maxlength="40">
+      <label>Largeur (m)</label><input name="largeur" type="number" step="0.1" min="0.3" max="100" value="1.2">
+      <label>Longueur (m)</label><input name="longueur" type="number" step="0.1" min="0.3" max="200" value="5"></div>
       <div class="btn-row"><button class="btn primary" type="submit">Ajouter</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
   },
 

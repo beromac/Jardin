@@ -144,7 +144,7 @@ const Compose = (() => {
 
   /** Construit les planches et carrés (non placés) pour un mode donné */
   function beds(crops, n, mode, opts) {
-    const year = opts.year, ordre = { A: 0, B: 1, C: 2, D: 3 };
+    const year = opts.year, ordre = { A: 0, B: 1, C: 2, D: 3 }, nbs = opts.nbs || {};
     const list = []; const reco = [];
     const compat = (b, c) => [...b.ids].every(id => Rel.relation(c.id, id) !== '-');
     const bonus = (b, c) => [...b.ids].filter(id => Rel.relation(c.id, id) === '+').length;
@@ -152,12 +152,15 @@ const Compose = (() => {
     const newBed = (type, grp) => { const b = { type, grp, items: [], len: 0, ids: new Set(), bord: [] }; list.push(b); return b; };
     const ignorees = [];
     for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
-      let need = besoinLg(c, n, opts.scale); const type = typeFor(c, need, mode);
+      const un = nbs[c.id] || 0;
+      let need = un ? Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W) : besoinLg(c, n, opts.scale); const type = typeFor(c, need, mode);
+      const needTot = need; let left = un;
       reco.push({ c, type, need, raison: RAISON[type](c, need) });
       while (need > 0.05) {
         const take = Math.min(need, maxL[type]);
         const bed = list.find(b => b.type === type && b.grp === c.rot && b.len + take <= maxL[type] + 0.001 && compat(b, c)) || newBed(type, c.rot);
-        bed.items.push({ c, lg: r1(take) }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
+        const share = un ? (need - take <= 0.05 ? left : Math.min(left, Math.max(1, Math.round(un * take / needTot)))) : 0; left -= share;
+        bed.items.push({ c, lg: r1(take), nb: share || undefined }); bed.len += take; bed.ids.add(c.id); need = r1(need - take);
       }
     }
     const pickBed = c => {
@@ -168,10 +171,11 @@ const Compose = (() => {
     const fa = Math.max(0.6, Math.min(2.5, opts.scale || 1));
     const aroma = crops.filter(x => x.cat === 'aromatique').sort((a, b) => (a.soin ? 1 : 0) - (b.soin ? 1 : 0));
     for (const c of aroma) {
-      const lgP = r1(0.5 * fa);
-      let b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + lgP <= maxL.planche + 0.001) || list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c)) || null;
+      const un = nbs[c.id] || 0;
+      const lgP = un ? Math.max(0.3, Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W)) : r1(0.5 * fa);
+      let b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + lgP <= maxL.planche + 0.001) || (un ? null : list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c))) || null;
       if (!b) { b = newBed('planche', 'D'); if (!compat(b, c)) { ignorees.push(c); continue; } }
-      const lg = b.type === 'carre' ? 0.3 : lgP; b.items.push({ c, lg }); b.len += lg; b.ids.add(c.id);
+      const lg = b.type === 'carre' ? 0.3 : lgP; b.items.push({ c, lg, nb: un || undefined }); b.len += lg; b.ids.add(c.id);
     }
     for (const c of crops.filter(x => x.cat === 'compagne')) {
       const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
@@ -188,7 +192,7 @@ const Compose = (() => {
     const cnt = {};
     const planches = list.map(b => {
       const key = b.type + b.grp; cnt[key] = (cnt[key] || 0) + 1;
-      const cultures = b.items.map(it => mkCulture(it.c, year, { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
+      const cultures = b.items.map(it => mkCulture(it.c, year, it.nb ? { lg: it.lg, nb: it.nb } : { lg: it.lg })).concat(b.bord.map(c => mkCulture(c, year, { dispo: 'bordure' })));
       const nom = b.type === 'carre' ? `Carré ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}` : `Planche ${b.grp}${cnt[key]} · ${GROUPES_NOMS[b.grp]}`;
       return { id: Store.uid(), nom, type: b.type, largeur: W, longueur: b.type === 'carre' ? 1.2 : up05(b.len), zone: b.grp, zoneAn: year,
         note: b.type === 'carre' ? 'Carré potager composé automatiquement : petites cultures compatibles, fleurs bénéfiques en bordure.' : 'Planche composée automatiquement : cultures compatibles, disposition conseillée, fleurs et aromates bénéfiques en bordure.', cultures };
@@ -219,7 +223,7 @@ const Compose = (() => {
       return g;
     };
     const run1 = (mode, scale) => {
-      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale }) : { planches: [], reco: [], ignorees: [] };
+      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale, nbs: opts.nbs }) : { planches: [], reco: [], ignorees: [] };
       const total = r.planches.concat(prevMods).reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
       const g = mkGarden(r.planches, Math.max(6, Math.ceil(Math.sqrt(total * 1.25))));
       const p = Shape.place(g); const need = r.planches.concat(g.modules).reduce((s, b) => s + b.largeur * b.longueur, 0);
@@ -250,7 +254,8 @@ const Compose = (() => {
     Layout.setYear(prevYear); START = 1;
     const g = out.g;
     if (debut) { g.debut = debut; g.setup = Planning.setup(g, debut); }
-    return { garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
+    const alertes = Alertes.verifier({ garden: g, ignorees: out.r.ignorees, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g), nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) }, ids, opts.nbs, n);
+    return { alertes, garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
       nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
   return { build, besoinLg, SEUIL };

@@ -173,3 +173,9 @@ Sur une planche vide, en plus des engrais verts (ou quand leur saison est passé
 
 ## 📚 Fiches de plantes médicinales (178)
 Les 178 fiches du document « fiches plantes illustrées » sont intégrées (Soins › 🩺 Me soigner › « Toutes les fiches ») : recherche, filtre (au jardin, en pot, arbuste, fruitier, grand arbre, spontanée, non cultivable), culture, reproduction, récolte, conservation, composition, usages et précautions. Les 101 plantes cultivables qui n'existaient pas encore deviennent des plantes du catalogue : elles apparaissent dans le choix « 🩺 Plantes médicinales » du jardin médicinal, avec leur fiche de culture et leurs dates, et le jardin automatique en choisit davantage quand le terrain est grand. Les mois de semis et de plantation de ces nouvelles plantes sont déduits automatiquement des textes des fiches : à vérifier.
+
+## Nombre de plants par plante et alertes (Composer mon jardin)
+Cochez une plante : un champ apparaît pour saisir le nombre de plants souhaité (vide = calcul automatique pour la famille). « 🔍 Calculer et vérifier » simule le jardin et affiche les alertes (ça ne rentre pas dans le terrain, trop ou trop peu de plants pour la famille, terrain trop plein ou trop vide, associations incompatibles).
+
+## Nouvelle planche : choix du type
+« ➕ Planche » propose : planche, carré potager, butte, spirale, pyramide, totem, tipi ou « autre style ». Les structures sont placées automatiquement sur le terrain.

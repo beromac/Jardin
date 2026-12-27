@@ -181,3 +181,7 @@ label.check input { width: auto; margin-top: 3px; }
 .pick { display: inline-flex !important; align-items: center; gap: 4px; margin: 0 !important; padding: 5px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--text) !important; font-size: .85rem !important; cursor: pointer; }
 .pick input { width: auto; margin: 0; }
 .pick.mini { padding: 3px 7px; font-size: .78rem !important; }
+
+.pick .nbq { display: none; width: 58px; margin-left: 4px; padding: 2px 6px; font-size: .8rem; }
+.pick input[type=checkbox]:checked ~ .nbq { display: inline-block; }
+.alert-line { color: #b3261e; }

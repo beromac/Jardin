@@ -110,6 +110,7 @@
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
+    'garden-check'(el) { const f = el.closest('form'); if (f) { f.elements.check.value = '1'; f.requestSubmit(); } },
     'fiche-cl'(el) { UI.fcl = el.dataset.v; render(true); },
     'garden-sub'(el) { UI.gardenSub = el.dataset.v; render(true); },
     'verger-new'(el) { openSheet(Views.vergerForm(el.dataset.gid)); },
@@ -320,6 +321,12 @@
   });
 
   document.addEventListener('change', e => {
+    if (e.target.matches && e.target.matches('[data-act="bed-type"]')) {
+      const o = e.target.selectedOptions[0], f = e.target.form, d = f.querySelector('#bed-dims'), st = ['planche', 'carre'].includes(e.target.value);
+      if (d) d.style.display = st ? '' : 'none';
+      if (st) { f.largeur.value = o.dataset.w; f.longueur.value = o.dataset.l; f.largeur.readOnly = f.longueur.readOnly = e.target.value === 'carre'; if (/^(Planche|Carré) \d*$/.test(f.nom.value)) f.nom.value = e.target.value === 'carre' ? 'Carré 1' : 'Planche 1'; }
+      return;
+    }
     const el = e.target;
     if (el.matches('[data-act="arrosage-opt"]')) {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
@@ -371,6 +378,7 @@
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
         const nom = String(fd.get('nom')).trim() || 'Mon potager'; let ids = fd.getAll('c');
+        const nbs = {}; for (const id of ids) { const v = Math.round(Number(String(fd.get('nb_' + id) || '').replace(',', '.'))); if (v > 0) nbs[id] = Math.min(500, v); }
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
         let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
         const gts = fd.getAll('gtype'); let auto = null;
@@ -378,9 +386,10 @@
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length || (auto && auto.premods.length)) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const bopts = { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
+          const bopts = { nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
           const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
-          g = r.garden; g.nom = nom;
+          if (fd.get('check')) { const box = $('#compose-check'); if (box) box.innerHTML = '<div class="reco">' + Views.composeReport(r, r.alertes, '🔍 Vérification du calcul') + '</div>'; form.elements.check.value = ''; break; }
+          g = r.garden; g.nom = nom; UI.report = { r, alertes: r.alertes };
           st.jardins.push(g);
           toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length + (g.modules || []).length} éléments, ${r.nbCultures} cultures. ${auto ? auto.texte + ' ' : ''}${auto ? '' : r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
@@ -388,11 +397,15 @@
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
-        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
+        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); if (UI.report) { const rp = UI.report; UI.report = null; setTimeout(() => openSheet(Views.composeReport(rp.r, rp.alertes, '🔍 Votre jardin : résultat du calcul') + '<div class="btn-row"><button class="btn primary" data-act="sheet-close">OK</button></div>'), 50); } break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
-        g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Planche', largeur: clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
+        const ty = fd.get('type') || 'planche';
+        if (ty === 'autre') { closeSheet(); openSheet(Views.moduleChooser(g.id)); break; }
+        if (ty !== 'planche' && ty !== 'carre') { (g.modules = g.modules || []).push(...Hydro.make([ty], [])); Store.save(); closeSheet(); render(true); toast(HYDRO_BY[ty].nom + ' ajouté(e) et placé(e) dans le terrain.'); break; }
+        const car = ty === 'carre';
+        g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || (car ? 'Carré' : 'Planche'), type: ty, largeur: car ? 1.2 : clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: car ? 1.2 : clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
         Store.save(); closeSheet(); render(true); break;
       }
       case 'mod': {
