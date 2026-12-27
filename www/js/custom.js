@@ -152,7 +152,7 @@ const Compose = (() => {
     const newBed = (type, grp) => { const b = { type, grp, items: [], len: 0, ids: new Set(), bord: [] }; list.push(b); return b; };
     const ignorees = [];
     for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
-      const un = nbs[c.id] || 0;
+      const un = nbs[c.id] ? Math.max(1, Math.round(nbs[c.id] * Math.min(1, opts.scale || 1))) : 0;
       let need = un ? Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W) : besoinLg(c, n, opts.scale, opts.part); const type = typeFor(c, need, mode);
       const needTot = need; let left = un;
       reco.push({ c, type, need, raison: RAISON[type](c, need) });
@@ -171,7 +171,7 @@ const Compose = (() => {
     const fa = Math.max(0.6, Math.min(2.5, opts.scale || 1));
     const aroma = crops.filter(x => x.cat === 'aromatique').sort((a, b) => (a.soin ? 1 : 0) - (b.soin ? 1 : 0));
     for (const c of aroma) {
-      const un = nbs[c.id] || 0;
+      const un = nbs[c.id] ? Math.max(1, Math.round(nbs[c.id] * Math.min(1, opts.scale || 1))) : 0;
       const lgP = un ? Math.max(0.3, Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W)) : r1(0.5 * fa);
       let b = list.find(x => x.type === 'planche' && compat(x, c) && x.len + lgP <= maxL.planche + 0.001) || (un ? null : list.find(x => x.type === 'carre' && x.len + 0.3 <= maxL.carre + 0.001 && compat(x, c))) || null;
       if (!b) { b = newBed('planche', 'D'); if (!compat(b, c)) { ignorees.push(c); continue; } }

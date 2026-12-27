@@ -189,3 +189,5 @@ Dans « Composer mon jardin », choisissez : 🌾 autonome (nourrir la famille t
 Le choix autonome / plaisir existe aussi dans « Jardin type » ; le bilan de production est affiché dans les alertes.
 
 Départ en cours d’année : les planches dont les cultures tombent l’année suivante reçoivent aussi des cultures d’arrière-saison (plus de carrés vides la première année).
+
+Quantités saisies trop grandes pour le terrain : toutes les plantes sont réduites dans la même proportion.

@@ -30,7 +30,8 @@ const Alertes = (() => {
     for (const [id, want] of Object.entries(nbs || {})) {
       const c = Logic.byId(id); if (!c) continue;
       if (c.cat === 'compagne') { out.push({ niveau: 'info', texte: `${nom(id)} : les fleurs compagnes sont placées en bordure des planches, le nombre demandé n'est pas utilisé.` }); continue; }
-      const got = cnt[id] || 0;
+      const got = cnt[id] || 0, cv = Math.min(1, r.couverture || 1), att = Math.max(1, Math.round(want * cv));
+      if (cv < 0.95 && got) { if (got < att * 0.8) out.push({ niveau: 'warn', texte: `${nom(id)} : ${want} plants souhaités, ${att} prévus après adaptation au terrain, ${got} seulement tiennent.` }); else out.push({ niveau: 'info', texte: `${nom(id)} : ${want} plants souhaités, réduits à ${got} pour que tout tienne dans le terrain (même proportion pour toutes les plantes, environ ${Math.round(cv * 100)} %).` }); continue; }
       if (!got) out.push({ niveau: 'warn', texte: `${nom(id)} : aucune place trouvée pour les ${want} plants demandés.` });
       else if (got < want * 0.9) out.push({ niveau: 'warn', texte: `${nom(id)} : ${want} plants demandés, ${got} seulement tiennent sur le terrain.` });
     }

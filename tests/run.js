@@ -261,6 +261,14 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
   const vide = r.garden.planches.filter(b => !b.cultures.some(c => X.Layout.yearOf(c) === 2027)).length;
   const warns = r.garden.planches.filter(b => X.Layout.compute(b, 2027).warn.some(w => /voisinage/.test(w))).length;
   ok(vide === 0, 'départ en mois ' + mo + ' : aucun carré vide la première année (' + vide + ')'); ok(warns === 0, 'départ en mois ' + mo + ' : pas d\u2019avertissement de place (' + warns + ')'); } }
+// --- Quantités saisies trop grandes pour le terrain : même proportion pour tous
+{ const t = { forme: 'rect', largeur: 8, longueur: 8 }; const nbs = { ail: 5, tomate: 30, carotte: 200, salade: 60, 'pomme-de-terre': 120 };
+  const r = X.Compose.build(Object.keys(nbs), 3, Object.assign({ nbs, part: 0.3, nom: 'f', year: 2027, adapter: true, mode: 'auto' }, t)); const c = X.Alertes.comptes(r.garden);
+  ok(r.hors === 0, 'saisie trop grande : tout tient dans le terrain');
+  ok(Object.keys(nbs).every(k => c[k] > 0), 'saisie trop grande : aucune plante supprimée');
+  ok(c.ail >= 1 && c.ail <= 8, 'saisie trop grande : ail reste proche de 5 (' + c.ail + ')');
+  const ratios = Object.keys(nbs).filter(k => nbs[k] >= 30).map(k => c[k] / nbs[k]); ok(Math.max(...ratios) / Math.min(...ratios) < 2.5, 'saisie trop grande : proportions conservées'); }
+
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }
 
