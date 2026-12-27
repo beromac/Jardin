@@ -208,3 +208,6 @@ Fiche culture + tisane/thé (vert et noir) pour le théier (Camellia sinensis).
 
 ## Sauvegarde par fichier
 Réglages › 💾 Enregistrer un fichier de sauvegarde (partage sur téléphone, téléchargement sur ordinateur) et 📂 Charger un fichier pour restaurer sur un autre appareil.
+
+## Matériel du jardin
+Mon jardin › 🧰 Matériel : liste regroupée (quantités additionnées) et un plan par modèle, imprimable.

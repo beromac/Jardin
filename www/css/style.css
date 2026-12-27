@@ -222,3 +222,4 @@ label.check input { width: auto; margin-top: 3px; }
 @media print { .pl-page { height: 275mm; overflow: hidden; position: relative; } .pl-foot { position: absolute; bottom: 0; left: 0; right: 0; } }
 .plrv td.l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
 .etq-lieu { text-align: center; font-weight: 600; margin-bottom: 1mm; color: #33691e; }
+.matgrp { break-inside: avoid; margin-bottom: 6px; } .matl { margin: 2px 0 6px 0; padding-left: 0; list-style: none; font-size: 12px; } .matl li { margin: 1px 0; }

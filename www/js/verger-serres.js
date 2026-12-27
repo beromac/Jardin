@@ -114,7 +114,7 @@ const SERRE_CONSEILS = [
   const chooser = (gid, ids, titre, intro) => `<h1>${titre}</h1><p class="muted small">${intro}</p>
     <ul class="list">${ids.map(id => HYDRO_BY[id]).map(m => `<li class="item" data-act="mod-add" data-gid="${esc(gid)}" data-mod="${m.id}"><div class="emoji">${m.emoji.slice(0, 2)}</div><div class="grow"><div class="title">${esc(m.nom)}</div><div class="sub">${num(m.w)} × ${num(m.l)} m · ${esc(m.resume.slice(0, 90))}…</div></div></li>`).join('')}</ul>
     <div class="btn-row"><button class="btn" data-act="sheet-close">Annuler</button></div>`;
-  const tabs = sub => `<div class="chips">${[['potager', '🥕 Potager'], ['verger', '🍎 Mon verger'], ['serres', '🏠 Sous serres']].map(([v, l]) => `<span class="chip ${sub === v ? 'active' : ''}" data-act="garden-sub" data-v="${v}">${l}</span>`).join('')}</div>`;
+  const tabs = sub => `<div class="chips">${[['potager', '🥕 Potager'], ['verger', '🍎 Mon verger'], ['serres', '🏠 Sous serres'], ['materiel', '🧰 Matériel']].map(([v, l]) => `<span class="chip ${sub === v ? 'active' : ''}" data-act="garden-sub" data-v="${v}">${l}</span>`).join('')}</div>`;
   const mods = (g, ids) => (g.modules || []).filter(m => ids.includes(m.mod));
   const treesOf = g => { const o = {}; (g.modules || []).forEach(m => (m.plants || []).forEach(p => { const c = Logic.byId(p.cropId); if (c && c.cat === 'fruit') o[c.id] = (o[c.id] || 0) + (Number(p.n) || 0); })); return o; };
 
@@ -177,7 +177,7 @@ const SERRE_CONSEILS = [
     UI.gardenId = g.id; Layout.setYear(UI.gardenYear || new Date().getFullYear());
     let h = '<h1>Mon jardin virtuel</h1>' + tabs(sub);
     if (st.jardins.length > 1) h += `<div class="chips">${st.jardins.map(j => `<span class="chip ${j.id === g.id ? 'active' : ''}" data-act="garden-select" data-id="${esc(j.id)}">${esc(j.nom)}</span>`).join('')}</div>`;
-    return h + (sub === 'verger' ? Views.vergerTab(g) : Views.serresTab(g));
+    return h + (sub === 'verger' ? Views.vergerTab(g) : sub === 'materiel' ? Views.materielTab(g) : Views.serresTab(g));
   };
   const oldPG = Views.printGarden;
   Views.printGarden = function (gid) { return oldPG.call(this, gid).replace('<h2>Modules eau</h2>', '<h2>Structures et modules</h2>'); };

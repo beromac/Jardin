@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'verger-serres', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'verger-serres', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -310,6 +310,19 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
 { const h = X.Views.settings(); ok(h.includes('data-file-save') && h.includes('id="import-file"'), 'réglages : fichier de sauvegarde et chargement');
   ok(X.Views.importForm().includes('type="file"'), 'import : sélecteur de fichier');
   const txt = X.Store.exportJSON(); const n = X.Store.get().jardins.length; X.Store.importJSON(txt); ok(X.Store.get().jardins.length === n && X.Store.hasBackup() === (n > 0), 'aller-retour sauvegarde'); }
+
+// --- Matériel du jardin
+{ const g = { id: 'gm', nom: 'M', forme: 'rect', largeur: 10, longueur: 12, allee: 0.5, modules: [], planches: [] };
+  for (let i = 0; i < 5; i++) g.planches.push({ id: 'c' + i, nom: 'Carré ' + (i + 1), type: 'carre', largeur: 1.2, longueur: 1.2, cultures: [] });
+  for (let i = 0; i < 3; i++) g.planches.push({ id: 'p' + i, nom: 'Planche ' + (i + 1), largeur: 1.2, longueur: 5, cultures: [] });
+  g.modules.push(...X.Hydro.make(['spirale', 'spirale'], []));
+  const c = X.Materiel.calcul(g); const car = c.groupes.find(x => /carrés surélevés/.test(x.titre)), pl = c.groupes.find(x => /3 planches/.test(x.titre));
+  ok(car && /20 planches de 120 cm/.test(car.lignes[0]) && /80 vis/.test(car.lignes[2]), 'matériel : 5 carrés → 20 planches, 80 vis');
+  ok(pl && /72 kg de compost/.test(pl.lignes[0]), 'matériel : 3 planches de 6 m² → 72 kg de compost');
+  ok(c.plans.filter(p => p === 'carre-sureleve').length === 1 && new Set(c.plans).size === c.plans.length, 'matériel : un seul plan par modèle');
+  ok(X.Materiel.fois('8 à 10 palettes bois', 3) === '24 à 30 palettes bois' && /pour chacun des 3/.test(X.Materiel.fois('Bâche EPDM de 1 m', 3)), 'matériel : multiplication des quantités');
+  X.Store.get().jardins.push(g); const hp = X.Views.printMateriel('gm'); ok(hp.includes('carré') && (hp.match(/class="sheet-page"/g) || []).length === 1 + c.plans.length, 'matériel : impression liste + un plan par modèle');
+  ok(X.Views.materielTab(g).includes('print-materiel'), 'onglet matériel'); }
 
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }
