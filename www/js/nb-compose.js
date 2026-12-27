@@ -17,7 +17,8 @@ const Alertes = (() => {
   function kgPour(c, nb) { const sp = Layout.spec({ cropId: c.id }); const aire = (sp.p / 100) * ((sp.r || sp.p) / 100); return nb * aire * (c.rend || 1); }
   function plantsPour(c, n) { const sp = Layout.spec({ cropId: c.id }); const aire = (sp.p / 100) * ((sp.r || sp.p) / 100); const b = Logic.besoinCulture(c, n); return Math.max(1, Math.round(b.kg / ((c.rend || 1) * aire))); }
 
-  function verifier(r, ids, nbs, n) {
+  function verifier(r, ids, nbs, n, part) {
+    part = part || 1;
     const out = [], g = r.garden, cnt = comptes(g);
     const nom = id => { const c = Logic.byId(id); return c ? c.nom.split(' (')[0] : id; };
     // 1. éléments qui ne tiennent pas
@@ -37,8 +38,8 @@ const Alertes = (() => {
     for (const id of ids) {
       const c = Logic.byId(id); if (!c || c.cat !== 'legume' || !(c.kg > 0)) continue;
       const have = (nbs && nbs[id]) || cnt[id]; if (!have) continue;
-      const besoin = Logic.besoinCulture(c, n).kg, prod = kgPour(c, have), reco = plantsPour(c, n);
-      if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''} : prévoyez à peu près ${reco} plants.` });
+      const besoin = Logic.besoinCulture(c, n).kg * part, prod = kgPour(c, have), reco = plantsPour(c, n);
+      if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir, ' + Math.round(part * 100) + ' % des besoins)' : ''} : prévoyez à peu près ${reco} plants.` });
       else if (prod > besoin * 2.5 && have >= 6) out.push({ niveau: 'info', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg, soit bien plus que le besoin (${Math.round(besoin)} kg) : prévoyez de la conservation ou réduisez à environ ${reco} plants.` });
     }
     // 5. occupation du terrain

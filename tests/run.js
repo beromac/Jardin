@@ -237,6 +237,18 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
 { const h = X.Views.soignerGuide({ fq: 'digestion' }); ok(h.includes('178 plantes') && h.includes('Achillée') && !/NaN|undefined/.test(h), 'fiches plantes dans Me soigner'); const g = X.Views.fichesList({ fq: 'valeriane' }); ok(g.includes('Valériane') && !g.includes('Achillée'), 'recherche fiches'); ok(X.Views.fichesList({ fcl: 'non' }).includes('Caféier'), 'filtre non cultivable'); }
 { const c = X.Auto.propose(['medical'], { forme: 'rect', largeur: 12, longueur: 15 }, 5, []); const r = X.Auto.compose(['medical'], { forme: 'rect', largeur: 12, longueur: 15 }, 5, [], { forme: 'rect', largeur: 12, longueur: 15, mode: 'auto', adapter: true, year: 2027 }).r; ok(c.ids.length >= 20 && r.garden.planches.length > 0 && r.hors === 0, 'jardin médicinal automatique 12x15 : ' + c.ids.length + ' plantes'); }
 
+// --- Jardin autonome ou plaisir
+{ const base = { forme: 'rect', largeur: 12, longueur: 15, nom: 'N', mode: 'planches', adapter: false, fleurs: false, year: 2027 };
+  const a = X.Compose.build(['tomate', 'carotte', 'courgette'], 5, base), f = X.Compose.build(['tomate', 'carotte', 'courgette'], 5, Object.assign({ part: 0.3 }, base));
+  const sum = r => Object.values(X.Alertes.comptes(r.garden)).reduce((x, y) => x + y, 0);
+  ok(sum(f) < sum(a) * 0.6, 'jardin plaisir : nettement moins de plants que l\u2019autonome (' + sum(f) + ' < ' + sum(a) + ')');
+  ok(X.Views.gardenForm({}).includes('value="frais"') && X.Views.gardenForm({}).includes('value="autonome"'), 'formulaire : choix autonome ou plaisir'); }
+
+// --- Largeur des allées à la création
+{ const b = { forme: 'rect', largeur: 12, longueur: 15, nom: 'N', mode: 'planches', year: 2027 };
+  const r = X.Compose.build(['tomate', 'carotte'], 5, Object.assign({ allee: 1 }, b)); ok(r.garden.allee === 1, 'allée 1 m appliquée au jardin composé');
+  ok(X.Views.gardenForm({}).includes('name="allee"'), 'formulaire : largeur des allées'); }
+
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }
 

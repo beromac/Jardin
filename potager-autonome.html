@@ -7410,7 +7410,7 @@ const Custom = (() => {
 
 /* ================== Composer mon jardin ================== */
 const Compose = (() => {
-  const W = 1.2, ALLEE = 0.5, SEUIL = 8;   // SEUIL : longueur de planche (m) à partir de laquelle une culture mérite une planche entière (≈ 10 m²)
+  let ALLEE = 0.5; const W = 1.2, SEUIL = 8;   // SEUIL : longueur de planche (m) à partir de laquelle une culture mérite une planche entière (≈ 10 m²)
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
@@ -7426,7 +7426,7 @@ const Compose = (() => {
   const mkCulture = (c, year, extra) => Object.assign({ id: Store.uid(), cropId: c.id, qte: '', note: '' }, dateFor(c, year), extra || {});
 
   /** Longueur de planche (m) nécessaire à une culture pour n personnes */
-  function besoinLg(c, n, scale) { const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface : 1; return Math.max(0.4, r1((Math.max(0.5, area) * (scale || 1)) / W)); }
+  function besoinLg(c, n, scale, part) { const area = c.kg > 0 ? Logic.besoinCulture(c, n).surface * (part || 1) : 1; return Math.max(0.4, r1((Math.max(0.5, area) * (scale || 1)) / W)); }
 
   /** Type d'aménagement d'une culture selon le mode : 'planche' ou 'carre' */
   function typeFor(c, need, mode) {
@@ -7451,7 +7451,7 @@ const Compose = (() => {
     const ignorees = [];
     for (const c of crops.filter(x => x.cat === 'legume').sort((a, b) => (ordre[a.rot] - ordre[b.rot]) || (b.kg - a.kg))) {
       const un = nbs[c.id] || 0;
-      let need = un ? Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W) : besoinLg(c, n, opts.scale); const type = typeFor(c, need, mode);
+      let need = un ? Layout.lenForCount(Layout.spec({ cropId: c.id }), un, W) : besoinLg(c, n, opts.scale, opts.part); const type = typeFor(c, need, mode);
       const needTot = need; let left = un;
       reco.push({ c, type, need, raison: RAISON[type](c, need) });
       while (need > 0.05) {
@@ -7501,7 +7501,7 @@ const Compose = (() => {
   /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
     opts = opts || {}; const debut = opts.debut && opts.debut.month ? { year: Number(opts.debut.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.debut.month)))) } : null;
-    START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
+    ALLEE = Math.min(2, Math.max(0.3, Number(opts.allee) || 0.5)); START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
     const fruitIds = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat === 'fruit').map(c => c.id);
@@ -7521,7 +7521,7 @@ const Compose = (() => {
       return g;
     };
     const run1 = (mode, scale) => {
-      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale, nbs: opts.nbs }) : { planches: [], reco: [], ignorees: [] };
+      const r = soilCrops.length ? beds(soilCrops, n, mode, { year, fleurs: opts.fleurs, scale, nbs: opts.nbs, part: opts.part }) : { planches: [], reco: [], ignorees: [] };
       const total = r.planches.concat(prevMods).reduce((s, b) => s + (b.largeur + ALLEE) * (b.longueur + ALLEE), 0);
       const g = mkGarden(r.planches, Math.max(6, Math.ceil(Math.sqrt(total * 1.25))));
       const p = Shape.place(g); const need = r.planches.concat(g.modules).reduce((s, b) => s + b.largeur * b.longueur, 0);
@@ -7552,7 +7552,7 @@ const Compose = (() => {
     Layout.setYear(prevYear); START = 1;
     const g = out.g;
     if (debut) { g.debut = debut; g.setup = Planning.setup(g, debut); }
-    const alertes = Alertes.verifier({ garden: g, ignorees: out.r.ignorees, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g), nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) }, ids, opts.nbs, n);
+    const alertes = Alertes.verifier({ garden: g, ignorees: out.r.ignorees, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g), nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) }, ids, opts.nbs, n, opts.part);
     return { alertes, garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
       nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
@@ -7660,6 +7660,7 @@ Object.assign(Views, {
       <div class="pick-grid">${radio('forme', 'rect', '▭ Carré / rectangle', true)}${radio('forme', 'rond', '⭕ Rond / ovale', false)}${radio('forme', 'libre', '✏️ Je le dessine', false)}</div>
       <div class="btn-row" style="flex-wrap:nowrap"><div style="flex:1"><label id="lbl-l">Largeur (m)</label><input name="largeur" type="number" step="0.5" min="1" max="500" value="10" required></div>
         <div style="flex:1"><label id="lbl-h">Longueur (m)</label><input name="longueur" type="number" step="0.5" min="1" max="500" value="20" required></div></div>
+      <label>Largeur des allées entre planches (cm)</label><input name="allee" type="number" min="30" max="200" step="5" value="50">
       <p class="small muted" id="forme-help">Dimensions totales du terrain. Pour un terrain rond, indiquez le diamètre dans les deux cases (valeurs différentes : ovale).</p>
       <div class="shape-libre" hidden><input type="hidden" name="poly" value="[]"><div class="drawpad-box"></div>
         <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
@@ -7674,6 +7675,8 @@ Object.assign(Views, {
       <label class="pick"><input type="checkbox" name="styleauto"> ✨ L’appli me propose les styles qui conviennent</label>
       <div class="pick-grid">${STYLES.map(m => `<label class="pick"><input type="checkbox" name="mod" value="${m.id}">${m.emoji} ${esc(m.nom)}</label>`).join('')}</div>
       <h2>3. Les plantes</h2>
+      <label class="pick"><input type="radio" name="objectif" value="autonome" checked> 🌾 Jardin autonome : nourrir ma famille toute l’année</label>
+      <label class="pick"><input type="radio" name="objectif" value="frais"> 🥗 Jardin plaisir : légumes et fruits frais au quotidien, sans viser l’autonomie (environ 30 % des besoins, récoltes étalées)</label>
       <label>Nombre de personnes à nourrir</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="fleurs" checked> 🌼 Ajouter automatiquement les fleurs et aromates bénéfiques</label>
       <label class="pick" style="margin-top:8px !important"><input type="checkbox" name="adapter" checked> 📏 Adapter les quantités à la taille de mon terrain</label>
@@ -9104,7 +9107,8 @@ const Alertes = (() => {
   function kgPour(c, nb) { const sp = Layout.spec({ cropId: c.id }); const aire = (sp.p / 100) * ((sp.r || sp.p) / 100); return nb * aire * (c.rend || 1); }
   function plantsPour(c, n) { const sp = Layout.spec({ cropId: c.id }); const aire = (sp.p / 100) * ((sp.r || sp.p) / 100); const b = Logic.besoinCulture(c, n); return Math.max(1, Math.round(b.kg / ((c.rend || 1) * aire))); }
 
-  function verifier(r, ids, nbs, n) {
+  function verifier(r, ids, nbs, n, part) {
+    part = part || 1;
     const out = [], g = r.garden, cnt = comptes(g);
     const nom = id => { const c = Logic.byId(id); return c ? c.nom.split(' (')[0] : id; };
     // 1. éléments qui ne tiennent pas
@@ -9124,8 +9128,8 @@ const Alertes = (() => {
     for (const id of ids) {
       const c = Logic.byId(id); if (!c || c.cat !== 'legume' || !(c.kg > 0)) continue;
       const have = (nbs && nbs[id]) || cnt[id]; if (!have) continue;
-      const besoin = Logic.besoinCulture(c, n).kg, prod = kgPour(c, have), reco = plantsPour(c, n);
-      if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''} : prévoyez à peu près ${reco} plants.` });
+      const besoin = Logic.besoinCulture(c, n).kg * part, prod = kgPour(c, have), reco = plantsPour(c, n);
+      if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir, ' + Math.round(part * 100) + ' % des besoins)' : ''} : prévoyez à peu près ${reco} plants.` });
       else if (prod > besoin * 2.5 && have >= 6) out.push({ niveau: 'info', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg, soit bien plus que le besoin (${Math.round(besoin)} kg) : prévoyez de la conservation ou réduisez à environ ${reco} plants.` });
     }
     // 5. occupation du terrain
@@ -9658,18 +9662,18 @@ const Web = (() => {
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
         let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
         const gts = fd.getAll('gtype'); let auto = null;
-        if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer)), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
+        if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, (fd.get('objectif') === 'frais' ? Math.max(1, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer) * 0.4)) : Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer))), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length || (auto && auto.premods.length)) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const bopts = { nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
+          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
           const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
           if (fd.get('check')) { const box = $('#compose-check'); if (box) box.innerHTML = '<div class="reco">' + Views.composeReport(r, r.alertes, '🔍 Vérification du calcul') + '</div>'; form.elements.check.value = ''; break; }
           g = r.garden; g.nom = nom; UI.report = { r, alertes: r.alertes };
           st.jardins.push(g);
           toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length + (g.modules || []).length} éléments, ${r.nbCultures} cultures. ${auto ? auto.texte + ' ' : ''}${auto ? '' : r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
-          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }

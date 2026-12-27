@@ -179,3 +179,9 @@ Cochez une plante : un champ apparaît pour saisir le nombre de plants souhaité
 
 ## Nouvelle planche : choix du type
 « ➕ Planche » propose : planche, carré potager, butte, spirale, pyramide, totem, tipi ou « autre style ». Les structures sont placées automatiquement sur le terrain.
+
+## Jardin autonome ou jardin plaisir
+Dans « Composer mon jardin », choisissez : 🌾 autonome (nourrir la famille toute l'année) ou 🥗 plaisir (légumes et fruits frais au quotidien, environ 30 % des besoins). Les surfaces, le nombre d'arbres et les alertes s'adaptent.
+
+## Dimensions et allées à la création
+« Composer mon jardin » demande les dimensions du terrain et la largeur des allées (30 à 200 cm) ; planches et plan s’adaptent.
