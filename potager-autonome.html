@@ -4377,6 +4377,7 @@ const Rotation = (() => {
   function conflits(bed, year) {
     const rec = famillesRecentes(bed, year), msgs = [], vu = new Set();
     for (const c of cropsOfYear(bed, year)) {
+      if (c.cat !== 'legume' || ['fraisier', 'rhubarbe', 'asperge', 'artichaut'].includes(c.id)) continue; /* aromates, fleurs et vivaces restent en place */
       const h = rec[c.famille]; if (!h || vu.has(c.famille)) continue; vu.add(c.famille);
       const last = Math.max(...h.map(x => x.annee));
       msgs.push(`Rotation : la famille des ${c.famille} (${[...new Set(h.map(x => x.c.nom.split(' (')[0]))].join(', ')}) a déjà été cultivée dans cette planche en ${last}. Attendre ${last + 4} pour y remettre ${c.nom.split(' (')[0]}, ou choisir une autre planche.`);
@@ -7007,6 +7008,7 @@ Object.assign(Views, {
   yearChips(g, UI) {
     const cur = new Date().getFullYear(), ys = new Set([cur, cur + 1]);
     (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) ys.add(y); }));
+    const mx = Math.max(...ys); ys.add(mx + 1); ys.add(mx + 2); /* années à venir : rotation des cultures */
     const act = Layout.getYear(); ys.add(act);
     const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; }));
     const autre = !cnt[act] && Object.keys(cnt).map(Number).sort()[0];
@@ -7621,7 +7623,9 @@ const Compose = (() => {
     return { alertes, garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
       nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
-  return { build, besoinLg, SEUIL };
+  /** Date de semis ou plantation conseillée pour une culture dans l'année donnée (indépendante du mois de départ du jardin). */
+  function dateForYear(c, year) { const s0 = START; START = 1; try { return dateFor(c, year); } finally { START = s0; } }
+  return { build, besoinLg, SEUIL, dateForYear };
 })();
 
 /* ================== Vues ================== */
@@ -8432,6 +8436,83 @@ Object.assign(Views, {
 
 </script>
   <script>
+/* Rotation automatique : génère les cultures d'une année à partir de l'année précédente.
+   - les planches ou carrés identiques échangent leur contenu (décalage choisi pour éviter les familles déjà cultivées ici) ;
+   - sinon, la culture est remplacée par une autre du groupe suivant dans l'ordre D → A → B → C, hors familles récentes ;
+   - aromates, fleurs et vivaces restent en place. Une planche qui a déjà des cultures cette année n'est jamais modifiée. */
+const RotAuto = (() => {
+  const ORDRE = ['D', 'A', 'B', 'C'], suivant = g => ORDRE[(ORDRE.indexOf(g) + 1) % 4];
+  const FIXES = ['fraisier', 'rhubarbe', 'asperge', 'artichaut'];
+  const yearOf = p => Layout.yearOf(p);
+  const fixe = c => !c || c.cat !== 'legume' || FIXES.includes(c.id);
+  const decale = (date, y) => { const s = String(date || ''); const out = `${y}${s.slice(4)}`; return /-02-29$/.test(out) && (y % 4 || (!(y % 100) && y % 400)) ? `${y}-02-28` : out; };
+  const copie = (u, extra) => Object.assign({ id: Store.uid(), cropId: u.cropId, mode: u.mode, date: u.date, qte: u.qte || '', note: u.note || '' }, ['dispo', 'espP', 'espR', 'lg', 'nb'].reduce((o, k) => { if (u[k] != null) o[k] = u[k]; return o; }, {}), extra || {});
+
+  function prevoir(g, year) {
+    const beds = g.planches || [];
+    const prevYear = b => Math.max(0, ...(b.cultures || []).map(yearOf).filter(y => y && y < year));
+    const todo = beds.filter(b => prevYear(b) && !(b.cultures || []).some(p => yearOf(p) === year));
+    const pool = new Set(); beds.forEach(b => (b.cultures || []).forEach(p => pool.add(p.cropId)));
+    const res = { beds: 0, n: 0, subst: 0, restes: [], annee: year };
+    if (!todo.length) return res;
+    const unites = b => (b.cultures || []).filter(p => yearOf(p) === prevYear(b));
+    const rotUnits = new Map(), fixUnits = new Map();
+    todo.forEach(b => { const u = unites(b); rotUnits.set(b, u.filter(p => !fixe(Logic.byId(p.cropId)))); fixUnits.set(b, u.filter(p => fixe(Logic.byId(p.cropId)))); });
+    const conflit = (cropId, dest) => { const c = Logic.byId(cropId); return !!(c && c.famille && Rotation.famillesRecentes(dest, year)[c.famille]); };
+    // contenu affecté à chaque planche
+    const affect = new Map(todo.map(b => [b, []]));
+    const groupes = {}; todo.forEach(b => { const k = `${b.type || 'planche'}|${b.largeur}|${b.longueur}`; (groupes[k] = groupes[k] || []).push(b); });
+    for (const L of Object.values(groupes)) {
+      const n = L.length; let best = 0;
+      if (n >= 2) {
+        let min = Infinity;
+        for (let s = 1; s < n; s++) { let k = 0; for (let i = 0; i < n; i++) rotUnits.get(L[i]).forEach(u => { if (conflit(u.cropId, L[(i + s) % n])) k++; }); if (k < min) { min = k; best = s; } }
+      }
+      for (let i = 0; i < n; i++) { const dest = L[n >= 2 ? (i + best) % n : i]; rotUnits.get(L[i]).forEach(u => affect.get(dest).push(u)); }
+    }
+    const remplacant = (c, dest, deja) => {
+      const rec = Rotation.famillesRecentes(dest, year); let want = suivant(c.rot);
+      for (let t = 0; t < 4; t++, want = suivant(want)) {
+        const cand = CROPS.filter(x => x.cat === 'legume' && !x.soin && x.rot === want && x.kg > 0 && !FIXES.includes(x.id) && x.famille !== c.famille && !rec[x.famille] && !deja.has(x.id) && !deja.has('f:' + x.famille));
+        cand.sort((a, z) => (pool.has(z.id) ? 1 : 0) - (pool.has(a.id) ? 1 : 0));
+        if (cand.length) return cand[0];
+      }
+      return null;
+    };
+    for (const b of todo) {
+      const deja = new Set(), out = [];
+      for (const u of affect.get(b)) {
+        const c = Logic.byId(u.cropId); let placed = null;
+        if (c && !conflit(u.cropId, b) && !deja.has(c.id)) placed = copie(u, { date: decale(u.date, year) });
+        else if (c) {
+          const r = remplacant(c, b, deja);
+          if (r) { const d = Compose.dateForYear(r, year); placed = Object.assign({ id: Store.uid(), cropId: r.id, qte: '', note: '', mode: d.mode, date: d.date }, u.lg != null ? { lg: u.lg } : {}); res.subst++; }
+          else { placed = copie(u, { date: decale(u.date, year) }); res.restes.push(`${c.nom.split(' (')[0]} (${b.nom})`); }
+        }
+        if (placed) { const pc = Logic.byId(placed.cropId); deja.add(placed.cropId); if (pc && pc.famille) deja.add('f:' + pc.famille); out.push(placed); }
+      }
+      fixUnits.get(b).forEach(u => out.push(copie(u, { date: decale(u.date, year) })));
+      if (out.length) { b.cultures = (b.cultures || []).concat(out); res.beds++; res.n += out.length; }
+    }
+    return res;
+  }
+  /** Planches ayant des cultures avant l'année mais aucune cette année. */
+  const aPrevoir = (g, year) => (g.planches || []).filter(b => (b.cultures || []).some(p => yearOf(p) && yearOf(p) < year) && !(b.cultures || []).some(p => yearOf(p) === year)).length;
+  return { prevoir, aPrevoir };
+})();
+
+(() => {
+  const old = Views.garden;
+  Views.garden = function (UI) {
+    const h = old.call(this, UI); const st = Store.get(); const g = st.jardins.length && (st.jardins.find(x => x.id === UI.gardenId) || st.jardins[0]);
+    if (!g) return h; const yr = Layout.getYear(), nb = RotAuto.aPrevoir(g, yr); if (!nb) return h;
+    const a = h.indexOf('<h2>🧱 Planches</h2>'); if (a < 0) return h;
+    return h.slice(0, a) + `<div class="card"><strong>🔄 Rotation des cultures ${yr}</strong><p class="small muted">${nb} planche${nb > 1 ? 's' : ''} ou carré${nb > 1 ? 's' : ''} sans culture en ${yr} alors qu’ils étaient cultivés avant. L’application peut répartir les cultures en respectant la rotation : les familles ne reviennent pas au même endroit avant 3 ans. Les planches déjà remplies ne sont pas touchées.</p><div class="btn-row"><button class="btn primary" data-act="rotation-year" data-gid="${esc(g.id)}" data-year="${yr}">🔄 Générer ${yr} d’après la rotation</button></div></div>` + h.slice(a);
+  };
+})();
+
+</script>
+  <script>
 /* Tisanes et infusions : réglages d'implantation, schéma de séchage, guide dans Soins › Graines. */
 Object.assign(IMPL, {
   theier: { d: 'poquet', p: 120, r: 120 },
@@ -8851,10 +8932,10 @@ const EV = (() => {
   const famillesAn = (b, y) => [...new Set(Layout.ofYear(b, y).map(p => { const c = Logic.byId(p.cropId); return c && c.famille; }).filter(Boolean))];
   const GOURMANDES = ['Solanacées', 'Cucurbitacées', 'Brassicacées', 'Poacées'];
   /** Classe les engrais verts selon la rotation : cultures de l'an passé et de l'an prochain. */
-  function rank(b, yr) {
-    const prev = famillesAn(b, yr - 1), next = famillesAn(b, yr + 1), m = new Date().getMonth() + 1;
+  function rank(b, yr, ctx) {
+    const prev = famillesAn(b, ctx ? ctx.prev : yr - 1), next = famillesAn(b, ctx ? ctx.next : yr + 1), m = new Date().getMonth() + 1;
     const pref = yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1];
-    return propositions(yr).map(x => {
+    return (ctx && ctx.all ? ENGRAIS_VERTS.map(e => ({ e, date: null })) : propositions(yr)).map(x => {
       const e = x.e, fam = e.familles || [], why = []; let sc = 0;
       const clashP = fam.filter(f => prev.includes(f)), clashN = fam.filter(f => next.includes(f));
       if (clashP.length) { sc -= 3; why.push(`même famille que la culture de l’an passé (${clashP[0]}) : risque de maladies communes`); }
@@ -9035,6 +9116,105 @@ const PAIL = (() => {
       out.push({ date: d, kind: 'engrais', key, title: `🍂 Pailler la planche : ${p.nom}`, detail: `${b.nom} · épaisseur ${info.ep || ''}. ${info.note || ''}`, fait: !!faits[key] });
     }
     return out.sort((x, y) => x.date - y.date);
+  };
+})();
+
+</script>
+  <script>
+/* Fin de culture : à la fin de la dernière culture de légumes d'une planche, on prévoit d'enrichir le sol :
+   engrais vert si la saison de semis le permet, sinon compost (ou fumier décomposé) + paillage.
+   Les tâches apparaissent dans le planning et les alertes du jour ; la planche peut les enregistrer d'un clic. */
+const FinCulture = (() => {
+  const FIXES = ['fraisier', 'rhubarbe', 'asperge', 'artichaut'];
+  const yearOf = p => Layout.yearOf(p);
+  const legume = c => c && c.cat === 'legume' && !FIXES.includes(c.id);
+  const GOURMANDES = ['Solanacées', 'Cucurbitacées', 'Brassicacées', 'Poacées'];
+
+  /** Date de fin de récolte d'une culture. */
+  function fin(p) {
+    const c = Logic.byId(p.cropId), start = Logic.parseYmd(p.date); if (!c || !start) return null;
+    const j = Logic.joursRecolte(c, p.mode);
+    return Logic.addDays(start, j > 0 ? j + Math.min(c.fen || 30, 60) : 120);
+  }
+  /** Plan d'enrichissement du sol pour la planche après sa dernière culture de légumes de l'année. */
+  function plan(b, year) {
+    const cult = (b.cultures || []).filter(p => yearOf(p) === year && legume(Logic.byId(p.cropId)));
+    if (!cult.length) return null;
+    let last = null, end = null; cult.forEach(p => { const e = fin(p); if (e && (!end || e > end)) { end = e; last = p; } });
+    if (!end) return null;
+    const dejaEV = (b.engrais || []).some(x => Number(String(x.date).slice(0, 4)) === year && Logic.parseYmd(x.date) >= Logic.addDays(end, -45));
+    const dejaPail = (b.paillage || []).some(x => Number(String(x.date).slice(0, 4)) === year && Logic.parseYmd(x.date) >= Logic.addDays(end, -45));
+    const apres = Layout.ofYear(b, year + 1).filter(p => legume(Logic.byId(p.cropId)));
+    if (end.getFullYear() > year + 0 && end.getFullYear() > year) { /* récolte qui déborde sur l'année suivante : traitée à l'année suivante */ }
+    const sow = Logic.addDays(end, 7), m = sow.getMonth() + 1;
+    let datee = null, choix = null;
+    const classes = EV.rank(b, year + 1, { prev: year, next: year + 1, all: true });
+    for (const r of classes) {
+      let d = null;
+      if (r.e.sem.includes(m)) d = sow; else if (r.e.sem.includes(m % 12 + 1)) d = new Date(sow.getFullYear() + (m === 12 ? 1 : 0), m % 12, 1, 12);
+      if (d && !r.bad) { choix = { type: 'engrais', e: r.e, date: Logic.ymd(d), why: r.why }; break; }
+    }
+    if (!choix) {
+      const next = EV.famillesAn(b, year + 1), gourmand = next.some(f => GOURMANDES.includes(f)) || EV.famillesAn(b, year).some(f => GOURMANDES.includes(f));
+      choix = { type: 'alt', date: Logic.ymd(sow), titre: gourmand ? 'Compost ou fumier décomposé + paillage' : 'Compost mûr + paillage', detail: gourmand ? 'Cette planche porte des légumes gourmands : apportez 4 à 5 kg/m² de compost mûr ou de fumier bien décomposé, griffez en surface sans retourner, puis couvrez d’un paillage épais (paille, feuilles mortes, BRF) pour nourrir le sol et le protéger de l’hiver.' : 'Apportez 2 à 3 kg/m² de compost mûr, griffez en surface sans retourner, puis couvrez d’un paillage épais (paille, feuilles mortes, BRF). En été, un carton occultant ou une bâche étouffe les herbes en attendant la saison.' };
+    }
+    return { end, last, choix, deja: dejaEV || dejaPail, apres: apres.length };
+  }
+
+  /** Tâches du plan (fin de culture, semis de l'engrais vert ou apport, fauche). */
+  function taches(g, b, year, state) {
+    const pl = plan(b, year); if (!pl || pl.deja) return [];
+    const faits = (state && state.faits) || {}, out = [], c = Logic.byId(pl.last.cropId), key = k => `fin|${b.id}|${year}|${k}`;
+    const add = (date, k, title, detail) => out.push({ date, kind: 'engrais', key: key(k), title, detail: `${b.nom} · ${detail}`, fait: !!faits[key(k)], jardin: g.nom, planche: b.nom });
+    add(pl.end, 'fin', `🧹 Fin de culture : ${b.nom}`, `Dernière récolte de ${c.emoji} ${c.nom.split(' (')[0]}. Retirer les plants et les racines des cultures sensibles aux maladies, garder les débris sains au compost.`);
+    if (pl.choix.type === 'engrais') {
+      const e = pl.choix.e, d = Logic.parseYmd(pl.choix.date);
+      add(d, 'sem', `🌱 Semer un engrais vert : ${e.emoji} ${e.nom}`, `${e.dose || ''}, ${e.prof || ''}. Il enrichit le sol après la culture.${pl.choix.why.length ? ' ' + pl.choix.why[0] + '.' : ''}`);
+      add(EV.fin(e, pl.choix.date), 'fauche', `✂️ Faucher l’engrais vert : ${e.emoji} ${e.nom}`, e.fauche || 'Faucher avant la floraison et laisser sécher sur place.');
+    } else {
+      add(Logic.parseYmd(pl.choix.date), 'alt', `🍂 Enrichir le sol : ${pl.choix.titre}`, `La saison des engrais verts est passée. ${pl.choix.detail}`);
+    }
+    return out;
+  }
+  return { plan, taches, fin };
+})();
+
+/* Alertes du jour et notifications */
+(() => {
+  const old = Logic.tachesJardin;
+  Logic.tachesJardin = function (state, from, to, includeDone) {
+    const res = old.call(this, state, from, to, includeDone), seen = new Set(res.map(t => t.key));
+    for (const g of state.jardins || []) for (const b of g.planches || []) {
+      for (let y = from.getFullYear() - 1; y <= to.getFullYear(); y++) {
+        for (const t of FinCulture.taches(g, b, y, state)) {
+          if (t.date < from || t.date > to || seen.has(t.key) || (t.fait && !includeDone)) continue;
+          seen.add(t.key); res.push(t);
+        }
+      }
+    }
+    return res.sort((a, z) => a.date - z.date);
+  };
+  /* Planning */
+  const oldItems = Planning.items;
+  Planning.items = function (g, state) {
+    const out = oldItems.call(this, g, state), st = state || Store.get();
+    const d0 = g.debut ? new Date(g.debut.year, g.debut.month - 1, 1, 12) : new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
+    const to = new Date(d0.getFullYear() + 1, d0.getMonth(), 0, 12);
+    for (const b of g.planches || []) for (let y = d0.getFullYear() - 1; y <= to.getFullYear(); y++) {
+      for (const t of FinCulture.taches(g, b, y, st)) if (t.date >= d0 && t.date <= to) out.push(t);
+    }
+    return out.sort((a, z) => a.date - z.date);
+  };
+  /* Bloc dans la carte de la planche */
+  const oldBlock = Views.engraisBlock;
+  Views.engraisBlock = function (g, b) {
+    const h = oldBlock.call(this, g, b), yr = Layout.getYear(), pl = FinCulture.plan(b, yr);
+    if (!pl || pl.deja || !(b.cultures || []).length) return h;
+    const c = pl.choix, fr = d => esc(Logic.fmtShort(d)), gid = esc(g.id), bid = esc(b.id);
+    const corps = c.type === 'engrais'
+      ? `<p class="small">Après la dernière récolte (vers le <b>${fr(pl.end)}</b>) : semer <b>${esc(c.e.emoji)} ${esc(c.e.nom)}</b> vers le <b>${fr(Logic.parseYmd(c.date))}</b> pour enrichir le sol${c.why.length ? ' (' + esc(c.why[0]) + ')' : ''}.</p><div class="btn-row"><button class="btn small" data-act="fin-ev-add" data-gid="${gid}" data-bid="${bid}" data-year="${yr}">🌱 Ajouter l’engrais vert à la planche</button></div>`
+      : `<p class="small">Après la dernière récolte (vers le <b>${fr(pl.end)}</b>) la saison des engrais verts est passée. Solution : <b>${esc(c.titre)}</b>. ${esc(c.detail)}</p>`;
+    return h + `<div class="reco" style="background:#fff8e1"><div class="small"><strong>🔚 Fin de culture ${yr} : enrichir le sol</strong></div>${corps}<p class="small muted">Cette tâche est ajoutée au planning et aux alertes.</p></div>`;
   };
 })();
 
@@ -9756,6 +9936,17 @@ const Web = (() => {
     'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
     'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
+    'rotation-year'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const y = Number(el.dataset.year);
+      const r = RotAuto.prevoir(g, y); Store.save(); UI.gardenYear = y; render(true); rescheduleSoon();
+      toast(r.n ? `${y} généré : ${r.n} culture${r.n > 1 ? 's' : ''} dans ${r.beds} planche${r.beds > 1 ? 's' : ''} ou carré${r.beds > 1 ? 's' : ''}${r.subst ? ' (' + r.subst + ' remplacée' + (r.subst > 1 ? 's' : '') + ' pour respecter la rotation)' : ''}.${r.restes.length ? ' À vérifier : ' + r.restes.slice(0, 3).join(', ') + '.' : ''}` : 'Rien à générer pour cette année.');
+    },
+    'fin-ev-add'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const y = Number(el.dataset.year), pl = FinCulture.plan(b, y);
+      if (!pl || pl.choix.type !== 'engrais') return; const e = pl.choix.e;
+      b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== y); b.engrais.push({ id: e.id, nom: e.nom, emoji: e.emoji, date: pl.choix.date });
+      Store.save(); render(true); rescheduleSoon(); toast('Engrais vert ajouté à la planche.');
+    },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },

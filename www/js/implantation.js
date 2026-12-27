@@ -208,6 +208,7 @@ const Rotation = (() => {
   function conflits(bed, year) {
     const rec = famillesRecentes(bed, year), msgs = [], vu = new Set();
     for (const c of cropsOfYear(bed, year)) {
+      if (c.cat !== 'legume' || ['fraisier', 'rhubarbe', 'asperge', 'artichaut'].includes(c.id)) continue; /* aromates, fleurs et vivaces restent en place */
       const h = rec[c.famille]; if (!h || vu.has(c.famille)) continue; vu.add(c.famille);
       const last = Math.max(...h.map(x => x.annee));
       msgs.push(`Rotation : la famille des ${c.famille} (${[...new Set(h.map(x => x.c.nom.split(' (')[0]))].join(', ')}) a déjà été cultivée dans cette planche en ${last}. Attendre ${last + 4} pour y remettre ${c.nom.split(' (')[0]}, ou choisir une autre planche.`);

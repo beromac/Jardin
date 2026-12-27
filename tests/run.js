@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'verger-serres', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { FinCulture, RotAuto, Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -323,6 +323,32 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
   ok(X.Materiel.fois('8 à 10 palettes bois', 3) === '24 à 30 palettes bois' && /pour chacun des 3/.test(X.Materiel.fois('Bâche EPDM de 1 m', 3)), 'matériel : multiplication des quantités');
   X.Store.get().jardins.push(g); const hp = X.Views.printMateriel('gm'); ok(hp.includes('carré') && (hp.match(/class="sheet-page"/g) || []).length === 1 + c.plans.length, 'matériel : impression liste + un plan par modèle');
   ok(X.Views.materielTab(g).includes('print-materiel'), 'onglet matériel'); }
+
+// --- Rotation automatique d'une année à l'autre
+{ const r = X.Compose.build(['tomate', 'carotte', 'salade', 'haricot', 'chou'], 5, { forme: 'rect', largeur: 12, longueur: 15, nom: 'Rot', mode: 'carres', year: 2027, adapter: false });
+  const g = r.garden; X.Store.get().jardins.push(g);
+  ok(X.RotAuto.aPrevoir(g, 2028) === g.planches.filter(b => b.cultures.length).length, 'rotation : planches à prévoir en 2028');
+  const sans = g.planches.filter(b => !b.cultures.length).length;
+  const res = X.RotAuto.prevoir(g, 2028);
+  ok(res.beds > 0 && res.n > 0, 'rotation : cultures générées pour 2028 (' + res.n + ')');
+  ok(g.planches.every(b => b.cultures.length === 0 || b.cultures.some(p => X.Layout.yearOf(p) === 2028)), 'rotation : aucune planche vide en 2028');
+  let confl = 0; g.planches.forEach(b => { confl += X.Rotation.conflits(b, 2028).length; }); ok(confl === 0, 'rotation : aucune famille ne revient au même endroit (' + confl + ' conflits)');
+  const n0 = g.planches.reduce((s, b) => s + b.cultures.length, 0); X.RotAuto.prevoir(g, 2028); ok(g.planches.reduce((s, b) => s + b.cultures.length, 0) === n0, 'rotation : idempotente');
+  const r29 = X.RotAuto.prevoir(g, 2029); ok(r29.n > 0, 'rotation : 2029 générée à son tour'); }
+
+// --- Fin de culture : engrais vert ou autre solution
+{ const mk = (id, crop, date, mode) => ({ id: 'fc' + id, nom: 'FC' + id, largeur: 1.2, longueur: 3, cultures: [{ id: 'p' + id, cropId: crop, mode, date, qte: '', note: '' }] });
+  const g = { id: 'gfc', nom: 'FC', forme: 'rect', largeur: 10, longueur: 10, allee: 0.5, modules: [], planches: [mk(1, 'salade', '2027-04-15', 'plantation'), mk(2, 'carotte', '2027-07-15', 'semis'), mk(3, 'poireau', '2027-06-10', 'plantation')] };
+  X.Store.get().jardins.push(g);
+  const pls = g.planches.map(b => X.FinCulture.plan(b, 2027));
+  ok(pls.every(Boolean), 'fin de culture : un plan par planche');
+  ok(pls[0].choix.type === 'engrais', 'salade (fin en été) : engrais vert possible');
+  ok(pls.some(p => p.choix.type === 'alt') || pls.every(p => p.choix.type === 'engrais'), 'fin de culture : engrais vert ou solution de repli');
+  const t = X.FinCulture.taches(g, g.planches[0], 2027, X.Store.get()); ok(t.length >= 2 && t.some(x => /Fin de culture/.test(x.title)) && t.some(x => /engrais vert/.test(x.title)), 'tâches de fin de culture');
+  const list = X.Planning.items(Object.assign({}, g, { debut: { year: 2027, month: 1 } })); ok(list.some(x => /Fin de culture/.test(x.title)), 'planning : fin de culture');
+  const al = X.Logic.tachesJardin(X.Store.get(), new Date(2027, 0, 1), new Date(2027, 11, 31), true); ok(al.some(x => /Fin de culture : FC1/.test(x.title)), 'alertes : fin de culture');
+  g.planches[0].engrais = [{ id: 'phacelie', nom: 'Phacélie', emoji: '💜', date: '2027-08-20' }]; ok(X.FinCulture.taches(g, g.planches[0], 2027, X.Store.get()).length === 0, 'déjà planifié : pas de doublon');
+  const tard = mk(4, 'chou-pomme', '2027-05-01', 'plantation'); const pt = X.FinCulture.plan(tard, 2027); ok(pt, 'plan culture longue'); }
 
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }

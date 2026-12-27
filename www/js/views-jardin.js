@@ -33,6 +33,7 @@ Object.assign(Views, {
   yearChips(g, UI) {
     const cur = new Date().getFullYear(), ys = new Set([cur, cur + 1]);
     (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) ys.add(y); }));
+    const mx = Math.max(...ys); ys.add(mx + 1); ys.add(mx + 2); /* années à venir : rotation des cultures */
     const act = Layout.getYear(); ys.add(act);
     const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; }));
     const autre = !cnt[act] && Object.keys(cnt).map(Number).sort()[0];

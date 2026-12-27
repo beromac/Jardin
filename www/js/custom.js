@@ -269,7 +269,9 @@ const Compose = (() => {
     return { alertes, garden: g, modules: g.modules, ignorees: out.r.ignorees, reco: out.r.reco, mode, texte, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g),
       nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) };
   }
-  return { build, besoinLg, SEUIL };
+  /** Date de semis ou plantation conseillée pour une culture dans l'année donnée (indépendante du mois de départ du jardin). */
+  function dateForYear(c, year) { const s0 = START; START = 1; try { return dateFor(c, year); } finally { START = s0; } }
+  return { build, besoinLg, SEUIL, dateForYear };
 })();
 
 /* ================== Vues ================== */

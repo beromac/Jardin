@@ -183,6 +183,17 @@
     'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
     'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
+    'rotation-year'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const y = Number(el.dataset.year);
+      const r = RotAuto.prevoir(g, y); Store.save(); UI.gardenYear = y; render(true); rescheduleSoon();
+      toast(r.n ? `${y} généré : ${r.n} culture${r.n > 1 ? 's' : ''} dans ${r.beds} planche${r.beds > 1 ? 's' : ''} ou carré${r.beds > 1 ? 's' : ''}${r.subst ? ' (' + r.subst + ' remplacée' + (r.subst > 1 ? 's' : '') + ' pour respecter la rotation)' : ''}.${r.restes.length ? ' À vérifier : ' + r.restes.slice(0, 3).join(', ') + '.' : ''}` : 'Rien à générer pour cette année.');
+    },
+    'fin-ev-add'(el) {
+      const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const y = Number(el.dataset.year), pl = FinCulture.plan(b, y);
+      if (!pl || pl.choix.type !== 'engrais') return; const e = pl.choix.e;
+      b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== y); b.engrais.push({ id: e.id, nom: e.nom, emoji: e.emoji, date: pl.choix.date });
+      Store.save(); render(true); rescheduleSoon(); toast('Engrais vert ajouté à la planche.');
+    },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },

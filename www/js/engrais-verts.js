@@ -45,10 +45,10 @@ const EV = (() => {
   const famillesAn = (b, y) => [...new Set(Layout.ofYear(b, y).map(p => { const c = Logic.byId(p.cropId); return c && c.famille; }).filter(Boolean))];
   const GOURMANDES = ['Solanacées', 'Cucurbitacées', 'Brassicacées', 'Poacées'];
   /** Classe les engrais verts selon la rotation : cultures de l'an passé et de l'an prochain. */
-  function rank(b, yr) {
-    const prev = famillesAn(b, yr - 1), next = famillesAn(b, yr + 1), m = new Date().getMonth() + 1;
+  function rank(b, yr, ctx) {
+    const prev = famillesAn(b, ctx ? ctx.prev : yr - 1), next = famillesAn(b, ctx ? ctx.next : yr + 1), m = new Date().getMonth() + 1;
     const pref = yr !== new Date().getFullYear() ? [3, 0] : [m >= 8 ? 3 : m >= 5 ? 2 : 0, 0, 1];
-    return propositions(yr).map(x => {
+    return (ctx && ctx.all ? ENGRAIS_VERTS.map(e => ({ e, date: null })) : propositions(yr)).map(x => {
       const e = x.e, fam = e.familles || [], why = []; let sc = 0;
       const clashP = fam.filter(f => prev.includes(f)), clashN = fam.filter(f => next.includes(f));
       if (clashP.length) { sc -= 3; why.push(`même famille que la culture de l’an passé (${clashP[0]}) : risque de maladies communes`); }

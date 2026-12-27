@@ -211,3 +211,9 @@ Réglages › 💾 Enregistrer un fichier de sauvegarde (partage sur téléphone
 
 ## Matériel du jardin
 Mon jardin › 🧰 Matériel : liste regroupée (quantités additionnées) et un plan par modèle, imprimable.
+
+## Rotation automatique
+Mon jardin : en passant à une année sans culture, bouton « 🔄 Générer 20xx d’après la rotation » : les planches identiques échangent leur contenu, sinon la culture est remplacée par une autre famille ; les années à venir sont proposées.
+
+## Fin de culture
+À la fin de la dernière culture de légumes d’une planche : engrais vert si la saison le permet (choisi selon la rotation), sinon compost/fumier + paillage. Tâches dans le planning et les alertes du jour ; bouton pour ajouter l’engrais vert à la planche.
