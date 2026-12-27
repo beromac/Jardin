@@ -302,6 +302,10 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
   ok(/Délimiter le terrain/.test(h) && /Planter : /.test(h) && /Semer/.test(h), 'recto-verso : fabrication, semis et plantations');
   ok(X.Views.planningSheet(r.garden.id).includes('print-planning-rv'), 'bouton recto-verso'); }
 
+// --- Étiquettes par planche
+{ const h = X.Etq.etiquetteHtml({ type: 'plante', titre: 'Radis', emoji: '🔴', lieu: 'Carré 1', date: '2027-04-01', mode: 'semis', copies: 1 });
+  ok(h.includes('📍 Carré 1') && !/Emplacement :/.test(h), 'étiquette plante avec emplacement'); }
+
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }
 

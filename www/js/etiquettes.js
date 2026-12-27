@@ -49,7 +49,7 @@ const Etq = (() => {
 
   /** Contenu texte d'une étiquette (utile aussi pour les tests). */
   function contenu(e) {
-    if (e.type === 'plante') return { titre: `${e.emoji || '🌱'} ${e.titre}`, lignes: [e.variete ? 'Variété : ' + e.variete : '', e.date ? (e.mode === 'plantation' ? 'Planté le ' : 'Semé le ') + fr(e.date) : '', e.recolte ? 'Récolte vers ' + fr(e.recolte) : '', e.note || ''].filter(Boolean), dlc: '' };
+    if (e.type === 'plante') return { titre: `${e.emoji || '🌱'} ${e.titre}`, lieu: e.lieu || '', lignes: [e.lieu ? 'Emplacement : ' + e.lieu : '', e.variete ? 'Variété : ' + e.variete : '', e.date ? (e.mode === 'plantation' ? 'Planté le ' : 'Semé le ') + fr(e.date) : '', e.recolte ? 'Récolte vers ' + fr(e.recolte) : '', e.note || ''].filter(Boolean), dlc: '' };
     const m = BY[e.methode]; const lim = dlc(e.methode, e.date);
     const l = [];
     if (e.compo) l.push((e.type === 'conserve' ? 'Ingrédients : ' : 'Composition : ') + String(e.compo).replace(/\s*\n+\s*/g, ' · '));
@@ -62,7 +62,7 @@ const Etq = (() => {
   }
   function etiquetteHtml(e) {
     const c = contenu(e), t = e.type;
-    return `<div class="etq etq-${t}${c.cat ? ' etq-' + c.cat : ''}"><div class="etq-t">${esc(c.titre)}</div>${c.lignes.map(x => `<div class="etq-l">${esc(x)}</div>`).join('')}${c.dlc ? `<div class="etq-d">${t === 'conserve' ? 'À consommer avant le' : 'À utiliser avant le'} <b>${fr(c.dlc)}</b></div>` : ''}${c.ap ? `<div class="etq-a">${esc(c.ap)}</div>` : ''}</div>`;
+    return `<div class="etq etq-${t}${c.cat ? ' etq-' + c.cat : ''}"><div class="etq-t">${esc(c.titre)}</div>${c.lieu ? `<div class="etq-lieu">📍 ${esc(c.lieu)}</div>` : ''}${c.lignes.filter(x => !/^Emplacement : /.test(x)).map(x => `<div class="etq-l">${esc(x)}</div>`).join('')}${c.dlc ? `<div class="etq-d">${t === 'conserve' ? 'À consommer avant le' : 'À utiliser avant le'} <b>${fr(c.dlc)}</b></div>` : ''}${c.ap ? `<div class="etq-a">${esc(c.ap)}</div>` : ''}</div>`;
   }
   function pages(list, size) {
     const s = SIZES[size] || SIZES.moyenne; const all = [];
@@ -96,6 +96,7 @@ Views.etiquettes = function (UI) {
     form = `<div class="btn-row"><button class="btn" data-act="etq-all-plants">🌿 Ajouter toutes les plantes de mon jardin (${ids.size})</button></div>
       <p class="small muted">Ou une plante précise :</p><form data-form="etq"><input type="hidden" name="type" value="plante">
       <label>Plante</label><select name="crop">${CROPS.concat(FRUITS).map(c => `<option value="${esc(c.id)}">${c.emoji} ${esc(c.nom)}</option>`).join('')}</select>
+      <label>Emplacement (facultatif)</label><select name="lieu"><option value="">—</option>${(st.jardins || []).flatMap(g => (g.planches || []).map(b => `<option>${esc(b.nom)}</option>`)).join('')}</select>
       <label>Variété (facultatif)</label><input name="variete" maxlength="40">
       <label>Date de semis ou plantation</label><input name="date" type="date" value="${today}">
       <label>Nombre d’étiquettes</label><input name="copies" type="number" min="1" max="60" value="1">

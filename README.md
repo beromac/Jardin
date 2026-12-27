@@ -203,3 +203,5 @@ Planning du jardin › 📄 Recto-verso A4 : recto = fabrication et semis, verso
 
 ## Théier
 Fiche culture + tisane/thé (vert et noir) pour le théier (Camellia sinensis).
+
+Étiquettes plantes : une étiquette par plante et par planche ou carré, avec son emplacement.

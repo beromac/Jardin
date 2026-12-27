@@ -268,13 +268,13 @@
     'etq-clear'() { const st = Store.get(); st.etiquettes = []; Store.save(); render(true); },
     'etq-print'() { openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
     'etq-all-plants'() {
-      const st = Store.get(); st.etiquettes = st.etiquettes || []; const seen = new Set(); let k = 0;
+      const st = Store.get(); st.etiquettes = st.etiquettes || []; const deja = new Set(st.etiquettes.filter(e => e.type === 'plante' && e.bed).map(e => e.bed + '|' + e.crop + '|' + e.date)); let k = 0;
       for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
-        const c = Logic.byId(p.cropId); if (!c || seen.has(c.id)) continue; seen.add(c.id);
+        const c = Logic.byId(p.cropId), key = b.id + '|' + p.cropId + '|' + p.date; if (!c || deja.has(key)) continue; deja.add(key);
         const j = isFruit(c) ? 0 : Logic.joursRecolte(c, p.mode); const d = Logic.parseYmd(p.date);
-        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
+        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, bed: b.id, lieu: (st.jardins.length > 1 ? g.nom + ' · ' : '') + b.nom, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
       }
-      Store.save(); render(true); toast(k ? k + ' plante' + (k > 1 ? 's' : '') + ' ajoutée' + (k > 1 ? 's' : '') + ' aux étiquettes.' : 'Aucune culture dans vos jardins.');
+      Store.save(); render(true); toast(k ? k + ' étiquette' + (k > 1 ? 's' : '') + ' ajoutée' + (k > 1 ? 's' : '') + ' (une par plante et par planche ou carré).' : 'Rien de nouveau à ajouter : toutes les cultures ont déjà leur étiquette (ou aucune culture dans vos jardins).');
     },
     'data-import'() { openSheet(Views.importForm()); },
     'data-import-go'() {
@@ -453,7 +453,7 @@
         const type = fd.get('type'), copies = Math.round(clampNum(fd.get('copies'), 1, 60, 1)); st.etiquettes = st.etiquettes || [];
         if (type === 'plante') {
           const c = Logic.byId(fd.get('crop')); if (!c) break; const mode = isFruit(c) ? 'plantation' : (c.pl.length ? 'plantation' : 'semis'); const j = isFruit(c) ? 0 : Logic.joursRecolte(c, mode); const d = Logic.parseYmd(fd.get('date'));
-          st.etiquettes.push({ id: Store.uid(), type, crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, variete: String(fd.get('variete') || '').trim(), date: fd.get('date'), mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies, note: '' });
+          st.etiquettes.push({ id: Store.uid(), type, crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, variete: String(fd.get('variete') || '').trim(), lieu: String(fd.get('lieu') || ''), date: fd.get('date'), mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies, note: '' });
         } else {
           const titre = String(fd.get('titre') || '').trim(); if (!titre) break;
           st.etiquettes.push({ id: Store.uid(), type, titre, compo: String(fd.get('compo') || '').trim(), qte: String(fd.get('qte') || '').trim(), methode: fd.get('methode'), usage: String(fd.get('usage') || '').trim(), dilution: Number(fd.get('dilution')) || 0, date: fd.get('date'), copies });
