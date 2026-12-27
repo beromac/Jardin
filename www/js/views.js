@@ -368,7 +368,7 @@ const Views = {
     const modEm = (b, n) => [String((HYDRO_BY[b.mod] || {}).emoji || '💧').slice(0, 2)].concat((b.plants || []).map(p => { const cc = Logic.byId(p.cropId); return cc ? cc.emoji : ''; })).slice(0, n);
     const evOf = b => (typeof EV !== 'undefined' && !b.mod && EV.videAn(b, Layout.getYear())) ? (EV.enYear(b, Layout.getYear()) || (typeof PAIL !== 'undefined' && PAIL.enYear(b, Layout.getYear()) ? Object.assign({ pail: true }, PAIL.enYear(b, Layout.getYear())) : null)) : null;
     const emojisOf = (b, n) => b.mod ? modEm(b, n) : evOf(b) ? (evOf(b).pail ? [evOf(b).emoji] : [evOf(b).emoji, '🌱']) : (b.cultures || []).filter(c => Layout.yearOf(c) === Layout.getYear()).slice(0, n).map(c => { const cc = Logic.byId(c.cropId); return cc ? cc.emoji : ''; });
-    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare', haie: 'Haie', treille: 'Treille', verger: 'Verger', tunnel: 'Tunnel', 'serre-adossee': 'Serre', chassis: 'Châssis' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
+    const short = b => b.mod ? ({ bassin: 'Bassin', media: 'Aquap.', nft: 'NFT', dwc: 'Radeau', kratky: 'Kratky', tour: 'Tour', spirale: 'Spirale', butte: 'Butte', pyramide: 'Pyram.', totem: 'Totem', tipi: 'Tipi', mare: 'Mare' })[b.mod] : esc(String(b.nom).split(' · ')[0].replace('Planche ', ''));
     // planches hors du terrain : rangées sous le plan
     const hors = (g.planches || []).concat(g.modules || []).filter(b => b.hors);
     let hx = 0, hy = H + gap, hrow = 0; const horsPos = [];
@@ -381,7 +381,7 @@ const Views = {
       const large = b.largeur > 1.45 && b.type !== 'carre' && !b.mod;
       const irr = (b.arrosage === 'oya' || b.arrosage === 'goutte');
       const px = x * k, py = y * k;
-      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : HYDRO_BY[b.mod].kind === 'serre' ? '#b2dfdb' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
+      const body = `<rect x="0" y="0" width="${(b.largeur * k).toFixed(1)}" height="${(b.longueur * k).toFixed(1)}" rx="4" fill="${b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ffe9b0' : '#b3e5fc') : evOf(b) ? (evOf(b).pail ? '#e8cf7c' : '#e6ee9c') : b.type === 'carre' ? '#c5e1a5' : '#a5d6a7'}" fill-opacity=".9" stroke="${isHors ? '#c62828' : (large ? '#e65100' : b.mod ? (HYDRO_BY[b.mod].kind === 'perma' ? '#ef6c00' : '#0277bd') : '#2e7d32')}" stroke-width="${large || isHors ? 2 : 1}"${isHors ? ' stroke-dasharray="5 3"' : ''}/>${b.type === 'carre' ? `<line x1="${(b.largeur * k / 2).toFixed(1)}" y1="0" x2="${(b.largeur * k / 2).toFixed(1)}" y2="${(b.longueur * k).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/><line x1="0" y1="${(b.longueur * k / 2).toFixed(1)}" x2="${(b.largeur * k).toFixed(1)}" y2="${(b.longueur * k / 2).toFixed(1)}" stroke="#7cb342" stroke-width=".6"/>` : ''}${irr && !isHors ? Irrig.overlay(Irrig.plan(b, g, b.arrosage), 0, 0, k, true) : ''}`;
       const tr = rot === 90 ? `matrix(0 -1 1 0 ${px.toFixed(1)} ${(py + b.largeur * k).toFixed(1)})` : `translate(${px.toFixed(1)} ${py.toFixed(1)})`;
       const narrow = Math.min(w, h) * k < 58, em = emojisOf(b, narrow ? 4 : 6);
       const lab = narrow
@@ -435,14 +435,10 @@ const Views = {
   },
 
   bedForm(gid) {
-    const TYPES = [['planche', '🟩 Planche (rectangle long)', 1.2, 5], ['carre', '🔲 Carré potager (1,2 × 1,2 m)', 1.2, 1.2]]
-      .concat(['butte', 'spirale', 'pyramide', 'totem', 'tipi'].map(id => HYDRO_BY[id]).filter(Boolean).map(m => [m.id, `${m.emoji} ${m.nom}`, m.w, m.l]));
     return `<h1>Nouvelle planche</h1><form data-form="bed"><input type="hidden" name="gid" value="${esc(gid)}">
-      <label>Type de culture</label><select name="type" data-act="bed-type">${TYPES.map(t => `<option value="${t[0]}" data-w="${t[2]}" data-l="${t[3]}">${t[1]}</option>`).join('')}<option value="autre" data-w="" data-l="">➕ Autre style (voir tous les styles…)</option></select>
-      <p class="hint" id="bed-type-hint">Planche : rectangle long, cultures en rangs. Carré : petit carré divisé en cases. Butte, spirale, pyramide, totem, tipi : structures permaculture, placées automatiquement sur le terrain avec plan et fiche de fabrication.</p>
-      <div id="bed-dims"><label>Nom</label><input name="nom" value="Planche 1" maxlength="40">
-      <label>Largeur (m)</label><input name="largeur" type="number" step="0.1" min="0.3" max="100" value="1.2">
-      <label>Longueur (m)</label><input name="longueur" type="number" step="0.1" min="0.3" max="200" value="5"></div>
+      <label>Nom</label><input name="nom" value="Planche 1" required maxlength="40">
+      <label>Largeur (m)</label><input name="largeur" type="number" step="0.1" min="0.3" max="100" value="1.2" required>
+      <label>Longueur (m)</label><input name="longueur" type="number" step="0.1" min="0.3" max="200" value="5" required>
       <div class="btn-row"><button class="btn primary" type="submit">Ajouter</button><button class="btn" type="button" data-act="sheet-close">Annuler</button></div></form>`;
   },
 
@@ -507,7 +503,7 @@ const Views = {
 
   /* ================== SOINS ================== */
   care(UI) {
-    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['etiquettes', '🏷️ Étiquettes'], ['eau', '💧 Aquaculture et hydroculture']];
+    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['eau', '💧 Aquaculture et hydroculture']];
     let h = `<h1>Jardiner au naturel</h1><div class="chips">${tabs.map(([v, l]) => `<span class="chip ${UI.careTab === v ? 'active' : ''}" data-act="care-tab" data-v="${v}">${l}</span>`).join('')}</div>`;
     if (UI.careTab === 'fertiliser') {
       h += '<p class="muted small">Nourrir le sol plutôt que la plante : un sol vivant, couvert et riche en humus demande peu d’intrants.</p>';
@@ -528,9 +524,7 @@ const Views = {
     } else if (UI.careTab === 'tisanes') {
       h += '<h2>🍵 Tisanes et infusions</h2>' + Views.tisanesGuide();
     } else if (UI.careTab === 'soigner') {
-      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide(UI);
-    } else if (UI.careTab === 'etiquettes') {
-      h += Views.etiquettes(UI);
+      h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide();
     } else if (UI.careTab === 'eau') {
       h += '<h2>💧 Aquaculture et hydroculture</h2>' + Views.eauGuide();
     } else {
@@ -559,8 +553,6 @@ const Views = {
       <div class="switch"><span>🌙 Infos lunaires dans l’alerte</span><input name="alerteLune" type="checkbox" ${s.alerteLune ? 'checked' : ''}></div>
       <div class="btn-row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-act="notif-test">Tester une alerte</button></div></form>
       <h2>Sauvegarde</h2><div class="btn-row"><button class="btn" data-act="data-export">📤 Copier mes données</button><button class="btn" data-act="data-import">📥 Importer</button><button class="btn danger" data-act="data-reset">Tout effacer</button></div>
-      <h2>Partager avec la famille</h2><p class="small muted">Chacun a son propre jardin : vos données restent sur l’appareil de chacun et ne sont jamais envoyées ni écrasées par les autres. Les améliorations arrivent automatiquement dès que l’application est ouverte avec internet, sans rien perdre. Pensez à « Copier mes données » de temps en temps comme sauvegarde.</p>
-      <div class="btn-row"><button class="btn" data-act="share-app">🔗 Envoyer le lien de l’application</button>${Store.hasBackup() ? '<button class="btn" data-act="restore-backup">♻️ Restaurer la copie de secours</button>' : ''}</div>
       <h2>À propos</h2><p class="small muted">Calendrier basé sur les pratiques courantes de jardinage en climat tempéré / océanique (France). Adaptez les dates à votre région et à la météo de l’année.
       Le jardinage lunaire est une tradition (calendrier lunaire, biodynamie) : son influence n’est pas démontrée scientifiquement. Ici, les recommandations de saison restent la référence et la lune sert de repère complémentaire.
       Les calculs de lune sont approchés. Pour tout produit de traitement du commerce, suivre l’étiquette et la réglementation en vigueur.</p>

@@ -1,6 +1,5 @@
 /* Tisanes et infusions : réglages d'implantation, schéma de séchage, guide dans Soins › Graines. */
 Object.assign(IMPL, {
-  theier: { d: 'poquet', p: 120, r: 120 },
   camomille: { d: 'rang', p: 20, r: 25 }, verveine: { d: 'poquet', p: 50, r: 50 }, melisse: { d: 'poquet', p: 40, r: 40 },
   monarde: { d: 'poquet', p: 50, r: 50 }, agastache: { d: 'poquet', p: 40, r: 40 }, hysope: { d: 'rang', p: 35, r: 35 },
   mauve: { d: 'rang', p: 40, r: 40 }, stevia: { d: 'rang', p: 30, r: 40 }

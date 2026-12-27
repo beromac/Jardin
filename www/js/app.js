@@ -110,12 +110,6 @@
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
       g.planches = g.planches.filter(b => b.id !== el.dataset.bid); Store.save(); render(true); rescheduleSoon();
     },
-    'garden-check'(el) { const f = el.closest('form'); if (f) { f.elements.check.value = '1'; f.requestSubmit(); } },
-    'fiche-cl'(el) { UI.fcl = el.dataset.v; render(true); },
-    'garden-sub'(el) { UI.gardenSub = el.dataset.v; render(true); },
-    'verger-new'(el) { openSheet(Views.vergerForm(el.dataset.gid)); },
-    'verger-struct'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'verger')); },
-    'serre-new'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'serre')); },
     'mod-new'(el) { openSheet(Views.moduleChooser(el.dataset.gid)); },
     'mod-add'(el) {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
@@ -183,7 +177,6 @@
     'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
     'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
-    'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
     'plan-show'() { openSheet(Views.planDetail()); },
@@ -257,25 +250,6 @@
       try { await navigator.clipboard.writeText(text); toast('Données copiées dans le presse-papiers.'); }
       catch (e) { openSheet(`<h1>Sauvegarde</h1><p class="small muted">Copiez ce texte et conservez-le.</p><textarea rows="10" readonly>${esc(text)}</textarea><div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>`); }
     },
-    async 'share-app'() {
-      const url = /^https?:/.test(location.href) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://beromac.github.io/Jardin/';
-      try { if (navigator.share) { await navigator.share({ title: 'Potager autonome', text: 'Mon appli de potager : chacun a son propre jardin.', url }); return; } } catch (e) { return; }
-      try { await navigator.clipboard.writeText(url); toast('Lien copié : ' + url); } catch (e) { openSheet(`<h1>Lien de l’application</h1><p style="word-break:break-all"><b>${esc(url)}</b></p><div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>`); }
-    },
-    'restore-backup'() { try { Store.restoreBackup(); closeSheet(); render(); toast('Copie de secours restaurée.'); } catch (e) { toast('Aucune copie de secours.'); } },
-    'etq-sub'(el) { UI.etqSub = el.dataset.v; render(true); },
-    'etq-del'(el) { const st = Store.get(); st.etiquettes = (st.etiquettes || []).filter(e => e.id !== el.dataset.id); Store.save(); render(true); },
-    'etq-clear'() { const st = Store.get(); st.etiquettes = []; Store.save(); render(true); },
-    'etq-print'() { openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
-    'etq-all-plants'() {
-      const st = Store.get(); st.etiquettes = st.etiquettes || []; const deja = new Set(st.etiquettes.filter(e => e.type === 'plante' && e.bed).map(e => e.bed + '|' + e.crop + '|' + e.date)); let k = 0;
-      for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
-        const c = Logic.byId(p.cropId), key = b.id + '|' + p.cropId + '|' + p.date; if (!c || deja.has(key)) continue; deja.add(key);
-        const j = isFruit(c) ? 0 : Logic.joursRecolte(c, p.mode); const d = Logic.parseYmd(p.date);
-        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, bed: b.id, lieu: (st.jardins.length > 1 ? g.nom + ' · ' : '') + b.nom, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
-      }
-      Store.save(); render(true); toast(k ? k + ' étiquette' + (k > 1 ? 's' : '') + ' ajoutée' + (k > 1 ? 's' : '') + ' (une par plante et par planche ou carré).' : 'Rien de nouveau à ajouter : toutes les cultures ont déjà leur étiquette (ou aucune culture dans vos jardins).');
-    },
     'data-import'() { openSheet(Views.importForm()); },
     'data-import-go'() {
       try { Store.importJSON($('#import-text').value); closeSheet(); render(); rescheduleSoon(); toast('Données importées.'); }
@@ -294,43 +268,19 @@
     pending = { act: el.dataset.act, data: Object.assign({}, el.dataset) };
     openSheet(`<h1>Confirmer</h1><p>${esc(message)}</p><div class="btn-row"><button class="btn danger" data-act="confirm-yes">${esc(label)}</button><button class="btn" data-act="sheet-close">Annuler</button></div>`);
   }
-  /** Modules du verger et des serres dimensionnés pour n personnes. */
-  function vergerEtSerres(n, types) {
-    const out = [], chunk = (list, cap) => { const res = []; let cur = [], s = 0; for (const p of list) { let k = p.n; while (k > 0) { const t = Math.min(k, cap - s); cur.push({ cropId: p.cropId, n: t }); s += t; k -= t; if (s >= cap) { res.push(cur); cur = []; s = 0; } } } if (cur.length) res.push(cur); return res; };
-    const mk = (mod, plants, w, l, nom) => ({ id: Store.uid(), mod, nom: nom || HYDRO_BY[mod].nom, largeur: w, longueur: l, plants, note: '' });
-    if (types.includes('verger')) {
-      const need = FRUITS.filter(f => !['citronnier', 'oranger', 'mandarinier', 'kumquat', 'fraisier'].includes(f.id)).map(f => ({ f, nb: Logic.besoinFruit(f, n).nb }));
-      const arbres = need.filter(x => HYDRO_BY.verger.plantes.includes(x.f.id) || x.f.id === 'noyer').map(x => ({ cropId: x.f.id, n: x.nb }));
-      const petits = need.filter(x => !arbres.some(a => a.cropId === x.f.id)).map(x => ({ cropId: x.f.id, n: x.nb }));
-      chunk(arbres, 8).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('verger', pl, 6, Math.max(8, Math.ceil(k * 16 / 6)), 'Verger mélangé ' + (i + 1))); });
-      chunk(petits, 10).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('haie', pl, 1.2, Math.max(6, k), 'Haie fruitière ' + (i + 1))); });
-    }
-    if (types.includes('serres')) {
-      const plants = [['tomate', 1.2], ['poivron', 1], ['aubergine', 0.5], ['concombre', 0.5], ['basilic', 0.4]].map(([c, k]) => ({ cropId: c, n: Math.max(1, Math.round(n * k)) }));
-      chunk(plants, 24).forEach((pl, i) => { const k = pl.reduce((s, p) => s + p.n, 0); out.push(mk('tunnel', pl, 3, Math.max(4, Math.min(12, Math.ceil(k / 4) * 1)), 'Tunnel maraîcher ' + (i + 1))); });
-      out.push(mk('chassis', Hydro.split(12, ['salade', 'radis', 'mache', 'epinard']), 1.2, 2, 'Châssis froid'));
-    }
-    return out;
-  }
-  function creerJardinType(n, saveFoyer, types, objectif) {
+  function creerJardinType(n, saveFoyer) {
     const st = Store.get(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
-    types = (types && types.length ? types : ['potager']);
-    const part = objectif === 'frais' ? 0.3 : 1, nF = part < 1 ? Math.max(1, Math.round(n * 0.4)) : n;
-    const grp = Logic.parGroupe(n); if (part < 1) for (const k of ['A', 'B', 'C', 'D']) if (grp[k]) grp[k].surface *= part;
-    const planches = !types.includes('potager') ? [] : ['A', 'B', 'C', 'D'].map(k => {
-      const area = Math.max(2, grp[k].surface), total0 = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface, side0 = Math.max(6, Math.ceil(Math.sqrt(total0 * 1.4)));
-      const w = Math.min(side0, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
+    const grp = Logic.parGroupe(n);
+    const total = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface;
+    const side = Math.max(6, Math.ceil(Math.sqrt(total * 1.4)));
+    const planches = ['A', 'B', 'C', 'D'].map(k => {
+      const area = Math.max(2, grp[k].surface); const w = Math.min(side, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
       return { id: Store.uid(), nom: `Zone ${k} · ${GROUPES_NOMS[k]}`, largeur: w, longueur: Math.round(area / w * 10) / 10, zone: k, zoneAn: new Date().getFullYear(),
         note: 'Cultures de cette zone : ' + grp[k].crops.map(c => c.nom).join(', ') + '.', cultures: [] };
     });
-    const modules = vergerEtSerres(nF, types);
-    const total = planches.concat(modules).reduce((s, b) => s + (b.largeur + 0.5) * (b.longueur + 0.5), 0);
-    const side = Math.max(6, Math.ceil(Math.sqrt(total * (modules.length ? 1.8 : 1.4))));
-    const lab = types.length === 3 ? 'Jardin familial complet' : types.length === 1 ? ({ potager: 'Potager familial', verger: 'Verger familial', serres: 'Serres familiales' })[types[0]] : types.map(t => ({ potager: 'Potager', verger: 'Verger', serres: 'Serres' })[t]).join(' + ');
-    const g = { id: Store.uid(), nom: `${lab} (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches, modules };
+    const g = { id: Store.uid(), nom: `Potager familial (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches };
     if (saveFoyer) st.settings.foyer = n;
-    st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; UI.gardenSub = types.length === 1 && types[0] === 'verger' ? 'verger' : types.length === 1 && types[0] === 'serres' ? 'serres' : 'potager'; closeSheet(); render();
-    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir)' : ''}.`);
+    st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; closeSheet(); render(); toast(`Jardin type créé pour ${n} personne${n > 1 ? 's' : ''} : 4 zones à faire tourner chaque année.`);
   }
 
   document.addEventListener('click', e => {
@@ -342,12 +292,6 @@
   });
 
   document.addEventListener('change', e => {
-    if (e.target.matches && e.target.matches('[data-act="bed-type"]')) {
-      const o = e.target.selectedOptions[0], f = e.target.form, d = f.querySelector('#bed-dims'), st = ['planche', 'carre'].includes(e.target.value);
-      if (d) d.style.display = st ? '' : 'none';
-      if (st) { f.largeur.value = o.dataset.w; f.longueur.value = o.dataset.l; f.largeur.readOnly = f.longueur.readOnly = e.target.value === 'carre'; if (/^(Planche|Carré) \d*$/.test(f.nom.value)) f.nom.value = e.target.value === 'carre' ? 'Carré 1' : 'Planche 1'; }
-      return;
-    }
     const el = e.target;
     if (el.matches('[data-act="arrosage-opt"]')) {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return;
@@ -358,9 +302,6 @@
       const st = Store.get(); if (el.checked) st.faits[el.dataset.key] = true; else delete st.faits[el.dataset.key];
       Store.save(); render(true); rescheduleSoon(); return;
     }
-    if (el.matches('[data-act="etq-copies"]')) { const st = Store.get(), e = (st.etiquettes || []).find(x => x.id === el.dataset.id); if (e) { e.copies = Math.min(60, Math.max(1, Math.round(Number(el.value) || 1))); Store.save(); render(true); } return; }
-    if (el.matches('[data-act="etq-methode"]')) { const m = Etq.BY[el.value], u = $('#etq-usage'), d = $('#etq-dil'); if (m && u) { u.value = m.mode || ''; if (d) d.value = m.dil || ''; } return; }
-    if (el.matches('[data-act="etq-size"]')) { UI.etqSize = el.value; return; }
     if (el.matches('[data-act="moon-action"]')) { UI.moonAction = el.value; render(true); return; }
     if (el.matches('[data-act="rel-a"]')) { UI.relA = el.value; render(true); return; }
     if (el.matches('[data-act="rel-b"]')) { UI.relB = el.value; render(true); return; }
@@ -368,7 +309,7 @@
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form); Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'garden') { Views.gardenFormSync(form); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -382,7 +323,6 @@
     const el = e.target;
     if (el.dataset && el.dataset.bind === 'q') { UI.q = el.value; $('#plants-list').innerHTML = Views.plantsList(UI); }
     else if (el.dataset && el.dataset.bind === 'plantype-n') { $('#plantype-info').innerHTML = Views.planTypeInfo(el.value); }
-    else if (el.dataset && el.dataset.bind === 'fq') { UI.fq = el.value; $('#fiches-list').innerHTML = Views.fichesList(UI); }
     else if (el.dataset && el.dataset.bind === 'pq') { UI.pq = el.value; $('#pest-list').innerHTML = Views.pestList(UI); }
   });
 
@@ -401,35 +341,26 @@
           try { poly = JSON.parse(fd.get('poly') || '[]'); } catch (e) { poly = []; }
           if (!Array.isArray(poly) || poly.length < 3) { toast('Dessinez au moins 3 coins du terrain.'); break; }
         }
-        const nom = String(fd.get('nom')).trim() || 'Mon potager'; let ids = fd.getAll('c');
-        const nbs = {}; for (const id of ids) { const v = Math.round(Number(String(fd.get('nb_' + id) || '').replace(',', '.'))); if (v > 0) nbs[id] = Math.min(500, v); }
+        const nom = String(fd.get('nom')).trim() || 'Mon potager', ids = fd.getAll('c');
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
-        let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
-        const gts = fd.getAll('gtype'); let auto = null;
-        if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, (fd.get('objectif') === 'frais' ? Math.max(1, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer) * 0.4)) : Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer))), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
+        let g; const modsChosen = fd.getAll('mod').slice();
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
-        if (ids.length || (auto && auto.premods.length)) {
+        if (ids.length) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
-          const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
-          if (fd.get('check')) { const box = $('#compose-check'); if (box) box.innerHTML = '<div class="reco">' + Views.composeReport(r, r.alertes, '🔍 Vérification du calcul') + '</div>'; form.elements.check.value = ''; break; }
-          g = r.garden; g.nom = nom; UI.report = { r, alertes: r.alertes };
+          const r = Compose.build(ids, n, { fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut });
+          g = r.garden; g.nom = nom;
           st.jardins.push(g);
-          toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length + (g.modules || []).length} éléments, ${r.nbCultures} cultures. ${auto ? auto.texte + ' ' : ''}${auto ? '' : r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
+          toast(`Jardin créé et planning généré (📋 dans Mon jardin) : ${g.planches.length} éléments, ${r.nbCultures} cultures. ${r.texte || ''}${r.couverture < 0.98 ? ' Quantités adaptées à votre terrain : environ ' + Math.round(r.couverture * 100) + ' % des besoins de ' + n + ' personnes.' : ''}${r.hors ? ' ⚠ ' + r.hors + ' sans place : agrandissez le terrain.' : ''}`);
         } else {
-          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
+          g = { id: Store.uid(), nom, forme, largeur, longueur, allee: 0.5, planches: [], modules: Hydro.make([...new Set(modsChosen)], []) }; if (poly) g.poly = poly;
           if (debut) { g.debut = debut; Shape.place(g); g.setup = Planning.setup(g, debut); }
           st.jardins.push(g); toast('Terrain créé. Ajoutez une planche !');
         }
-        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); if (UI.report) { const rp = UI.report; UI.report = null; setTimeout(() => openSheet(Views.composeReport(rp.r, rp.alertes, '🔍 Votre jardin : résultat du calcul') + '<div class="btn-row"><button class="btn primary" data-act="sheet-close">OK</button></div>'), 50); } break;
+        UI.gardenId = g.id; UI.gardenYear = (() => { const cnt = {}; (g.planches || []).forEach(b => (b.cultures || []).forEach(p => { const y = Layout.yearOf(p); if (y) cnt[y] = (cnt[y] || 0) + 1; })); const ys = Object.keys(cnt).map(Number).sort(); const cur = new Date().getFullYear(); if (!ys.length || cnt[cur]) return cur; return ys.reduce((best, y) => (cnt[y] > (cnt[best] || 0) ? y : best), ys[0]); })(); UI.tab = 'garden'; Store.save(); closeSheet(); render(true); rescheduleSoon(); break;
       }
       case 'bed': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
-        const ty = fd.get('type') || 'planche';
-        if (ty === 'autre') { closeSheet(); openSheet(Views.moduleChooser(g.id)); break; }
-        if (ty !== 'planche' && ty !== 'carre') { (g.modules = g.modules || []).push(...Hydro.make([ty], [])); Store.save(); closeSheet(); render(true); toast(HYDRO_BY[ty].nom + ' ajouté(e) et placé(e) dans le terrain.'); break; }
-        const car = ty === 'carre';
-        g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || (car ? 'Carré' : 'Planche'), type: ty, largeur: car ? 1.2 : clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: car ? 1.2 : clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
+        g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || 'Planche', largeur: clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
         Store.save(); closeSheet(); render(true); break;
       }
       case 'mod': {
@@ -439,26 +370,6 @@
         if (t.cap) m.plants = t.plantes.map(id => ({ cropId: id, n: Math.round(clampNum(fd.get('n_' + id), 0, 200, 0)) })).filter(p => p.n > 0);
         const tot = Hydro.places(m); Store.save(); closeSheet(); render(true);
         toast(t.cap && tot > t.cap ? `Attention : ${tot} plants pour ${t.cap} places.` : 'Module modifié.'); break;
-      }
-      case 'verger-add': {
-        const g = st.jardins.find(x => x.id === fd.get('gid')); const ids = fd.getAll('f').filter(i => Logic.byId(i));
-        if (!g || !ids.length) { toast('Cochez au moins un arbre.'); break; }
-        const struct = fd.get('struct');
-        let ms = struct === 'auto' ? [] : [struct];
-        if (!ms.length) { const tree = ids.filter(i => HYDRO_BY.verger.plantes.includes(i)), cord = ids.filter(i => HYDRO_BY.haie.plantes.includes(i) && !tree.includes(i)), mur = ids.filter(i => HYDRO_BY.treille.plantes.includes(i) && !tree.includes(i) && !cord.includes(i)); if (tree.length) ms.push('verger'); if (cord.length) ms.push('haie'); if (mur.length) ms.push('treille'); if (!ms.length) ms.push('verger'); }
-        (g.modules = g.modules || []).push(...Hydro.make(ms, ids));
-        Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast('Arbres ajoutés et placés dans le verger.'); break;
-      }
-      case 'etq': {
-        const type = fd.get('type'), copies = Math.round(clampNum(fd.get('copies'), 1, 60, 1)); st.etiquettes = st.etiquettes || [];
-        if (type === 'plante') {
-          const c = Logic.byId(fd.get('crop')); if (!c) break; const mode = isFruit(c) ? 'plantation' : (c.pl.length ? 'plantation' : 'semis'); const j = isFruit(c) ? 0 : Logic.joursRecolte(c, mode); const d = Logic.parseYmd(fd.get('date'));
-          st.etiquettes.push({ id: Store.uid(), type, crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, variete: String(fd.get('variete') || '').trim(), lieu: String(fd.get('lieu') || ''), date: fd.get('date'), mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies, note: '' });
-        } else {
-          const titre = String(fd.get('titre') || '').trim(); if (!titre) break;
-          st.etiquettes.push({ id: Store.uid(), type, titre, compo: String(fd.get('compo') || '').trim(), qte: String(fd.get('qte') || '').trim(), methode: fd.get('methode'), usage: String(fd.get('usage') || '').trim(), dilution: Number(fd.get('dilution')) || 0, date: fd.get('date'), copies });
-        }
-        Store.save(); render(true); toast('Étiquette ajoutée à la liste.'); break;
       }
       case 'bed-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')); if (!b) break;
@@ -500,7 +411,7 @@
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
       }
-      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt'), fd.get('objectif')); break; }
+      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on'); break; }
       case 'planting': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); const b = g && g.planches.find(x => x.id === fd.get('bid')); const c = Logic.byId(fd.get('crop'));
         const date = String(fd.get('date'));
