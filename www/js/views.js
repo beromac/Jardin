@@ -507,7 +507,7 @@ const Views = {
 
   /* ================== SOINS ================== */
   care(UI) {
-    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['eau', '💧 Aquaculture et hydroculture']];
+    const tabs = [['fertiliser', '🧪 Fertiliser'], ['traiter', '🛡️ Traiter'], ['recettes', '🧴 Recettes'], ['rotation', '🔄 Rotation'], ['engrais', '🌾 Engrais verts'], ['graines', '🌰 Graines'], ['conserver', '🫙 Conserver'], ['tisanes', '🍵 Tisanes'], ['soigner', '🩺 Me soigner'], ['etiquettes', '🏷️ Étiquettes'], ['eau', '💧 Aquaculture et hydroculture']];
     let h = `<h1>Jardiner au naturel</h1><div class="chips">${tabs.map(([v, l]) => `<span class="chip ${UI.careTab === v ? 'active' : ''}" data-act="care-tab" data-v="${v}">${l}</span>`).join('')}</div>`;
     if (UI.careTab === 'fertiliser') {
       h += '<p class="muted small">Nourrir le sol plutôt que la plante : un sol vivant, couvert et riche en humus demande peu d’intrants.</p>';
@@ -529,6 +529,8 @@ const Views = {
       h += '<h2>🍵 Tisanes et infusions</h2>' + Views.tisanesGuide();
     } else if (UI.careTab === 'soigner') {
       h += '<h2>🩺 Me soigner</h2>' + Views.soignerGuide(UI);
+    } else if (UI.careTab === 'etiquettes') {
+      h += Views.etiquettes(UI);
     } else if (UI.careTab === 'eau') {
       h += '<h2>💧 Aquaculture et hydroculture</h2>' + Views.eauGuide();
     } else {
@@ -557,6 +559,8 @@ const Views = {
       <div class="switch"><span>🌙 Infos lunaires dans l’alerte</span><input name="alerteLune" type="checkbox" ${s.alerteLune ? 'checked' : ''}></div>
       <div class="btn-row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-act="notif-test">Tester une alerte</button></div></form>
       <h2>Sauvegarde</h2><div class="btn-row"><button class="btn" data-act="data-export">📤 Copier mes données</button><button class="btn" data-act="data-import">📥 Importer</button><button class="btn danger" data-act="data-reset">Tout effacer</button></div>
+      <h2>Partager avec la famille</h2><p class="small muted">Chacun a son propre jardin : vos données restent sur l’appareil de chacun et ne sont jamais envoyées ni écrasées par les autres. Les améliorations arrivent automatiquement dès que l’application est ouverte avec internet, sans rien perdre. Pensez à « Copier mes données » de temps en temps comme sauvegarde.</p>
+      <div class="btn-row"><button class="btn" data-act="share-app">🔗 Envoyer le lien de l’application</button>${Store.hasBackup() ? '<button class="btn" data-act="restore-backup">♻️ Restaurer la copie de secours</button>' : ''}</div>
       <h2>À propos</h2><p class="small muted">Calendrier basé sur les pratiques courantes de jardinage en climat tempéré / océanique (France). Adaptez les dates à votre région et à la météo de l’année.
       Le jardinage lunaire est une tradition (calendrier lunaire, biodynamie) : son influence n’est pas démontrée scientifiquement. Ici, les recommandations de saison restent la référence et la lune sert de repère complémentaire.
       Les calculs de lune sont approchés. Pour tout produit de traitement du commerce, suivre l’étiquette et la réglementation en vigueur.</p>

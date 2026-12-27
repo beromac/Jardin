@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'germination', 'engrais-verts', 'verger-serres', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'verger-serres', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -268,6 +268,39 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
   ok(Object.keys(nbs).every(k => c[k] > 0), 'saisie trop grande : aucune plante supprimée');
   ok(c.ail >= 1 && c.ail <= 8, 'saisie trop grande : ail reste proche de 5 (' + c.ail + ')');
   const ratios = Object.keys(nbs).filter(k => nbs[k] >= 30).map(k => c[k] / nbs[k]); ok(Math.max(...ratios) / Math.min(...ratios) < 2.5, 'saisie trop grande : proportions conservées'); }
+
+// --- Indépendance des données et copie de secours
+{ ok(typeof X.Store.hasBackup === 'function' && typeof X.Store.restoreBackup === 'function', 'copie de secours disponible');
+  ok(X.Views.settings().includes('share-app') && X.Views.settings().includes('Partager avec la famille'), 'réglages : partage du lien et indépendance'); }
+
+// --- Étiquettes
+{ const E = X.Etq;
+  ok(E.dlc('confiture', '2027-01-31') === '2028-01-31', 'DLC confiture 12 mois');
+  ok(E.dlc('lacto', '2027-08-31') === '2028-02-29', 'DLC fin de mois (6 mois, année bissextile)');
+  ok(E.dlc('infus', '2027-03-10') === '2027-03-11' && E.dlc('pulve', '2027-03-10') === '2027-03-12', 'DLC en jours');
+  ok(E.dlc('teinture', '2027-05-01') === '2029-05-01', 'DLC teinture 24 mois');
+  const c = E.contenu({ type: 'conserve', titre: 'Confiture de fraises', compo: 'fraises, sucre', methode: 'confiture', date: '2027-06-10', copies: 2 });
+  ok(c.dlc === '2028-06-10' && c.lignes.some(l => /fraises/.test(l)) && c.lignes.some(l => /10\/06\/2027/.test(l)), 'contenu étiquette conserve');
+  const html = E.pages([{ type: 'conserve', titre: 'X', methode: 'confiture', date: '2027-06-10', copies: 3 }, { type: 'plante', titre: 'Tomate', emoji: '🍅', date: '2027-05-15', mode: 'plantation', copies: 1 }], 'moyenne');
+  ok((html.match(/class="etq etq-/g) || []).length === 4 && html.includes('10/06/2028'), 'planche d\u2019étiquettes : copies et date limite');
+  const c2 = E.contenu({ type: 'produit', titre: 'Purin', compo: 'Orties 1 kg\nEau 10 L', qte: '10 L', methode: 'purin', date: '2027-06-10' });
+  ok(c2.lignes.some(l => /Orties 1 kg · Eau 10 L/.test(l)) && c2.lignes.some(l => /Quantité : 10 L/.test(l)) && c2.cat === 'Jardin', 'composition, quantité et catégorie de produit');
+  ok(/etq-produit etq-Soin/.test(E.etiquetteHtml({ type: 'produit', titre: 'T', methode: 'tisane', date: '2027-06-10' })), 'style soin distinct');
+  const c3 = E.contenu({ type: 'produit', titre: 'Purin', methode: 'purin', date: '2027-06-10', dilution: 10, usage: E.BY.purin.mode });
+  ok(c3.lignes.some(l => /Dilution : 10 % \(100 mL de produit \+ 900 mL d.eau pour 1 L\)/.test(l)) && c3.lignes.some(l => /^Utilisation : Arrosage/.test(l)), 'dilution et méthode d\u2019utilisation');
+  ok(E.PRODUITS.every(p => p.mode) && E.BY.tisane.mode.includes('infuser') && E.BY.infus.mode.includes('infuser'), 'méthode d\u2019utilisation pour tous les produits dont tisane et infusion');
+  ok(X.Views.etiquettes({ etqSub: 'conserves' }).includes('name="qte"') && X.Views.etiquettes({ etqSub: 'produits' }).includes('name="qte"'), 'champ quantité');
+  ok(X.Views.etiquettes({ etqSub: 'produits' }).includes('Composition') && X.Views.etiquettes({ etqSub: 'plantes' }).includes('etq-all-plants'), 'onglet étiquettes'); }
+
+// --- Planning recto-verso
+{ const r = X.Compose.build(['tomate', 'carotte', 'salade', 'courgette'], 5, { forme: 'rect', largeur: 12, longueur: 15, nom: 'RV', mode: 'planches', year: 2027, debut: { year: 2027, month: 3 } });
+  const st = X.Store.get(); st.jardins.push(r.garden); r.garden.setup = X.Planning.setup(r.garden, { year: 2027, month: 3 });
+  const h = X.Views.printPlanningRV(r.garden.id);
+  const pg = (h.match(/class="sheet-page pl-page"/g) || []).length;
+  ok(pg >= 2 && pg % 2 === 0, 'recto-verso : nombre pair de pages (' + pg + ')');
+  ok(h.includes('RECTO · Fabrication du jardin et semis') && h.includes('VERSO · Plantations et récoltes'), 'recto-verso : titres des faces');
+  ok(/Délimiter le terrain/.test(h) && /Planter : /.test(h) && /Semer/.test(h), 'recto-verso : fabrication, semis et plantations');
+  ok(X.Views.planningSheet(r.garden.id).includes('print-planning-rv'), 'bouton recto-verso'); }
 
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }

@@ -191,3 +191,15 @@ Le choix autonome / plaisir existe aussi dans « Jardin type » ; le bilan de pr
 Départ en cours d’année : les planches dont les cultures tombent l’année suivante reçoivent aussi des cultures d’arrière-saison (plus de carrés vides la première année).
 
 Quantités saisies trop grandes pour le terrain : toutes les plantes sont réduites dans la même proportion.
+
+## Partage famille
+Chaque appareil garde ses propres données (localStorage) ; le service worker charge toujours la dernière version. Réglages : bouton « Envoyer le lien » et copie de secours.
+
+## Étiquettes imprimables
+Jardiner au naturel › 🏷️ Étiquettes : conserves/confitures, produits (jardin et soin), plantes du jardin. Date limite calculée selon le mode de conservation ; impression A4 à découper (3 tailles).
+
+## Planning recto-verso
+Planning du jardin › 📄 Recto-verso A4 : recto = fabrication et semis, verso = plantations et récoltes.
+
+## Théier
+Fiche culture + tisane/thé (vert et noir) pour le théier (Camellia sinensis).

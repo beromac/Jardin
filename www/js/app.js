@@ -183,6 +183,7 @@
     'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
     'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
     'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
+    'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
     'plan-show'() { openSheet(Views.planDetail()); },
@@ -255,6 +256,25 @@
       const text = Store.exportJSON();
       try { await navigator.clipboard.writeText(text); toast('Données copiées dans le presse-papiers.'); }
       catch (e) { openSheet(`<h1>Sauvegarde</h1><p class="small muted">Copiez ce texte et conservez-le.</p><textarea rows="10" readonly>${esc(text)}</textarea><div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>`); }
+    },
+    async 'share-app'() {
+      const url = /^https?:/.test(location.href) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://beromac.github.io/Jardin/';
+      try { if (navigator.share) { await navigator.share({ title: 'Potager autonome', text: 'Mon appli de potager : chacun a son propre jardin.', url }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(url); toast('Lien copié : ' + url); } catch (e) { openSheet(`<h1>Lien de l’application</h1><p style="word-break:break-all"><b>${esc(url)}</b></p><div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>`); }
+    },
+    'restore-backup'() { try { Store.restoreBackup(); closeSheet(); render(); toast('Copie de secours restaurée.'); } catch (e) { toast('Aucune copie de secours.'); } },
+    'etq-sub'(el) { UI.etqSub = el.dataset.v; render(true); },
+    'etq-del'(el) { const st = Store.get(); st.etiquettes = (st.etiquettes || []).filter(e => e.id !== el.dataset.id); Store.save(); render(true); },
+    'etq-clear'() { const st = Store.get(); st.etiquettes = []; Store.save(); render(true); },
+    'etq-print'() { openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
+    'etq-all-plants'() {
+      const st = Store.get(); st.etiquettes = st.etiquettes || []; const seen = new Set(); let k = 0;
+      for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
+        const c = Logic.byId(p.cropId); if (!c || seen.has(c.id)) continue; seen.add(c.id);
+        const j = isFruit(c) ? 0 : Logic.joursRecolte(c, p.mode); const d = Logic.parseYmd(p.date);
+        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
+      }
+      Store.save(); render(true); toast(k ? k + ' plante' + (k > 1 ? 's' : '') + ' ajoutée' + (k > 1 ? 's' : '') + ' aux étiquettes.' : 'Aucune culture dans vos jardins.');
     },
     'data-import'() { openSheet(Views.importForm()); },
     'data-import-go'() {
@@ -338,6 +358,9 @@
       const st = Store.get(); if (el.checked) st.faits[el.dataset.key] = true; else delete st.faits[el.dataset.key];
       Store.save(); render(true); rescheduleSoon(); return;
     }
+    if (el.matches('[data-act="etq-copies"]')) { const st = Store.get(), e = (st.etiquettes || []).find(x => x.id === el.dataset.id); if (e) { e.copies = Math.min(60, Math.max(1, Math.round(Number(el.value) || 1))); Store.save(); render(true); } return; }
+    if (el.matches('[data-act="etq-methode"]')) { const m = Etq.BY[el.value], u = $('#etq-usage'), d = $('#etq-dil'); if (m && u) { u.value = m.mode || ''; if (d) d.value = m.dil || ''; } return; }
+    if (el.matches('[data-act="etq-size"]')) { UI.etqSize = el.value; return; }
     if (el.matches('[data-act="moon-action"]')) { UI.moonAction = el.value; render(true); return; }
     if (el.matches('[data-act="rel-a"]')) { UI.relA = el.value; render(true); return; }
     if (el.matches('[data-act="rel-b"]')) { UI.relB = el.value; render(true); return; }
@@ -425,6 +448,17 @@
         if (!ms.length) { const tree = ids.filter(i => HYDRO_BY.verger.plantes.includes(i)), cord = ids.filter(i => HYDRO_BY.haie.plantes.includes(i) && !tree.includes(i)), mur = ids.filter(i => HYDRO_BY.treille.plantes.includes(i) && !tree.includes(i) && !cord.includes(i)); if (tree.length) ms.push('verger'); if (cord.length) ms.push('haie'); if (mur.length) ms.push('treille'); if (!ms.length) ms.push('verger'); }
         (g.modules = g.modules || []).push(...Hydro.make(ms, ids));
         Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast('Arbres ajoutés et placés dans le verger.'); break;
+      }
+      case 'etq': {
+        const type = fd.get('type'), copies = Math.round(clampNum(fd.get('copies'), 1, 60, 1)); st.etiquettes = st.etiquettes || [];
+        if (type === 'plante') {
+          const c = Logic.byId(fd.get('crop')); if (!c) break; const mode = isFruit(c) ? 'plantation' : (c.pl.length ? 'plantation' : 'semis'); const j = isFruit(c) ? 0 : Logic.joursRecolte(c, mode); const d = Logic.parseYmd(fd.get('date'));
+          st.etiquettes.push({ id: Store.uid(), type, crop: c.id, titre: c.nom.split(' (')[0], emoji: c.emoji, variete: String(fd.get('variete') || '').trim(), date: fd.get('date'), mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies, note: '' });
+        } else {
+          const titre = String(fd.get('titre') || '').trim(); if (!titre) break;
+          st.etiquettes.push({ id: Store.uid(), type, titre, compo: String(fd.get('compo') || '').trim(), qte: String(fd.get('qte') || '').trim(), methode: fd.get('methode'), usage: String(fd.get('usage') || '').trim(), dilution: Number(fd.get('dilution')) || 0, date: fd.get('date'), copies });
+        }
+        Store.save(); render(true); toast('Étiquette ajoutée à la liste.'); break;
       }
       case 'bed-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')); if (!b) break;
