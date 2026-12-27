@@ -5,10 +5,10 @@ const Alertes = (() => {
   function comptes(g) {
     const o = {};
     for (const b of g.planches || []) {
-      const yr = (b.cultures && b.cultures[0] && Layout.yearOf(b.cultures[0])) || Layout.getYear();
-      let comp; try { comp = Layout.compute(b, yr); } catch (e) { comp = null; }
-      if (!comp) continue;
-      for (const sg of comp.segs) o[sg.p.cropId] = (o[sg.p.cropId] || 0) + (sg.count || 0);
+      const yrs = [...new Set((b.cultures || []).map(c => Layout.yearOf(c)).filter(Boolean))]; if (!yrs.length) yrs.push(Layout.getYear());
+      const best = {};
+      for (const yr of yrs) { let comp; try { comp = Layout.compute(b, yr); } catch (e) { continue; } const t = {}; for (const sg of comp.segs) t[sg.p.cropId] = (t[sg.p.cropId] || 0) + (sg.count || 0); for (const k in t) best[k] = Math.max(best[k] || 0, t[k]); }
+      for (const k in best) o[k] = (o[k] || 0) + best[k];
     }
     for (const m of g.modules || []) for (const p of m.plants || []) o[p.cropId] = (o[p.cropId] || 0) + (Number(p.n) || 0);
     return o;
@@ -42,6 +42,9 @@ const Alertes = (() => {
       if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir, ' + Math.round(part * 100) + ' % des besoins)' : ''} : prévoyez à peu près ${reco} plants.` });
       else if (prod > besoin * 2.5 && have >= 6) out.push({ niveau: 'info', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg, soit bien plus que le besoin (${Math.round(besoin)} kg) : prévoyez de la conservation ou réduisez à environ ${reco} plants.` });
     }
+    // 4b. bilan global de production
+    { let prod = 0, bes = 0; for (const [id, k] of Object.entries(cnt)) { const c = Logic.byId(id); if (!c || c.cat !== 'legume' || !(c.kg > 0)) continue; prod += kgPour(c, k); bes += Logic.besoinCulture(c, n).kg * part; }
+      if (bes > 0) out.push({ niveau: prod < bes * 0.7 ? 'warn' : 'info', texte: `Bilan légumes : production estimée d'environ ${Math.round(prod)} kg par an pour ${n} personne${n > 1 ? 's' : ''}, soit ${Math.round(prod / bes * 100)} % de l'objectif « ${part < 1 ? 'jardin plaisir (' + Math.round(part * 100) + ' % des besoins)' : 'autonomie'} » (${Math.round(bes)} kg).${prod < bes * 0.7 ? ' Le terrain est trop petit pour cet objectif : agrandissez-le ou réduisez le nombre de personnes.' : ''}` }); }
     // 5. occupation du terrain
     const surf = r.surfaceTerrain || Shape.surface(g), occ = (g.planches || []).concat(g.modules || []).reduce((s, b) => s + (b.hors ? 0 : (b.largeur || 0) * (b.longueur || 0)), 0);
     if (surf > 0 && occ / surf > 0.85) out.push({ niveau: 'warn', texte: `Le terrain est occupé à ${Math.round(occ / surf * 100)} % : peu de place pour les allées et le passage. Gardez au moins 30 % d'allées pour récolter.` });

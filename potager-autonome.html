@@ -7071,6 +7071,7 @@ Object.assign(Views, {
     return `<h1>📐 Jardin type</h1><p class="muted">Le jardin est dimensionné pour couvrir l’essentiel des besoins en légumes et en fruits des personnes qui le mangent. Choisissez le nombre de personnes :</p>
       <form data-form="plantype"><label>Nombre de personnes</label>
       <div class="row2"><button class="btn" type="button" data-act="foyer-moins" aria-label="Moins">−</button><input name="n" id="plantype-n" type="number" min="1" max="20" step="1" value="${n}" data-bind="plantype-n" inputmode="numeric"><button class="btn" type="button" data-act="foyer-plus" aria-label="Plus">+</button></div>
+      <label class="pick"><input type="radio" name="objectif" value="autonome" checked> 🌾 Autonome : nourrir la famille toute l’année</label><label class="pick"><input type="radio" name="objectif" value="frais"> 🥗 Plaisir : frais au quotidien (≈ 30 % des besoins)</label>
       <label>Que voulez-vous générer ? (cochez un ou plusieurs)</label>
       <div class="pick-grid"><label class="pick"><input type="checkbox" name="gt" value="potager" checked>🥕 Potager</label><label class="pick"><input type="checkbox" name="gt" value="verger">🍎 Verger</label><label class="pick"><input type="checkbox" name="gt" value="serres">🏠 Serres</label></div>
       <p class="small muted">Potager seul, verger seul, serres seules, ou n’importe quelle combinaison : tout est placé dans le même terrain.</p>
@@ -7487,6 +7488,17 @@ const Compose = (() => {
         if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
       }
     }
+    /* Départ tardif : une planche dont toutes les cultures tombent l'année suivante resterait vide (jachère) : on y ajoute des cultures d'arrière-saison réalisables dès le mois de départ */
+    if (START > 1) {
+      const pool = CROPS.filter(c => c.cat === 'legume' && !c.soin && c.kg > 0);
+      for (const b of list) {
+        const inYear = it => dateFor(it.c, year).date.slice(0, 4) === String(year);
+        if (b.items.some(inYear)) continue;
+        const cand = pool.filter(c => !b.ids.has(c.id) && dateFor(c, year).date.slice(0, 4) === String(year) && compat(b, c) && [...b.ids].every(id => Rel.relation(id, c.id) !== '-')).sort((a, c) => (bonus(b, c) - bonus(b, a)) || (a.jP || 0) - (c.jP || 0));
+        const lgB = b.type === 'carre' ? 0.6 : r1(Math.min(maxL.planche, Math.max(1, b.len) / 2));
+        let added = 0; for (const c of cand) { if (added >= 2) break; if (![...b.ids].every(id => Rel.relation(c.id, id) !== '-' && Rel.relation(id, c.id) !== '-')) continue; b.items.push({ c, lg: lgB }); b.ids.add(c.id); added++; }
+      }
+    }
     const cnt = {};
     const planches = list.map(b => {
       const key = b.type + b.grp; cnt[key] = (cnt[key] || 0) + 1;
@@ -7530,7 +7542,7 @@ const Compose = (() => {
     /* Terrain imposé et trop petit : on réduit les quantités (recherche dichotomique) pour que tout tienne */
     const run = mode => {
       let best = run1(mode, 1);
-      if (opts.grow && opts.largeur && opts.longueur && soilCrops.length && best.hors === 0) {
+      if (opts.grow && !(opts.part < 1) && opts.largeur && opts.longueur && soilCrops.length && best.hors === 0) {
         for (const sc of [4, 3, 2.5, 2, 1.6, 1.3]) { const t = run1(mode, sc); if (t.hors === 0) { best = t; break; } }
       }
       if (!(opts.largeur && opts.longueur) || opts.adapter === false || best.hors === 0) return best;
@@ -9095,10 +9107,10 @@ const Alertes = (() => {
   function comptes(g) {
     const o = {};
     for (const b of g.planches || []) {
-      const yr = (b.cultures && b.cultures[0] && Layout.yearOf(b.cultures[0])) || Layout.getYear();
-      let comp; try { comp = Layout.compute(b, yr); } catch (e) { comp = null; }
-      if (!comp) continue;
-      for (const sg of comp.segs) o[sg.p.cropId] = (o[sg.p.cropId] || 0) + (sg.count || 0);
+      const yrs = [...new Set((b.cultures || []).map(c => Layout.yearOf(c)).filter(Boolean))]; if (!yrs.length) yrs.push(Layout.getYear());
+      const best = {};
+      for (const yr of yrs) { let comp; try { comp = Layout.compute(b, yr); } catch (e) { continue; } const t = {}; for (const sg of comp.segs) t[sg.p.cropId] = (t[sg.p.cropId] || 0) + (sg.count || 0); for (const k in t) best[k] = Math.max(best[k] || 0, t[k]); }
+      for (const k in best) o[k] = (o[k] || 0) + best[k];
     }
     for (const m of g.modules || []) for (const p of m.plants || []) o[p.cropId] = (o[p.cropId] || 0) + (Number(p.n) || 0);
     return o;
@@ -9132,6 +9144,9 @@ const Alertes = (() => {
       if (prod < besoin * 0.6) out.push({ niveau: 'warn', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg par an, il en faut environ ${Math.round(besoin)} kg pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir, ' + Math.round(part * 100) + ' % des besoins)' : ''} : prévoyez à peu près ${reco} plants.` });
       else if (prod > besoin * 2.5 && have >= 6) out.push({ niveau: 'info', texte: `${nom(id)} : ${have} plants donnent environ ${Math.round(prod)} kg, soit bien plus que le besoin (${Math.round(besoin)} kg) : prévoyez de la conservation ou réduisez à environ ${reco} plants.` });
     }
+    // 4b. bilan global de production
+    { let prod = 0, bes = 0; for (const [id, k] of Object.entries(cnt)) { const c = Logic.byId(id); if (!c || c.cat !== 'legume' || !(c.kg > 0)) continue; prod += kgPour(c, k); bes += Logic.besoinCulture(c, n).kg * part; }
+      if (bes > 0) out.push({ niveau: prod < bes * 0.7 ? 'warn' : 'info', texte: `Bilan légumes : production estimée d'environ ${Math.round(prod)} kg par an pour ${n} personne${n > 1 ? 's' : ''}, soit ${Math.round(prod / bes * 100)} % de l'objectif « ${part < 1 ? 'jardin plaisir (' + Math.round(part * 100) + ' % des besoins)' : 'autonomie'} » (${Math.round(bes)} kg).${prod < bes * 0.7 ? ' Le terrain est trop petit pour cet objectif : agrandissez-le ou réduisez le nombre de personnes.' : ''}` }); }
     // 5. occupation du terrain
     const surf = r.surfaceTerrain || Shape.surface(g), occ = (g.planches || []).concat(g.modules || []).reduce((s, b) => s + (b.hors ? 0 : (b.largeur || 0) * (b.longueur || 0)), 0);
     if (surf > 0 && occ / surf > 0.85) out.push({ niveau: 'warn', texte: `Le terrain est occupé à ${Math.round(occ / surf * 100)} % : peu de place pour les allées et le passage. Gardez au moins 30 % d'allées pour récolter.` });
@@ -9572,24 +9587,25 @@ const Web = (() => {
     }
     return out;
   }
-  function creerJardinType(n, saveFoyer, types) {
+  function creerJardinType(n, saveFoyer, types, objectif) {
     const st = Store.get(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     types = (types && types.length ? types : ['potager']);
-    const grp = Logic.parGroupe(n);
+    const part = objectif === 'frais' ? 0.3 : 1, nF = part < 1 ? Math.max(1, Math.round(n * 0.4)) : n;
+    const grp = Logic.parGroupe(n); if (part < 1) for (const k of ['A', 'B', 'C', 'D']) if (grp[k]) grp[k].surface *= part;
     const planches = !types.includes('potager') ? [] : ['A', 'B', 'C', 'D'].map(k => {
       const area = Math.max(2, grp[k].surface), total0 = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface, side0 = Math.max(6, Math.ceil(Math.sqrt(total0 * 1.4)));
       const w = Math.min(side0, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
       return { id: Store.uid(), nom: `Zone ${k} · ${GROUPES_NOMS[k]}`, largeur: w, longueur: Math.round(area / w * 10) / 10, zone: k, zoneAn: new Date().getFullYear(),
         note: 'Cultures de cette zone : ' + grp[k].crops.map(c => c.nom).join(', ') + '.', cultures: [] };
     });
-    const modules = vergerEtSerres(n, types);
+    const modules = vergerEtSerres(nF, types);
     const total = planches.concat(modules).reduce((s, b) => s + (b.largeur + 0.5) * (b.longueur + 0.5), 0);
     const side = Math.max(6, Math.ceil(Math.sqrt(total * (modules.length ? 1.8 : 1.4))));
     const lab = types.length === 3 ? 'Jardin familial complet' : types.length === 1 ? ({ potager: 'Potager familial', verger: 'Verger familial', serres: 'Serres familiales' })[types[0]] : types.map(t => ({ potager: 'Potager', verger: 'Verger', serres: 'Serres' })[t]).join(' + ');
     const g = { id: Store.uid(), nom: `${lab} (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches, modules };
     if (saveFoyer) st.settings.foyer = n;
     st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; UI.gardenSub = types.length === 1 && types[0] === 'verger' ? 'verger' : types.length === 1 && types[0] === 'serres' ? 'serres' : 'potager'; closeSheet(); render();
-    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}.`);
+    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir)' : ''}.`);
   }
 
   document.addEventListener('click', e => {
@@ -9745,7 +9761,7 @@ const Web = (() => {
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
       }
-      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt')); break; }
+      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt'), fd.get('objectif')); break; }
       case 'planting': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); const b = g && g.planches.find(x => x.id === fd.get('bid')); const c = Logic.byId(fd.get('crop'));
         const date = String(fd.get('date'));

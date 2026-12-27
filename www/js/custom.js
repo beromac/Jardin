@@ -189,6 +189,17 @@ const Compose = (() => {
         if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
       }
     }
+    /* Départ tardif : une planche dont toutes les cultures tombent l'année suivante resterait vide (jachère) : on y ajoute des cultures d'arrière-saison réalisables dès le mois de départ */
+    if (START > 1) {
+      const pool = CROPS.filter(c => c.cat === 'legume' && !c.soin && c.kg > 0);
+      for (const b of list) {
+        const inYear = it => dateFor(it.c, year).date.slice(0, 4) === String(year);
+        if (b.items.some(inYear)) continue;
+        const cand = pool.filter(c => !b.ids.has(c.id) && dateFor(c, year).date.slice(0, 4) === String(year) && compat(b, c) && [...b.ids].every(id => Rel.relation(id, c.id) !== '-')).sort((a, c) => (bonus(b, c) - bonus(b, a)) || (a.jP || 0) - (c.jP || 0));
+        const lgB = b.type === 'carre' ? 0.6 : r1(Math.min(maxL.planche, Math.max(1, b.len) / 2));
+        let added = 0; for (const c of cand) { if (added >= 2) break; if (![...b.ids].every(id => Rel.relation(c.id, id) !== '-' && Rel.relation(id, c.id) !== '-')) continue; b.items.push({ c, lg: lgB }); b.ids.add(c.id); added++; }
+      }
+    }
     const cnt = {};
     const planches = list.map(b => {
       const key = b.type + b.grp; cnt[key] = (cnt[key] || 0) + 1;
@@ -232,7 +243,7 @@ const Compose = (() => {
     /* Terrain imposé et trop petit : on réduit les quantités (recherche dichotomique) pour que tout tienne */
     const run = mode => {
       let best = run1(mode, 1);
-      if (opts.grow && opts.largeur && opts.longueur && soilCrops.length && best.hors === 0) {
+      if (opts.grow && !(opts.part < 1) && opts.largeur && opts.longueur && soilCrops.length && best.hors === 0) {
         for (const sc of [4, 3, 2.5, 2, 1.6, 1.3]) { const t = run1(mode, sc); if (t.hors === 0) { best = t; break; } }
       }
       if (!(opts.largeur && opts.longueur) || opts.adapter === false || best.hors === 0) return best;

@@ -185,3 +185,7 @@ Dans « Composer mon jardin », choisissez : 🌾 autonome (nourrir la famille t
 
 ## Dimensions et allées à la création
 « Composer mon jardin » demande les dimensions du terrain et la largeur des allées (30 à 200 cm) ; planches et plan s’adaptent.
+
+Le choix autonome / plaisir existe aussi dans « Jardin type » ; le bilan de production est affiché dans les alertes.
+
+Départ en cours d’année : les planches dont les cultures tombent l’année suivante reçoivent aussi des cultures d’arrière-saison (plus de carrés vides la première année).

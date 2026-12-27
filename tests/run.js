@@ -249,6 +249,18 @@ ok(X.MED_PRIO.length >= 55 && X.MED_PRIO.every(id => X.Logic.byId(id)), 'priorit
   const r = X.Compose.build(['tomate', 'carotte'], 5, Object.assign({ allee: 1 }, b)); ok(r.garden.allee === 1, 'allée 1 m appliquée au jardin composé');
   ok(X.Views.gardenForm({}).includes('name="allee"'), 'formulaire : largeur des allées'); }
 
+// --- Plaisir : pas d'agrandissement automatique + bilan
+{ const t = { forme: 'rect', largeur: 30, longueur: 40 };
+  const a = X.Auto.compose(['potager'], t, 5, [], Object.assign({ part: 1, nom: 'a', year: 2027, adapter: true }, t)).r, f = X.Auto.compose(['potager'], t, 5, [], Object.assign({ part: 0.3, nom: 'f', year: 2027, adapter: true }, t)).r;
+  const sum = r => Object.values(X.Alertes.comptes(r.garden)).reduce((x, y) => x + y, 0);
+  ok(sum(f) < sum(a) * 0.7, 'plaisir sur terrain imposé : moins de plants que l\u2019autonome (' + sum(f) + ' vs ' + sum(a) + ')');
+  ok(a.alertes.some(x => /Bilan légumes/.test(x.texte)), 'bilan de production dans les alertes');
+  ok(X.Views.planTypeForm().includes('value="frais"'), 'jardin type : choix plaisir'); }
+
+{ const t = { forme: 'rect', largeur: 10, longueur: 12 }; for (const mo of [1, 6, 10]) { const r = X.Compose.build(X.GTYPES.potager.crops, 3, Object.assign({ part: 0.3, nom: 'f', year: 2027, adapter: true, mode: 'carres', debut: { year: 2027, month: mo } }, t));
+  const vide = r.garden.planches.filter(b => !b.cultures.some(c => X.Layout.yearOf(c) === 2027)).length;
+  const warns = r.garden.planches.filter(b => X.Layout.compute(b, 2027).warn.some(w => /voisinage/.test(w))).length;
+  ok(vide === 0, 'départ en mois ' + mo + ' : aucun carré vide la première année (' + vide + ')'); ok(warns === 0, 'départ en mois ' + mo + ' : pas d\u2019avertissement de place (' + warns + ')'); } }
 // --- Formulaire nouvelle planche : choix du type
 { const h = X.Views.bedForm('g1'); ok(h.includes('name="type"') && h.includes('value="carre"') && h.includes('value="butte"') && h.includes('value="spirale"') && h.includes('value="autre"'), 'nouvelle planche : choix planche / carré / butte / autre'); }
 

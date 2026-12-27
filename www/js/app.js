@@ -292,24 +292,25 @@
     }
     return out;
   }
-  function creerJardinType(n, saveFoyer, types) {
+  function creerJardinType(n, saveFoyer, types, objectif) {
     const st = Store.get(); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     types = (types && types.length ? types : ['potager']);
-    const grp = Logic.parGroupe(n);
+    const part = objectif === 'frais' ? 0.3 : 1, nF = part < 1 ? Math.max(1, Math.round(n * 0.4)) : n;
+    const grp = Logic.parGroupe(n); if (part < 1) for (const k of ['A', 'B', 'C', 'D']) if (grp[k]) grp[k].surface *= part;
     const planches = !types.includes('potager') ? [] : ['A', 'B', 'C', 'D'].map(k => {
       const area = Math.max(2, grp[k].surface), total0 = grp.A.surface + grp.B.surface + grp.C.surface + grp.D.surface, side0 = Math.max(6, Math.ceil(Math.sqrt(total0 * 1.4)));
       const w = Math.min(side0, Math.max(1.2, Math.round(Math.sqrt(area) * 10) / 10));
       return { id: Store.uid(), nom: `Zone ${k} · ${GROUPES_NOMS[k]}`, largeur: w, longueur: Math.round(area / w * 10) / 10, zone: k, zoneAn: new Date().getFullYear(),
         note: 'Cultures de cette zone : ' + grp[k].crops.map(c => c.nom).join(', ') + '.', cultures: [] };
     });
-    const modules = vergerEtSerres(n, types);
+    const modules = vergerEtSerres(nF, types);
     const total = planches.concat(modules).reduce((s, b) => s + (b.largeur + 0.5) * (b.longueur + 0.5), 0);
     const side = Math.max(6, Math.ceil(Math.sqrt(total * (modules.length ? 1.8 : 1.4))));
     const lab = types.length === 3 ? 'Jardin familial complet' : types.length === 1 ? ({ potager: 'Potager familial', verger: 'Verger familial', serres: 'Serres familiales' })[types[0]] : types.map(t => ({ potager: 'Potager', verger: 'Verger', serres: 'Serres' })[t]).join(' + ');
     const g = { id: Store.uid(), nom: `${lab} (${n} pers.)`, largeur: side, longueur: side, allee: 0.5, planches, modules };
     if (saveFoyer) st.settings.foyer = n;
     st.jardins.push(g); Store.save(); UI.gardenId = g.id; UI.tab = 'garden'; UI.gardenSub = types.length === 1 && types[0] === 'verger' ? 'verger' : types.length === 1 && types[0] === 'serres' ? 'serres' : 'potager'; closeSheet(); render();
-    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}.`);
+    toast(`${lab} créé pour ${n} personne${n > 1 ? 's' : ''}${part < 1 ? ' (jardin plaisir)' : ''}.`);
   }
 
   document.addEventListener('click', e => {
@@ -465,7 +466,7 @@
         if (res.error) { toast(res.error); break; }
         closeSheet(); render(true); toast(res.crop.nom + ' ajouté : fiche, taille, entretien et multiplication créés.'); break;
       }
-      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt')); break; }
+      case 'plantype': { creerJardinType(fd.get('n'), fd.get('save') === 'on', fd.getAll('gt'), fd.get('objectif')); break; }
       case 'planting': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); const b = g && g.planches.find(x => x.id === fd.get('bid')); const c = Logic.byId(fd.get('crop'));
         const date = String(fd.get('date'));
