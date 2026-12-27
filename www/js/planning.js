@@ -93,7 +93,38 @@ Object.assign(Views, {
   },
   planningSheet(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '<p>Jardin introuvable.</p>';
-    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn" data-act="germ-guide">🌱 Guide germination</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
+    return `<div class="btn-row"><button class="btn primary" data-act="print-planning" data-gid="${esc(gid)}">🖨️ Imprimer</button><button class="btn primary" data-act="print-planning-rv" data-gid="${esc(gid)}">📄 Recto-verso A4</button><button class="btn" data-act="germ-guide">🌱 Guide germination</button><button class="btn" data-act="sheet-close">Fermer</button></div><h1>📋 Planning : ${esc(g.nom)}</h1>${Views.planning(g)}`;
+  },
+  /** Planning A4 recto-verso : recto = fabrication du jardin + semis, verso = plantations + récoltes (une page par face, plusieurs feuilles si besoin). */
+  printPlanningRV(gid) {
+    const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';
+    const all = Planning.items(g);
+    const RECTO = ['creation', 'germination', 'semis', 'engrais'], VERSO = ['plantation', 'recolte'], MAXR = 44;
+    const lieu = t => { const d = String(t.detail || '').split(' · ')[0]; return d.length <= 26 && !/[.:;]/.test(d) ? d : ''; };
+    const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    /* découpe en pages : un titre de mois compte pour une ligne */
+    const pagesOf = list => {
+      const pages = []; let cur = [], n = 0, mois = '';
+      for (const t of list) {
+        const k = `${t.date.getFullYear()}-${t.date.getMonth()}`; const head = k !== mois ? 1 : 0;
+        if (n + 1 + head > MAXR) { pages.push(cur); cur = []; n = 0; mois = ''; }
+        const h2 = k !== mois ? 1 : 0; if (h2) { cur.push({ head: `${MOIS_NOMS[t.date.getMonth()]} ${t.date.getFullYear()}` }); n++; mois = k; }
+        cur.push(t); n++;
+      }
+      if (cur.length) pages.push(cur); return pages;
+    };
+    const rows = page => `<table class="plrv"><tbody>${page.map(t => t.head ? `<tr class="pm"><td colspan="4">${esc(t.head)}</td></tr>` : `<tr><td class="c">☐</td><td class="d">${fmt(t.date)}</td><td>${esc(t.title)}</td><td class="l">${esc(lieu(t))}</td></tr>`).join('')}</tbody></table>`;
+    const R = pagesOf(all.filter(t => RECTO.includes(t.kind))), V = pagesOf(all.filter(t => VERSO.includes(t.kind)));
+    const nb = Math.max(1, R.length, V.length);
+    const pl = (g.planches || []).filter(b => b.type !== 'carre').length, ca = (g.planches || []).filter(b => b.type === 'carre').length, mo = (g.modules || []).length;
+    const resume = `${g.largeur || '?'} × ${g.longueur || '?'} m · ${[pl ? pl + ' planche' + (pl > 1 ? 's' : '') : '', ca ? ca + ' carré' + (ca > 1 ? 's' : '') : '', mo ? mo + ' structure' + (mo > 1 ? 's' : '') : ''].filter(Boolean).join(', ') || 'aucune planche'} · allées ${Math.round((g.allee || 0.5) * 100)} cm${g.debut ? ' · départ ' + Planning.moisAnnee(g.debut.year, g.debut.month) : ''}`;
+    let out = '';
+    for (let i = 0; i < nb; i++) {
+      const tag = nb > 1 ? ` (feuille ${i + 1}/${nb})` : '';
+      out += `<div class="sheet-page pl-page"><h1>🧱 Planning : ${esc(g.nom)}</h1><p class="small muted">${esc(resume)}</p><h2>RECTO · Fabrication du jardin et semis${tag}</h2>${R[i] ? rows(R[i]) : '<p class="muted small">Rien à noter sur cette face.</p>'}<p class="small muted pl-foot">Imprimer en recto-verso (retournement sur le bord long). Au dos : plantations et récoltes.</p></div>`;
+      out += `<div class="sheet-page pl-page"><h1>🌿 Planning : ${esc(g.nom)}</h1><p class="small muted">${esc(resume)}</p><h2>VERSO · Plantations et récoltes${tag}</h2>${V[i] ? rows(V[i]) : '<p class="muted small">Rien à noter sur cette face.</p>'}<p class="small muted pl-foot">Récolte : date de première récolte estimée.</p></div>`;
+    }
+    return out;
   },
   printPlanning(gid) {
     const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';

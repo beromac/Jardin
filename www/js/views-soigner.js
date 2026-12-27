@@ -1,4 +1,5 @@
 /* Me soigner : implantation des plantes médicinales ajoutées, schéma de préparation, guide dans Jardiner au naturel. */
+Object.assign(IMPL, FICHES_IMPL);
 Object.assign(IMPL, {
   guimauve: { d: 'poquet', p: 60, r: 60 }, plantain: { d: 'rang', p: 25, r: 30 },
   echinacee: { d: 'poquet', p: 40, r: 40 }, achillee: { d: 'poquet', p: 40, r: 40 }
@@ -28,7 +29,26 @@ Schemas.soinPrepa2d = () => {
 };
 
 Object.assign(Views, {
-  soignerGuide() {
+  fichesList(UI) {
+    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = norm(UI.fq), cl = UI.fcl || 'all';
+    const list = FICHES_PLANTES.filter(f => (cl === 'all' || f.cl === cl) && (!q || norm(f.nom + ' ' + f.latin + ' ' + f.soins + ' ' + f.compo).includes(q)));
+    if (!list.length) return '<p class="muted small">Aucune plante ne correspond.</p>';
+    return `<p class="muted small">${list.length} fiche${list.length > 1 ? 's' : ''}</p>` + list.map(f => {
+      const c = f.crop && Logic.byId(f.crop), em = c ? c.emoji : '🌿';
+      return `<details><summary>${em} ${esc(f.nom)} <span class="muted small">· ${esc(f.latin)} · ${esc(FICHES_CL[f.cl] || '')}</span></summary>
+        <p class="small"><b>Culture :</b> ${esc(f.culture)}</p><p class="small"><b>Reproduction :</b> ${esc(f.repro)}</p>
+        <p class="small"><b>Récolte :</b> ${esc(f.recolte)}</p><p class="small"><b>Conservation :</b> ${esc(f.conserv)}</p>
+        <p class="small"><b>Composition principale :</b> ${esc(f.compo)}</p><p class="small"><b>Soins et utilisation :</b> ${esc(f.soins)}</p>
+        <p class="small"><b>⚠️ Précautions :</b> ${esc(f.precautions)}</p>
+        ${c && ['jardin', 'pot', 'arbuste', 'fruitier'].includes(f.cl) ? `<div class="btn-row"><button class="btn small" data-act="fiche" data-id="${esc(c.id)}">📗 Fiche de culture</button></div>` : ''}</details>`;
+    }).join('');
+  },
+  fichesBlock(UI) {
+    const chips = [['all', 'Toutes']].concat(Object.entries(FICHES_CL)).map(([v, l]) => `<span class="chip ${(UI.fcl || 'all') === v ? 'active' : ''}" data-act="fiche-cl" data-v="${v}">${l}</span>`).join('');
+    return `<h3>📚 Toutes les fiches (${FICHES_PLANTES.length} plantes)</h3><p class="muted small">Cherchez une plante, une indication (digestion, toux…) ou un composant.</p>
+      <input data-bind="fq" type="search" placeholder="Rechercher une plante…" value="${esc(UI.fq || '')}"><div class="chips">${chips}</div><div class="card" id="fiches-list">${Views.fichesList(UI)}</div>`;
+  },
+  soignerGuide(UI) {
     const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
     const tbl = (head, rows) => `<div class="cal-wrap"><table class="cal" style="min-width:0"><thead><tr>${head.map(h => `<th style="text-align:left">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="text-align:left">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     const plants = SOIN_PLANTES.map(t => {
@@ -56,6 +76,7 @@ Object.assign(Views, {
       <h3>🫙 Les préparations</h3><div class="card">${prepas}</div>
       <div class="card">${Schemas.soinPrepa2d()}</div>
       <h3>📖 Recettes</h3><div class="card">${recettes}</div>
+      ${UI ? Views.fichesBlock(UI) : ''}
       <p class="muted small">Ce guide rassemble des usages traditionnels pour des petits maux. Il ne remplace pas l’avis d’un médecin ou d’un pharmacien ; en cas de doute, de symptômes qui durent ou d’urgence, appelez le 15 ou le 112.</p>`;
   }
 });
