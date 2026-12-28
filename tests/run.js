@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { NOTICES, Notice, FinCulture, RotAuto, Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { Botanique, BOTA_DATA, NOTICES, Notice, FinCulture, RotAuto, Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -626,3 +626,12 @@ console.log('✓ Tous les tests passent');
     ok(X.Views.printFab(id).includes('Notice de montage'), 'impression notice ' + id); });
   const fs = X.FAB.find(f => f.id === 'four-solaire'); ok(fs && fs.materiel.length && fs.etapes.length >= 5 && X.FAB_SCHEMAS['four-solaire'].every(([, k]) => X.Schemas[k]().includes('<svg')), 'four solaire');
 }
+
+/* Planches botaniques : une par plante médicinale */
+{ ok(X.FICHES_PLANTES.every(fi => X.BOTA_DATA[fi.id]), 'chaque fiche a un descripteur botanique');
+  X.FICHES_PLANTES.forEach(fi => { const s = X.Botanique.svg(fi.id); ok(s.includes('<svg') && !s.includes('NaN') && !s.includes('undefined') && s.includes('4. feuille'), 'planche ' + fi.id); });
+  ok(X.Views.fichesList({}).includes('data-bota="menthe-poivree"'), 'fiche : emplacement du dessin'); }
+{ const nm = (n, id) => ok(X.Botanique.svg(n).includes('aria-label="Planche botanique : ' + X.FICHES_PLANTES.find(f => f.id === id).nom), 'planche par nom ' + n);
+  X.SOIN_PLANTES.forEach(p => ok(X.Botanique.svg(p.nom).includes('<svg'), 'planche me soigner ' + p.nom));
+  nm('Thym', 'thym'); nm('Souci (calendula)', 'souci-officinal'); nm('Romarin', 'romarin'); nm('Mélisse', 'melisse'); }
+{ ok(X.Botanique.commons('Mentha x piperita').includes('commons.wikimedia.org') && X.Botanique.commons('Mentha x piperita').includes('Mentha%20x%20piperita'), 'lien photos Commons'); }

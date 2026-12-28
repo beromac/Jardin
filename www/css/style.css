@@ -240,3 +240,9 @@ label.check input { width: auto; margin-top: 3px; }
 .nchip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 10px; background: #e3f2fd; color: #0d47a1; font-weight: 700; font-size: .85rem; }
 .nwarn { background: #fff3e0; border-radius: 6px; padding: 4px 8px; font-size: .85rem; margin: 4px 0; } .nok { color: #2e7d32; font-weight: 600; font-size: .9rem; margin: 4px 0; }
 .nfin { border-color: #2e7d32; }
+/* planches botaniques */
+.bota-wrap { text-align: center; margin: 6px 0; }
+.bota-wrap:empty { display: none; }
+.bota-wrap svg.bota { width: 100%; max-width: 300px; height: auto; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+
+.bota-photo { margin-top: 6px; } .bota-ph { margin: 0; } .bota-ph img { width: 100%; max-width: 300px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }

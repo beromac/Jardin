@@ -36,7 +36,7 @@ Object.assign(Views, {
     return `<p class="muted small">${list.length} fiche${list.length > 1 ? 's' : ''}</p>` + list.map(f => {
       const c = f.crop && Logic.byId(f.crop), em = c ? c.emoji : '🌿';
       return `<details><summary>${em} ${esc(f.nom)} <span class="muted small">· ${esc(f.latin)} · ${esc(FICHES_CL[f.cl] || '')}</span></summary>
-        <p class="small"><b>Culture :</b> ${esc(f.culture)}</p><p class="small"><b>Reproduction :</b> ${esc(f.repro)}</p>
+        <div class="bota-wrap" data-bota="${esc(f.id)}"></div><p class="small"><b>Culture :</b> ${esc(f.culture)}</p><p class="small"><b>Reproduction :</b> ${esc(f.repro)}</p>
         <p class="small"><b>Récolte :</b> ${esc(f.recolte)}</p><p class="small"><b>Conservation :</b> ${esc(f.conserv)}</p>
         <p class="small"><b>Composition principale :</b> ${esc(f.compo)}</p><p class="small"><b>Soins et utilisation :</b> ${esc(f.soins)}</p>
         <p class="small"><b>⚠️ Précautions :</b> ${esc(f.precautions)}</p>
@@ -55,6 +55,7 @@ Object.assign(Views, {
       const c = Logic.byId(t.id);
       const mois = c && c.re && c.re.length ? c.re.map(m => MOIS_NOMS[m - 1].slice(0, 3)).join(', ') : '';
       return `<details><summary>${t.emoji} ${esc(t.nom)}</summary>
+        <div class="bota-wrap" data-bota="${esc(t.nom)}"></div>
         <p class="small"><b>Partie utilisée :</b> ${esc(t.partie)}</p>
         <p class="small"><b>Pour quoi (usage traditionnel) :</b> ${esc(t.usages)}</p>
         <p class="small"><b>Comment récolter :</b> ${esc(t.recolte)}${mois ? ` <span class="muted">(période au jardin : ${esc(mois)})</span>` : ''}</p>
