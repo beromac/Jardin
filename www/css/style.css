@@ -223,3 +223,20 @@ label.check input { width: auto; margin-top: 3px; }
 .plrv td.l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
 .etq-lieu { text-align: center; font-weight: 600; margin-bottom: 1mm; color: #33691e; }
 .matgrp { break-inside: avoid; margin-bottom: 6px; } .matl { margin: 2px 0 6px 0; padding-left: 0; list-style: none; font-size: 12px; } .matl li { margin: 1px 0; }
+/* notices de montage */
+.notice { margin-top: 14px; border-top: 3px solid #1565c0; padding-top: 6px; }
+.nmeta { font-weight: 700; }
+.nparts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.npart, .nh { border: 1.5px solid #222; border-radius: 8px; padding: 4px 6px; background: #fff; text-align: center; break-inside: avoid; }
+.npart svg { width: 100%; height: auto; }
+.nletter { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: #1565c0; color: #fff; font-weight: 700; text-align: center; }
+.nhard { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.nico { font-size: 1.5rem; margin-right: 4px; }
+.ntools { display: flex; flex-wrap: wrap; gap: 6px; }
+.ntool { border: 1.5px solid #222; border-radius: 16px; padding: 3px 10px; background: #fff; font-size: .85rem; }
+.nstep { display: flex; gap: 8px; margin: 12px 0; padding: 8px; border: 2px solid #222; border-radius: 10px; background: #fff; break-inside: avoid; }
+.nnum { flex: 0 0 34px; height: 34px; line-height: 34px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; font-size: 1.2rem; text-align: center; }
+.nbody { flex: 1; min-width: 0; } .nbody h3 { margin: 0 0 4px; } .nbody svg { width: 100%; height: auto; background: #fff; border-radius: 6px; }
+.nchip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 10px; background: #e3f2fd; color: #0d47a1; font-weight: 700; font-size: .85rem; }
+.nwarn { background: #fff3e0; border-radius: 6px; padding: 4px 8px; font-size: .85rem; margin: 4px 0; } .nok { color: #2e7d32; font-weight: 600; font-size: .9rem; margin: 4px 0; }
+.nfin { border-color: #2e7d32; }

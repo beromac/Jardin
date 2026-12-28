@@ -217,3 +217,8 @@ Mon jardin : en passant à une année sans culture, bouton « 🔄 Générer 20x
 
 ## Fin de culture
 À la fin de la dernière culture de légumes d’une planche : engrais vert si la saison le permet (choisi selon la rotation), sinon compost/fumier + paillage. Tâches dans le planning et les alertes du jour ; bouton pour ajouter l’engrais vert à la planche.
+
+## Notices de montage pas à pas + four solaire
+- `notices.js` (moteur de dessin isométrique) et `notices-data.js` (contenu) : pièces à l'échelle avec lettres, quincaillerie, outils, puis une étape par schéma (en couleur : ajouté à l'étape ; en gris : déjà monté). Ajoutées à la fiche et à l'impression de : carré surélevé, composteur 3 bacs, four solaire, hôtel à insectes, nichoir mésange, châssis froid, tipi (et donc à l'onglet Matériel).
+- Nouveau plan « Four solaire » (caisse isolée, bac noir, double vitrage, réflecteur) avec schéma 3D et coupe. Températures indicatives.
+- `notices-data2.js` : notices pas à pas pour les nichoirs et abris (nichoir semi-ouvert, nid d'hirondelle, gîte à chauves-souris, abri à hérisson, gîte à coccinelles, abri à crapaud) et les structures du jardin (tunnel maraîcher, espalier, butte en lasagne, pyramide et totem à fraisiers, lombricomposteur, spirale aromatique, séchoir solaire).
