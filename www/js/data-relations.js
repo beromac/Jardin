@@ -2,6 +2,7 @@
    Une seule source de vérité : les listes ci-dessous ; les relations sont symétriques.
    Chaque ligne : 'plante: voisin1,voisin2,…' (identifiants des fiches). */
 const REL_BONS = [
+  'rosier: ail,ciboulette,lavande,souci,capucine', 'tulipe: myosotis,pensee,muscari,narcisse', 'dahlia: capucine,souci,oeillet-inde', 'pois-de-senteur: tournesol,capucine,souci', 'cosmos: tomate,courgette,haricot-vert', 'alysse: tomate,chou-pomme,salade', 'zinnia: tomate,aubergine,poivron',
   'tomate: basilic,oeillet-inde,carotte,persil,ail,ciboulette,oignon,poireau,celeri-rave,salade,capucine,souci,bourrache,origan,estragon',
   'carotte: poireau,oignon,ail,echalote,ciboulette,radis,salade,petit-pois,aromatiques-vivaces,coriandre,cerfeuil',
   'poireau: celeri-rave,fraisier,salade,mache,panais',

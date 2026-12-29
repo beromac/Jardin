@@ -228,3 +228,15 @@ Mon jardin : en passant à une année sans culture, bouton « 🔄 Générer 20x
 - Chaque planche : plante entière avec racines et feuille détachée, puis 4 cartouches (fleur, détail de la fleur ou coupe, fruit/graine/racine, feuille).
 - Les dessins sont schématiques (port, forme des feuilles, type et couleur de la fleur, type de fruit) : ils aident à reconnaître le type de plante, ils ne remplacent pas une flore ni l'avis d'un spécialiste avant cueillette.
 - Sous chaque dessin, la vraie photo de la plante est chargée en ligne (miniature de l'article Wikipédia, mémorisée ensuite sur l'appareil) avec lien vers la source et la licence ; hors ligne, il reste le dessin et un lien « Voir des photos » (Wikimedia Commons). L'article trouvé est une recherche sur le nom latin : à vérifier.
+
+## Jardin fleuri
+30 fleurs d'ornement (`www/js/data-fleurs.js`) : bulbes (tulipe, narcisse, jacinthe, crocus, muscari, allium, lys, glaïeul, dahlia, iris), annuelles (cosmos, zinnia, pois de senteur, pensée, coquelicot, bleuet…), vivaces et arbustes (rosier, pivoine, rudbeckia, hortensia…). Filtre « 🌷 Fleurs » dans les fiches, groupe « Jardin fleuri » dans Composer mon jardin (massifs sur planches dédiées), calendrier de plantation/floraison, avertissement toxicité.
+
+## Collecteurs d'eau de pluie
+Plans + notices pas à pas, avec liste « à acheter » et prix indicatifs : baril 200 L, cuve IBC 1000 L, batterie de cuves, récupérateur sur gouttière (kit), citerne enterrée. Calcul : 1 mm de pluie sur 1 m² de toit = 1 litre. (`www/js/notices-data3.js`)
+
+## Placement des cultures, économies d'eau, goutte-à-goutte par gravité, tunnel végétal
+- **Intercalé** : basilic, œillet d'Inde, capucine… sont placés entre les pieds de la culture voisine (tomates…) au lieu du bord de planche ; réglable culture par culture (disposition « Intercalé » ou « En bordure »).
+- **Centré** : une culture trop volumineuse pour sa zone (courgette dans un carré de 1,2 m) est placée au centre, compagnes en cercle autour.
+- **Paillage et économies d'eau** par planche (écran 💧 Arrosage), selon les cultures.
+- Plans + notices : **Goutte-à-goutte par gravité** (sans eau courante) et **Tunnel végétal** (`notices-data4.js`).

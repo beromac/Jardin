@@ -928,6 +928,56 @@ CROPS.push(
 
 </script>
   <script>
+/* Jardin fleuri : fleurs d'ornement (bulbes, annuelles, vivaces, arbustes). Cat. « compagne » avec deco:true
+   (aucune récolte : kg = 0). Mois : sa = semis abrité, st = semis en place, pl = plantation, re = floraison. */
+const FLEURS_IMPL = {};
+(function () {
+  /* [id, nom, emoji, famille, sa, st, pl, floraison, joursAvantFleur, espacement(cm), profondeur, soleil, eau, impl{d,p,r}, conseil, toxique] */
+  const L = [
+    ['tulipe', 'Tulipe', '🌷', 'Liliacées', [], [], [10, 11], [3, 4, 5], 150, '10 cm', '12-15 cm (2 à 3 fois la hauteur du bulbe)', 'Soleil ou mi-ombre, sol drainé (pourrit si détrempé).', 10, { d: 'quinconce', p: 12, r: 12 }, 'Planter en groupes de 7 à 10 bulbes, pointe en haut. Laisser le feuillage jaunir avant de couper pour nourrir le bulbe. Arracher et ranger au sec en été si l’hiver est très humide. Bonne au pied des arbres fruitiers.', 1],
+    ['narcisse', 'Narcisse / jonquille', '🌼', 'Amaryllidacées', [], [], [9, 10, 11], [3, 4], 150, '10 cm', '10-15 cm', 'Soleil ou mi-ombre, tous sols non détrempés.', 10, { d: 'quinconce', p: 12, r: 12 }, 'Se naturalise et se multiplie seul. Les rongeurs les évitent : bonne protection autour des tulipes. Ne pas couper le feuillage avant 6 semaines après la floraison.', 1],
+    ['jacinthe', 'Jacinthe', '💐', 'Asparagacées', [], [], [10, 11], [3, 4], 150, '12 cm', '10-12 cm', 'Soleil, sol drainé.', 10, { d: 'quinconce', p: 12, r: 15 }, 'Parfum puissant. Le contact du bulbe peut irriter la peau : gants conseillés.', 1],
+    ['crocus', 'Crocus', '💜', 'Iridacées', [], [], [9, 10], [2, 3], 150, '6 cm', '8 cm', 'Soleil, pelouse ou rocaille.', 8, { d: 'quinconce', p: 8, r: 8 }, 'Première nourriture des abeilles en fin d’hiver. À planter en pelouse ou au pied des fruitiers. Ne pas confondre avec le colchique, toxique.', 0],
+    ['muscari', 'Muscari', '🔵', 'Asparagacées', [], [], [9, 10, 11], [3, 4, 5], 150, '8 cm', '8 cm', 'Soleil ou mi-ombre.', 8, { d: 'quinconce', p: 8, r: 8 }, 'Très rustique, se ressème. Beau tapis bleu sous les arbres et entre les tulipes.', 0],
+    ['allium-deco', 'Ail d’ornement (allium)', '🟣', 'Amaryllidacées', [], [], [9, 10, 11], [5, 6], 200, '20 cm', '10-15 cm', 'Plein soleil, sol drainé.', 8, { d: 'poquet', p: 20, r: 25 }, 'Boules violettes qui attirent les pollinisateurs ; l’odeur éloigne pucerons et rongeurs. Bon voisin des rosiers.', 0],
+    ['lys', 'Lys', '🌸', 'Liliacées', [], [], [10, 11, 2, 3], [6, 7, 8], 120, '25 cm', '15-20 cm', 'Tête au soleil, pied à l’ombre, sol drainé.', 12, { d: 'poquet', p: 25, r: 30 }, 'Surveiller le criocère (petit coléoptère rouge) : le ramasser à la main. Très toxique pour les chats.', 1],
+    ['glaieul', 'Glaïeul', '🌺', 'Iridacées', [], [], [4, 5], [7, 8, 9], 90, '15 cm', '10-12 cm', 'Plein soleil, tuteurer.', 12, { d: 'rang', p: 15, r: 30 }, 'Plantations échelonnées toutes les 2 semaines d’avril à juin pour fleurir tout l’été. Arracher les bulbes à l’automne et les garder au sec hors gel. Excellent en fleur coupée.', 0],
+    ['dahlia', 'Dahlia', '🌸', 'Astéracées', [], [], [4, 5], [7, 8, 9, 10], 100, '60 cm', '10 cm', 'Plein soleil, sol riche et frais.', 25, { d: 'poquet', p: 60, r: 70 }, 'Tuteurer à la plantation. Pincer la tige principale pour ramifier. Pailler contre limaces. Arracher les tubercules après les premières gelées et les garder à l’abri du gel dans du sable sec. Pétales de certaines variétés comestibles.', 0],
+    ['iris', 'Iris des jardins', '💜', 'Iridacées', [], [], [7, 8, 9], [5, 6], 300, '40 cm', 'Rhizome à fleur de terre', 'Plein soleil, sol drainé, rhizome non enterré.', 8, { d: 'rang', p: 40, r: 40 }, 'Diviser les touffes tous les 3 à 4 ans après la floraison. Ne jamais enterrer le rhizome.', 1],
+    ['cosmos', 'Cosmos', '🌸', 'Astéracées', [3, 4], [5], [5, 6], [7, 8, 9, 10], 80, '40 cm', '0,5 cm', 'Plein soleil, sol pauvre.', 12, { d: 'quinconce', p: 40, r: 40 }, 'Facile et généreux : plus on cueille, plus il fleurit. Attire syrphes et abeilles. Idéal pour boucher les vides du potager.', 0],
+    ['zinnia', 'Zinnia', '🌺', 'Astéracées', [4], [5], [5, 6], [7, 8, 9, 10], 75, '30 cm', '1 cm', 'Plein soleil, abri du vent.', 12, { d: 'quinconce', p: 30, r: 30 }, 'Ne supporte pas le gel : planter après les Saints de Glace. Superbe fleur coupée et plante à papillons.', 0],
+    ['pois-de-senteur', 'Pois de senteur', '🌸', 'Fabacées', [], [3, 4, 10], [], [6, 7, 8], 90, '15 cm', '2 cm', 'Soleil ou mi-ombre, sol frais, riche.', 15, { d: 'palissade', p: 15, r: 60, f2: true }, 'Grimpant sur treillis, grille ou tipi : cueillir souvent pour prolonger la floraison. Graines toxiques, ne pas les laisser aux enfants. Fixe l’azote.', 1],
+    ['pensee', 'Pensée / violette', '🏵️', 'Violacées', [6, 7], [6, 7], [9, 10, 3], [10, 11, 2, 3, 4, 5], 120, '20 cm', '0,5 cm', 'Mi-ombre, sol frais.', 15, { d: 'bordure', p: 20, r: 0 }, 'Fleurit de l’automne au printemps : couvre les carrés vides en hiver. Fleurs comestibles (salades, desserts).', 0],
+    ['myosotis', 'Myosotis', '🔹', 'Boraginacées', [], [6, 7], [9, 10], [4, 5], 270, '20 cm', '0,5 cm', 'Mi-ombre, sol frais.', 15, { d: 'bordure', p: 20, r: 0 }, 'Bisannuel qui se ressème seul. Joli sous les tulipes, nectar pour les insectes.', 0],
+    ['giroflee', 'Giroflée', '🌼', 'Brassicacées', [], [5, 6], [9, 10], [4, 5, 6], 300, '25 cm', '0,5 cm', 'Plein soleil, sol calcaire drainé.', 10, { d: 'bordure', p: 25, r: 0 }, 'Bisannuelle très parfumée. Même famille que les choux : ne pas la placer là où ils ont poussé l’an dernier.', 0],
+    ['nigelle', 'Nigelle de Damas', '💙', 'Renonculacées', [], [3, 4, 9], [], [6, 7, 8], 90, '20 cm', '0,5 cm', 'Soleil, tout sol.', 8, { d: 'volee', p: 15, r: 0 }, 'Se ressème seule. Capsules décoratives en bouquets secs. Bon compagnon des légumes (attire les syrphes).', 0],
+    ['coquelicot', 'Coquelicot', '🌺', 'Papavéracées', [], [3, 4, 9, 10], [], [5, 6, 7], 80, '15 cm', 'En surface', 'Plein soleil, sol pauvre.', 6, { d: 'volee', p: 15, r: 0 }, 'Se sème en surface sans recouvrir. Prairie fleurie facile pour abeilles. Ne se transplante pas.', 0],
+    ['bleuet', 'Bleuet (centaurée)', '💙', 'Astéracées', [], [3, 4, 9], [], [6, 7, 8], 90, '20 cm', '0,5 cm', 'Plein soleil.', 8, { d: 'volee', p: 20, r: 0 }, 'Fleurs bleues comestibles. Très mellifère, rustique, se ressème. Parfait dans un mélange fleuri.', 0],
+    ['alysse', 'Alysse odorante', '🤍', 'Brassicacées', [3], [4, 5], [5], [6, 7, 8, 9, 10], 60, '15 cm', 'En surface', 'Soleil.', 8, { d: 'bordure', p: 15, r: 0 }, 'Tapis parfumé au miel : attire syrphes et petits parasitoïdes. Superbe en bordure de planche ou au pied des tomates.', 0],
+    ['reine-marguerite', 'Reine-marguerite (aster)', '🌸', 'Astéracées', [3, 4], [5], [5, 6], [7, 8, 9], 100, '30 cm', '0,5 cm', 'Soleil, sol frais.', 12, { d: 'quinconce', p: 30, r: 30 }, 'Éviter de la replanter au même endroit plusieurs années (fusariose).', 0],
+    ['rosier', 'Rosier', '🌹', 'Rosacées', [], [], [11, 12, 1, 2, 3], [5, 6, 7, 8, 9, 10], 365, '100 cm', 'Point de greffe à 3 cm sous terre', 'Soleil, sol riche et frais.', 25, { d: 'poquet', p: 100, r: 120 }, 'Tailler en fin d’hiver. Ail, ciboulette et lavande plantés au pied limitent pucerons et maladies. Pétales de rose (non traitée) comestibles.', 0],
+    ['pivoine', 'Pivoine', '🌸', 'Paeoniacées', [], [], [9, 10, 11], [5, 6], 700, '100 cm', 'Bourgeons à 3 cm sous terre', 'Soleil, sol riche, frais et drainé.', 15, { d: 'poquet', p: 100, r: 100 }, 'Ne pas la déplacer : elle met 2 ans à refleurir. Planter trop profond empêche la floraison. Toxique si ingérée.', 1],
+    ['marguerite', 'Marguerite (leucanthème)', '🌼', 'Astéracées', [3, 4], [5, 6], [3, 4, 9, 10], [5, 6, 7, 8], 150, '35 cm', '0,5 cm', 'Soleil.', 10, { d: 'poquet', p: 35, r: 40 }, 'Vivace très rustique, refuge d’auxiliaires. Diviser les touffes tous les 3 ans.', 0],
+    ['rudbeckia', 'Rudbeckia', '🌻', 'Astéracées', [3, 4], [5, 6], [4, 5, 9, 10], [7, 8, 9, 10], 120, '40 cm', '0,5 cm', 'Soleil, tout sol.', 12, { d: 'poquet', p: 40, r: 40 }, 'Très résistante et mellifère. Laisser les têtes en hiver : graines pour les oiseaux.', 0],
+    ['phlox', 'Phlox paniculé', '🌸', 'Polémoniacées', [], [], [3, 4, 9, 10], [6, 7, 8, 9], 365, '50 cm', 'Au niveau du sol', 'Soleil ou mi-ombre, sol frais.', 15, { d: 'poquet', p: 50, r: 60 }, 'Parfumé. Aérer les touffes pour éviter l’oïdium (diviser tous les 3 ans).', 0],
+    ['delphinium', 'Delphinium / pied-d’alouette', '💙', 'Renonculacées', [3], [4, 5], [4, 5, 9], [6, 7], 400, '50 cm', 'Au niveau du sol', 'Soleil, sol riche et frais.', 15, { d: 'poquet', p: 50, r: 60 }, 'Tuteurer. Les limaces l’adorent : paillage et protection au printemps. Toute la plante est toxique.', 1],
+    ['hemerocalle', 'Hémérocalle', '🧡', 'Asphodélacées', [], [], [3, 4, 9, 10], [6, 7, 8], 365, '50 cm', 'Collet à 2 cm', 'Soleil ou mi-ombre, tous sols.', 12, { d: 'poquet', p: 50, r: 60 }, 'Quasi indestructible. Boutons floraux comestibles (goût proche du haricot). Toxique pour les chats.', 0],
+    ['hortensia', 'Hortensia', '💠', 'Hydrangéacées', [], [], [10, 11, 3, 4], [6, 7, 8, 9], 365, '150 cm', 'Motte à fleur de terre', 'Mi-ombre, sol frais, riche, plutôt acide.', 40, { d: 'poquet', p: 150, r: 150 }, 'Aime l’eau : arroser à la base en été et pailler. Tailler au printemps (juste au-dessus de la première paire de bourgeons). Toxique si ingéré.', 1],
+    ['geranium-vivace', 'Géranium vivace', '🌸', 'Géraniacées', [], [], [3, 4, 9, 10], [5, 6, 7, 8, 9], 365, '40 cm', 'Au niveau du sol', 'Soleil ou mi-ombre.', 10, { d: 'poquet', p: 40, r: 40 }, 'Couvre-sol sans entretien, étouffe les mauvaises herbes sous arbustes et fruitiers.', 0]
+  ];
+  for (const a of L) {
+    const [id, nom, emoji, famille, sa, st, pl, re, jP, esp, prof, sol, eau, impl, conseil, tox] = a;
+    const bulbe = pl.length && !sa.length && !st.length;
+    CROPS.push({ id, nom, emoji, cat: 'compagne', deco: true, type: 'fleur', famille, rot: 'D', sa, st, pl, re, jS: st.length ? 60 : 0, jP: pl.length && !st.length && !sa.length ? 200 : 60, fen: bulbe ? 45 : 90,
+      kg: 0, rend: 1, esp, prof, sol, eau, assoc: [], eviter: [],
+      suivi: [{ j: Math.min(jP, 60), a: bulbe ? 'Vérifier l’humidité du sol ; ne jamais arroser un bulbe en dormance.' : 'Supprimer les fleurs fanées pour relancer la floraison ; arroser au pied.' }],
+      parasites: [], conseil: conseil + (tox ? ' ⚠️ Plante toxique : à tenir hors de portée des jeunes enfants et des animaux.' : ''), conserv: 'Fleur coupée : cueillir le matin, tiges dans l’eau fraîche.' });
+    FLEURS_IMPL[id] = impl;
+  }
+})();
+
+</script>
+  <script>
 /* Plantes à tisanes et infusions : fiches de culture (ajoutées au catalogue) + récolte, séchage, préparation, recettes. */
 (() => {
   const base = { cat: 'aromatique', rot: 'D', assoc: [], eviter: [], parasites: [], suivi: [], tisane: true };
@@ -1863,6 +1913,7 @@ const MULTI_POUR = fruitId => MULTI.filter(m => m.pour.includes(fruitId));
    Une seule source de vérité : les listes ci-dessous ; les relations sont symétriques.
    Chaque ligne : 'plante: voisin1,voisin2,…' (identifiants des fiches). */
 const REL_BONS = [
+  'rosier: ail,ciboulette,lavande,souci,capucine', 'tulipe: myosotis,pensee,muscari,narcisse', 'dahlia: capucine,souci,oeillet-inde', 'pois-de-senteur: tournesol,capucine,souci', 'cosmos: tomate,courgette,haricot-vert', 'alysse: tomate,chou-pomme,salade', 'zinnia: tomate,aubergine,poivron',
   'tomate: basilic,oeillet-inde,carotte,persil,ail,ciboulette,oignon,poireau,celeri-rave,salade,capucine,souci,bourrache,origan,estragon',
   'carotte: poireau,oignon,ail,echalote,ciboulette,radis,salade,petit-pois,aromatiques-vivaces,coriandre,cerfeuil',
   'poireau: celeri-rave,fraisier,salade,mache,panais',
@@ -4185,7 +4236,50 @@ const Irrig = (() => {
     return s;
   }
 
-  return { MODES, OYAS, besoinBed, besoinCulture, recommend, modeOf, plan, planOya, planGoutte, planClassique, totaux, overlay, surface, r1 };
+
+  /* Paillage conseillé par culture : [matière, épaisseur, quand, remarque]. */
+  const PAIL = [
+    [['tomate', 'aubergine', 'poivron', 'patate-douce', 'concombre', 'courgette', 'courge', 'mais-doux', 'haricot-vert', 'haricot-sec'], 'Paille, foin non grainé ou tontes séchées', '8 à 10 cm', 'quand le sol est réchauffé (mi-mai à juin), après un bon arrosage', 'Éloigner la paille de 5 cm du pied pour éviter la pourriture du collet.'],
+    [['fraisier'], 'Paille (c’est l’origine du nom anglais « strawberry »)', '5 cm', 'au début de la floraison', 'Garde les fruits propres et évite le mildiou et les limaces collées au sol.'],
+    [['pomme-de-terre'], 'Paille ou tontes après buttage', '10 cm', 'dès que les fanes font 15 cm', 'Les tubercules ne verdissent pas sous un bon paillage.'],
+    [['chou-pomme', 'brocoli', 'chou-fleur', 'chou-kale', 'celeri-rave', 'blette', 'poireau', 'fenouil', 'topinambour', 'rhubarbe'], 'Tontes séchées, feuilles mortes ou paille', '5 à 8 cm', 'après la reprise des plants', 'Les choux gardent un sol frais et de petites mauvaises herbes.'],
+    [['salade', 'radis', 'epinard', 'mache', 'navet'], 'Paillis fin : compost, tontes très sèches, feuilles broyées', '2 à 3 cm', 'après la levée ou le repiquage', 'Couche fine : une couche épaisse héberge des limaces.'],
+    [['carotte', 'betterave', 'panais', 'endive'], 'Paillis fin de feuilles broyées ou de tontes séchées', '3 cm', 'seulement après la levée (plantules de 5 cm)', 'Ne pas pailler un semis : la graine ne lèverait pas sous la couche.'],
+    [['ail', 'oignon', 'echalote'], 'Paillis très léger (feuilles broyées)', '2 à 3 cm', 'au printemps, sol dégagé autour des bulbes', 'Trop de paillis garde l’humidité et fait pourrir les bulbes ; un binage suffit.'],
+    [['aromatiques-vivaces', 'lavande', 'origan', 'sarriette', 'estragon'], 'Pas de paille : graviers, pouzzolane ou sable grossier', '3 à 5 cm', 'à la plantation', 'Plantes de rocaille : elles craignent l’humidité au collet.'],
+    [['persil', 'ciboulette', 'basilic', 'coriandre', 'cerfeuil', 'aneth', 'menthe'], 'Tontes séchées ou paille fine', '3 à 5 cm', 'après la reprise', 'Pour le basilic, attendre que le sol soit bien chaud.'],
+    [['capucine', 'oeillet-inde', 'bourrache', 'souci', 'tournesol', 'consoude'], 'Tontes ou paille', '5 cm', 'à la plantation', 'Les fleurs compagnes se contentent d’un paillage léger.']
+  ];
+  const PAIL_DEF = ['Paille, tontes séchées ou feuilles mortes', '5 cm', 'après la levée ou la reprise', 'Garder le sol couvert toute l’année : un sol nu perd l’eau et se tasse.'];
+  function paillage(b) {
+    const out = [], seen = new Set();
+    for (const p of Layout.ofYear(b)) {
+      const c = Logic.byId(p.cropId); if (!c || seen.has(c.id)) continue; seen.add(c.id);
+      const row = PAIL.find(r => r[0].includes(c.id));
+      const [matiere, ep, quand, note] = row ? row.slice(1) : (c.deco ? ['Écorces ou copeaux (BRF) ou compost', '5 à 8 cm', 'à la plantation, hors bulbes en dormance', 'Paillage aussi utile pour les fleurs : moins d’arrosage et de désherbage.'] : PAIL_DEF);
+      out.push({ c, matiere, ep, quand, note, gourmande: GOURMANDES.includes(c.id) });
+    }
+    return out;
+  }
+  /* Autres gestes pour économiser l'eau, selon les cultures présentes. */
+  function economies(b) {
+    const cs = Layout.ofYear(b).map(p => Logic.byId(p.cropId)).filter(Boolean), t = [];
+    if (cs.some(c => GOURMANDES.includes(c.id))) t.push('Cultures gourmandes (tomate, courge, courgette…) : une cuvette de terre autour du pied retient l’eau, ou un oya / bouteille percée enterrée au pied.');
+    if (cs.some(c => DENSES.includes(c.id))) t.push('Cultures denses (salades, radis, carottes…) : arrosage fin au semis, puis espacé ; l’ombre de grands voisins (tomates, maïs) les protège l’été.');
+    t.push('Arroser tôt le matin (moins d’évaporation) et rarement mais copieusement : les racines descendent chercher l’eau.');
+    t.push('Biner = casser la croûte du sol : « un binage vaut deux arrosages ». Mulcher dès que le sol est humide.');
+    if (cs.some(c => c.cat === 'legume' && c.eau <= 5)) t.push('Associer des cultures hautes qui font de l’ombre (maïs, tournesol, tomates) aux cultures sensibles à la chaleur (salade, épinard).');
+    t.push('Récolter l’eau de pluie (cuve, baril) et garder l’eau de rinçage des légumes pour arroser.');
+    return t;
+  }
+  /* Goutte-à-goutte par gravité (sans eau courante) : hauteur de cuve → pression, longueur de ligne maximale. */
+  function gravite(b) {
+    const S = surface(b), p = plan(b, null, 'goutte');
+    const semaine = r1(besoinBed(b).lm2 * S * MODES.goutte.eco);
+    return { semaine, hauteur: 1, litresCuve: Math.max(200, Math.ceil(semaine / 100) * 100), note: 'Cuve surélevée d’au moins 1 m : environ 0,1 bar, suffisant avec des goutteurs autorégulants basse pression (0,2 à 0,5 bar) ou du tuyau poreux, sur des lignes de 10 à 15 m maximum.' };
+  }
+
+  return { paillage, economies, gravite, MODES, OYAS, besoinBed, besoinCulture, recommend, modeOf, plan, planOya, planGoutte, planClassique, totaux, overlay, surface, r1 };
 })();
 
 </script>
@@ -4202,6 +4296,8 @@ const DISPOS = {
   palissade: { nom: 'En palissade', emoji: '🪜', desc: 'Un treillis, des ficelles ou un grillage tendus entre deux poteaux : les plantes (tomates, concombres, pois) grimpent à la verticale et laissent passer la lumière.', p: 'Espacement sur la palissade (cm)', r: 'Distance entre palissades (cm)' },
   poquet:    { nom: 'En poquet ou en butte', emoji: '⛰️', desc: 'Une plante (ou un groupe) par petite butte de terre enrichie, bien espacée : courges, courgettes, rhubarbe, menthe en pot enterré.', p: 'Distance le long de la planche (cm)', r: 'Distance en travers (cm)' },
   volee:     { nom: 'À la volée (bande dense)', emoji: '✨', desc: 'Graines semées éparpillées en surface sur toute la zone : radis, mâche, engrais verts. Éclaircir si besoin.', p: 'Écart moyen entre plants (cm)', r: '' },
+  centre:    { nom: 'Centré dans la zone', emoji: '🎯', desc: 'Une seule plante, placée au milieu de la zone ou du carré (courgette, courge, rhubarbe…). Les plantes compagnes sont placées autour d’elle. Utile quand la zone est trop petite pour un poquet complet.', p: 'Espace libre autour (cm)', r: '' },
+  inter:     { nom: 'Intercalé entre les pieds', emoji: '🔁', desc: 'Les plantes compagnes (basilic, œillet d’Inde, capucine…) sont plantées entre les pieds de la culture voisine, au lieu d’être reléguées au bord : on gagne de la place et la protection est au plus près.', p: 'Espacement souhaité entre compagnes (cm)', r: '' },
   bordure:   { nom: 'En bordure', emoji: '🌼', desc: 'Une ligne de plantes compagnes (œillets d’Inde, capucines, soucis, lavande…) plantée le long du bord de la planche. Elle ne prend pas de place aux cultures.', p: 'Espacement sur la ligne (cm)', r: '' }
 };
 
@@ -4224,6 +4320,7 @@ const IMPL = {
   fraisier: { d: 'rang', p: 30, r: 40 }, framboisier: { d: 'rang', p: 50, r: 120 }, groseillier: { d: 'poquet', p: 150, r: 150 }, cassissier: { d: 'poquet', p: 150, r: 150 },
   myrtillier: { d: 'poquet', p: 120, r: 120 }
 };
+Object.assign(IMPL, typeof FLEURS_IMPL !== 'undefined' ? FLEURS_IMPL : {});
 
 const Layout = (() => {
   /* Année affichée : seules les cultures dont la date de semis ou de plantation tombe cette année-là sont dessinées. */
@@ -4234,6 +4331,7 @@ const Layout = (() => {
   const ofYear = (bed, y) => (bed.cultures || []).filter(p => !p.date || yearOf(p) === (Number(y) || annee));
   const byId = id => Logic.byId(id);
   const isFruit = c => c && typeof FRUITS !== 'undefined' && FRUITS.includes(c);
+  const isSide = d => d === 'bordure' || d === 'inter';
   const num = (v, d) => { const n = Number(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? n : d; };
 
   /* Réglages d'une culture : valeurs choisies par l'utilisateur, sinon valeurs par défaut de la plante. */
@@ -4286,6 +4384,8 @@ const Layout = (() => {
       let s = seed || 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
       for (let i = 0; i < draw; i++) pos.push({ along: a0 + 0.05 + rnd() * (len - 0.1), across: 0.05 + rnd() * (W - 0.1) });
       return { pos, count: Math.max(1, n), rows: 0, perRow: 0, extra: { dessines: draw } };
+    } else if (sp.d === 'centre') {
+      pos.push({ along: mid, across: cen, row: 0 });
     } else if (sp.d === 'bordure') {
       perRow = Math.max(1, Math.floor((len - 0.2 + 1e-6) / P) + 1); rows = 1;
       for (let i = 0; i < perRow; i++) pos.push({ along: a0 + len / 2 + (i - (perRow - 1) / 2) * P, across: 0.07 });
@@ -4304,7 +4404,7 @@ const Layout = (() => {
   /* Longueur minimale de planche pour toutes les cultures de l'année (zones saisies ou calculées pour un nombre de plants). */
   function needed(bed, year) {
     const W = num(bed.largeur, 1.2);
-    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && x.sp.d !== 'bordure');
+    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && !isSide(x.sp.d));
     let sum = 0, free = 0;
     for (const x of main) { const nb = num(x.p.nb, 0), lg = num(x.p.lg, 0); if (nb) sum += lenForCount(x.sp, nb, W); else if (lg) sum += lg; else free++; }
     return Math.round((sum + free * 0.6) * 10) / 10;
@@ -4314,8 +4414,13 @@ const Layout = (() => {
   function compute(bed, year) {
     const W = num(bed.largeur, 1.2), L = num(bed.longueur, 5);
     const all = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c);
-    all.forEach(x => { x.nb = x.sp.d !== 'bordure' ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
-    const main = all.filter(x => x.sp.d !== 'bordure'), borders = all.filter(x => x.sp.d === 'bordure');
+    all.forEach(x => { x.nb = !isSide(x.sp.d) ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
+    /* Aromates qui se plaisent entre les pieds d'un voisin ami : intercalés par défaut (sauf choix contraire) */
+    const INTER_AUTO = ['basilic', 'ciboulette', 'persil', 'coriandre', 'aneth', 'cerfeuil', 'sarriette', 'origan'];
+    for (const x of all) {
+      if (INTER_AUTO.includes(x.c.id) && x.sp.d === 'rang' && !x.p.dispo && !x.p.lg && !x.p.nb && all.some(h => h !== x && !INTER_AUTO.includes(h.c.id) && !isSide(h.sp.d) && Rel.relation(x.c.id, h.c.id) === '+')) x.sp = { ...x.sp, d: 'inter', p: Math.max(x.sp.p, 25) };
+    }
+    const main = all.filter(x => !isSide(x.sp.d)), borders = all.filter(x => isSide(x.sp.d));
     const warn = [];
     // longueurs : celles saisies, le reste partagé à parts égales
     const lgOf = x => x.nbLg || num(x.p.lg, 0);
@@ -4327,15 +4432,34 @@ const Layout = (() => {
     for (const x of main) {
       const len = (lgOf(x) ? lgOf(x) * scale : share);
       if (len < 0.15) { warn.push(`${x.c.nom} : zone trop courte (${Math.round(len * 100)} cm).`); }
+      if (x.sp.d === 'poquet' && !x.p.dispo && len * W < 1.5 * (x.sp.p / 100) * ((x.sp.r || x.sp.p) / 100)) { x.sp = { ...x.sp, d: 'centre', auto: true }; }
       const r = place(x.sp, a, Math.max(0.15, len), W, 11 + segs.length * 7);
       if (x.nb && scale === 1) { if (x.sp.d === 'volee') r.count = x.nb; else if (x.sp.d !== 'tipi' && r.pos.length > x.nb) { r.pos = r.pos.slice(0, x.nb); r.count = x.nb; } }
       segs.push({ p: x.p, c: x.c, sp: x.sp, a0: a, len, ...r, aire: Math.round(len * W * 100) / 100 }); a += len;
     }
     const bords = [];
+    const ring = (cx, cy, rad, n, a0, L) => Array.from({ length: n }, (_, k) => { const t = a0 + k / n * Math.PI * 2; return { along: Math.min(L - 0.05, Math.max(0.05, cx + Math.cos(t) * rad)), across: Math.min(W - 0.06, Math.max(0.06, cy + Math.sin(t) * rad)), row: 0 }; });
+    let nb0 = 0;
     borders.forEach((x, i) => {
-      const r = place(x.sp, 0, L, W, 3);
+      const host = segs.find(sg => sg.pos.length && sg.sp.d !== 'volee' && Rel.relation(x.c.id, sg.c.id) === '+');
+      const wantInter = x.sp.d === 'inter' || (x.sp.d === 'bordure' && !x.p.dispo);
+      if (wantInter && host) {
+        const P = x.sp.p / 100, pos = [], hd = host.sp.d;
+        const sp2 = { ...x.sp, d: 'inter' };
+        if (hd === 'centre' || host.pos.length < 2 || hd === 'tipi') {
+          const centers = hd === 'tipi' ? host.extra.tipis : host.pos;
+          const rad = hd === 'tipi' ? 0.5 + nb0 * 0.15 : Math.max(0.25, Math.min(W / 2 - 0.08, 0.3 + nb0 * 0.17));
+          centers.forEach((q, j) => { const n = Math.min(6, Math.max(3, Math.floor(2 * Math.PI * rad / Math.max(P, 0.15)))); pos.push(...ring(q.along, q.across, rad, n, nb0 * Math.PI / n + j * 0.4, L)); });
+        } else {
+          const rows = {}; host.pos.forEach(q => { (rows[q.row] = rows[q.row] || []).push(q); });
+          const step = Math.max(1, Math.round(P / Math.max(0.1, host.sp.p / 100)));
+          Object.values(rows).forEach(rw => { rw.sort((u, v) => u.along - v.along); for (let k = 0; k + 1 < rw.length; k += step) { const u = rw[k], v = rw[k + 1]; if (v.along - u.along > 0.14) pos.push({ along: (u.along + v.along) / 2, across: (u.across + v.across) / 2 + (hd === 'palissade' ? 0.12 : 0) + (nb0 % 2 ? 0.2 : 0), row: u.row }); } });
+        }
+        if (pos.length) { nb0++; bords.push({ p: x.p, c: x.c, sp: sp2, a0: 0, len: L, pos, count: pos.length, rows: 1, perRow: pos.length, extra: {}, aire: 0, inter: true, hote: host.c }); return; }
+      }
+      const r = place({ ...x.sp, d: 'bordure' }, 0, L, W, 3);
       const flip = i % 2 === 1; if (flip) r.pos.forEach(q => { q.across = W - q.across; });
-      bords.push({ p: x.p, c: x.c, sp: x.sp, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
+      bords.push({ p: x.p, c: x.c, sp: { ...x.sp, d: 'bordure' }, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
     });
     // avertissements de dimensions
     for (const s of segs) {
@@ -4360,7 +4484,7 @@ const Layout = (() => {
       if (ids.includes(c.id)) continue;
       let bons = [], mal = false;
       for (const id of ids) { const r = Rel.relation(c.id, id); if (r === '-') { mal = true; break; } if (r === '+') bons.push(id); }
-      if (mal || !bons.length) continue;
+      if (mal || !bons.length || c.deco) continue;
       const bonus = c.cat === 'compagne' ? 1.5 : (c.cat === 'aromatique' ? 1 : 0);
       out.push({ c, bons: bons.map(byId), score: bons.length + bonus, place: c.cat === 'compagne' ? 'en bordure' : (c.cat === 'aromatique' ? 'intercalé ou en bordure' : 'dans une zone voisine de la planche'),
         dispo: c.cat === 'compagne' ? 'bordure' : (IMPL[c.id] || {}).d || 'rang', why: Rel.why(c.id, bons[0], '+') });
@@ -4792,7 +4916,7 @@ const Views = {
   /* ================== PLANTES ================== */
   plants(UI) {
     const f = UI.plantFilter;
-    const chips = [['tout', 'Tout'], ['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromatiques'], ['compagne', '🌼 Compagnes'], ['fruit', '🍎 Fruits'], ['mois', '📅 Ce mois-ci']].map(([v, l]) =>
+    const chips = [['tout', 'Tout'], ['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromatiques'], ['compagne', '🌼 Compagnes'], ['fleurs', '🌷 Fleurs'], ['fruit', '🍎 Fruits'], ['mois', '📅 Ce mois-ci']].map(([v, l]) =>
       `<span class="chip ${f === v ? 'active' : ''}" data-act="plants-filter" data-v="${v}">${l}</span>`).join('');
     return `<h1>Fiches légumes et fruits</h1><input type="search" id="plant-q" data-bind="q" placeholder="Rechercher (tomate, pommier…)" value="${esc(UI.q)}" aria-label="Rechercher">
       <div class="chips">${chips}</div><div id="plants-list">${Views.plantsList(UI)}</div>`;
@@ -4804,7 +4928,8 @@ const Views = {
     let list = Logic.ALL();
     if (UI.plantFilter === 'legume') list = CROPS.filter(c => c.cat === 'legume');
     else if (UI.plantFilter === 'aromatique') list = CROPS.filter(c => c.cat === 'aromatique');
-    else if (UI.plantFilter === 'compagne') list = CROPS.filter(c => c.cat === 'compagne');
+    else if (UI.plantFilter === 'compagne') list = CROPS.filter(c => c.cat === 'compagne' && !c.deco);
+    else if (UI.plantFilter === 'fleurs') list = CROPS.filter(c => c.deco);
     else if (UI.plantFilter === 'fruit') list = FRUITS;
     else if (UI.plantFilter === 'mois') list = list.filter(c => isFruit(c) ? (c.pl.includes(m) || c.ta.includes(m) || c.re.includes(m)) : (c.sa.includes(m) || c.st.includes(m) || c.pl.includes(m) || c.re.includes(m)));
     if (q) list = list.filter(c => c.nom.toLowerCase().includes(q) || (c.famille || '').toLowerCase().includes(q));
@@ -5981,8 +6106,8 @@ const Schemas = (() => {
     });
     // bordures
     lay.bords.forEach(bd => {
-      const P = bd.sp.p / 100, cy = Y(bd.bord === 'bas' ? W - 0.07 : 0.07);
-      s += `<line x1="${ml}" y1="${f(cy)}" x2="${f(ml + bw)}" y2="${f(cy)}" stroke="#f9a825" stroke-width="1" stroke-dasharray="3 2" stroke-opacity=".8"/>`;
+      const P = bd.inter ? 0.2 : bd.sp.p / 100, cy = Y(bd.bord === 'bas' ? W - 0.07 : 0.07);
+      if (!bd.inter) s += `<line x1="${ml}" y1="${f(cy)}" x2="${f(ml + bw)}" y2="${f(cy)}" stroke="#f9a825" stroke-width="1" stroke-dasharray="3 2" stroke-opacity=".8"/>`;
       bd.pos.forEach(q => {
         if (P * k >= 11) s += `<text x="${f(X(q.along))}" y="${f(Y(q.across) + Math.min(P * k, 16) * 0.33)}" font-size="${f(Math.min(P * k * 0.85, 15))}" text-anchor="middle">${bd.c.emoji}</text>`;
         else s += `<circle cx="${f(X(q.along))}" cy="${f(Y(q.across))}" r="1.8" fill="#f57f17"/>`;
@@ -7006,6 +7131,8 @@ Object.assign(Views, {
     if (d === 'poquet') return `${n} poquet${n > 1 ? 's' : ''} (${sg.rows} × ${sg.perRow})`;
     if (d === 'volee') return `environ ${n} graines (1 tous les ${sg.sp.p} cm)`;
     if (d === 'bordure') return `${n} plants le long du bord`;
+    if (d === 'inter') return `${n} plants intercalés entre les pieds de ${sg.hote ? sg.hote.nom.split(' (')[0] : 'la culture voisine'}`;
+    if (d === 'centre') return sg.sp.auto ? 'au centre de la zone (trop petite pour plusieurs poquets)' : 'au centre de la zone';
     if (d === 'palissade') return `${n} plants sur ${sg.rows} palissade${sg.rows > 1 ? 's' : ''} (${sg.perRow} par palissade${sg.sp.f2 ? ', de chaque côté' : ''})`;
     return `${n} plants (${sg.rows} rang${sg.rows > 1 ? 's' : ''} × ${sg.perRow})`;
   },
@@ -7013,7 +7140,8 @@ Object.assign(Views, {
     const d = sg.sp.d, p = sg.sp.p, r = sg.sp.r;
     if (d === 'tipi') return `1 tipi tous les ${p} cm`;
     if (d === 'volee') return `environ ${p} cm entre plants`;
-    if (d === 'bordure') return `${p} cm entre plants`;
+    if (d === 'bordure' || d === 'inter') return `${p} cm entre plants`;
+    if (d === 'centre') return 'une seule plante, centrée';
     if (d === 'poquet') return `${p} cm × ${r} cm`;
     if (d === 'palissade') return `${p} cm entre plants${sg.rows > 1 ? `, ${r} cm entre palissades` : ''}`;
     return `${p} cm sur le rang${sg.rows > 1 ? `, ${r} cm entre rangs` : ''}`;
@@ -7077,9 +7205,9 @@ Object.assign(Views, {
         const p = sg.p, c = sg.c;
         return `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
-          <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
+          <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
-          ${sg.sp.d === 'bordure' ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
+          ${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
           <button class="btn small" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Modifier la culture">✏️</button>
           <button class="btn small danger" data-act="plant-del" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Supprimer la culture">✕</button></li>`;
       }).join('') + '</ul>';
@@ -7134,9 +7262,9 @@ Object.assign(Views, {
       <p class="small muted">${esc(D.desc)}</p>
       <label>${esc(D.p)}</label><input name="espP" type="number" min="2" max="500" step="1" value="${p.espP ? esc(p.espP) : ''}" placeholder="${sp.defaut.p} (conseillé)">
       ${D.r ? `<label>${esc(D.r)}</label><input name="espR" type="number" min="5" max="500" step="1" value="${p.espR ? esc(p.espR) : ''}" placeholder="${sp.defaut.r || '—'} (conseillé)">` : ''}
-      ${sp.d === 'bordure' ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
+      ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
       <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
-      ${sp.d === 'bordure' ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
+      ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
       <label>Quantité (facultatif)</label><input name="qte" value="${esc(p.qte || '')}" maxlength="40">
       <label>Note</label><input name="note" value="${esc(p.note || '')}" maxlength="200">
@@ -7197,6 +7325,11 @@ Object.assign(Views, {
       <div class="card"><div class="small"><strong>Conditions du jardin</strong></div>
         <label class="check"><input type="checkbox" data-act="arrosage-opt" data-gid="${esc(gid)}" data-bid="${esc(bid)}" data-k="pression" ${g.pression === false ? '' : 'checked'}> Eau sous pression disponible (robinet, pompe)</label>
         <label class="check"><input type="checkbox" data-act="arrosage-opt" data-gid="${esc(gid)}" data-bid="${esc(bid)}" data-k="eauRare" ${g.eauRare ? 'checked' : ''}> Eau rare ou chère (cuve de récupération, sécheresses)</label></div>
+      <h2>🌾 Pailler : quoi, quand, combien</h2>
+      ${Irrig.paillage(b).map(x => `<div class="card"><strong>${x.c.emoji} ${esc(x.c.nom.split(' (')[0])}</strong>${x.gourmande ? ' <span class="tag">gourmande en eau</span>' : ''}<div class="small">${esc(x.matiere)} · <strong>${esc(x.ep)}</strong></div><div class="small muted">${esc(x.quand)}. ${esc(x.note)}</div></div>`).join('') || '<p class="muted small">Ajoutez des cultures à la planche pour obtenir des conseils de paillage.</p>'}
+      <h2>💧 Autres économies d’eau</h2>
+      <ul class="tip-list">${Irrig.economies(b).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      ${g.pression === false ? `<div class="card"><strong>🛢️ Goutte-à-goutte par gravité (sans eau courante)</strong><div class="small">Pour cette planche : ≈ ${Irrig.gravite(b).semaine} L par semaine, soit une cuve d’au moins ${Irrig.gravite(b).litresCuve} L. ${esc(Irrig.gravite(b).note)}</div><div class="small muted">Plan et notice pas à pas : onglet Plans › « Goutte-à-goutte par gravité ».</div></div>` : ''}
       <h2>Mode recommandé : ${Irrig.MODES[rec.mode].emoji} ${esc(Irrig.MODES[rec.mode].nom)}</h2>
       <ul class="tip-list">${rec.raisons.map(r => `<li>${esc(r)}</li>`).join('') || '<li>Aucune contrainte particulière : les trois modes conviennent.</li>'}</ul>
       <h2>Cocher le mode choisi</h2>
@@ -7231,7 +7364,7 @@ Object.assign(Views, {
   bedPrintBody(g, b) {
     const lay = Layout.compute(b), mode = Irrig.modeOf(b, g), p = Irrig.plan(b, g, mode);
     const explicit = (b.arrosage === 'oya' || b.arrosage === 'goutte') ? b.arrosage : null;
-    const rows = lay.segs.concat(lay.bords).map(sg => `<tr><td>${sg.c.emoji} ${esc(sg.c.nom)}</td><td>${esc(DISPOS[sg.sp.d].nom)}<br>${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : '<br>zone de ' + num(Math.round(sg.len * 100) / 100) + ' m'}</td><td><b>${esc(Views.segText(sg))}</b></td><td>${sg.p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(sg.p.date)))}${Views.harvestText(sg, sg.p) ? '<br>' + esc(Views.harvestText(sg, sg.p)) : ''}</td></tr>`).join('');
+    const rows = lay.segs.concat(lay.bords).map(sg => `<tr><td>${sg.c.emoji} ${esc(sg.c.nom)}</td><td>${esc(DISPOS[sg.sp.d].nom)}<br>${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : '<br>zone de ' + num(Math.round(sg.len * 100) / 100) + ' m'}</td><td><b>${esc(Views.segText(sg))}</b></td><td>${sg.p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(sg.p.date)))}${Views.harvestText(sg, sg.p) ? '<br>' + esc(Views.harvestText(sg, sg.p)) : ''}</td></tr>`).join('');
     const rot = Views.rotationBlock(g, b, true);
     return `<p class="small">${num(b.largeur)} × ${num(b.longueur)} m, soit ${num(Math.round(b.largeur * b.longueur * 10) / 10)} m² · ${lay.total} plants au total${b.note ? ' · ' + esc(b.note) : ''}</p>
       <h2>Plan d’implantation</h2>${Schemas.planche(b, { mode: explicit, g })}
@@ -7554,7 +7687,13 @@ const Compose = (() => {
       if (!b) { b = newBed('planche', 'D'); if (!compat(b, c)) { ignorees.push(c); continue; } }
       const lg = b.type === 'carre' ? 0.3 : lgP; b.items.push({ c, lg, nb: un || undefined }); b.len += lg; b.ids.add(c.id);
     }
-    for (const c of crops.filter(x => x.cat === 'compagne')) {
+    /* Jardin fleuri : massifs de fleurs d'ornement sur leurs propres planches */
+    let massif = null;
+    for (const c of crops.filter(x => x.deco)) {
+      if (!massif || massif.len + 0.6 > maxL.planche + 0.001) massif = newBed('planche', 'D');
+      massif.items.push({ c, lg: 0.6 }); massif.len += 0.6; massif.ids.add(c.id);
+    }
+    for (const c of crops.filter(x => x.cat === 'compagne' && !x.deco)) {
       const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
       b.bord.push(c); b.ids.add(c.id);
     }
@@ -7562,7 +7701,7 @@ const Compose = (() => {
       for (const b of list) {
         const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
         const vs = Layout.voisins(tmp, 40);
-        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
+        const fl = vs.find(v => v.c.cat === 'compagne' && !v.c.deco); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
         if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
       }
     }
@@ -7701,8 +7840,8 @@ Object.assign(Views, {
   composeForm() {
     const st = Store.get(), n = st.settings.foyer;
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['deco', '🌷 Jardin fleuri (tulipes, dahlias, roses…)']];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'deco' ? c.deco : (c.cat === k && !c.deco)).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
@@ -7740,9 +7879,9 @@ Object.assign(Views, {
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
     const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['med', '🩺 Plantes médicinales']];
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['deco', '🌷 Jardin fleuri'], ['med', '🩺 Plantes médicinales']];
     const MEDBASE = MED_PRIO.slice(0, 18);
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? c.soin : (c.cat === k && !c.soin)).map(c =>
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? c.soin : k === 'deco' ? c.deco : (c.cat === k && !c.soin && !c.deco)).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>${opts.medical ? '🩺 Créer mon jardin médicinal' : opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
       ${opts.medical ? '<p class="small muted">Le jardin est composé de planches de plantes médicinales (déjà cochées : modifiez la sélection). Récolte, séchage et recettes : onglet Jardiner au naturel › 🩺 Me soigner. Usages traditionnels, pas un avis médical.</p>' : ''}
@@ -9901,7 +10040,10 @@ const Notice = (() => {
 /* La notice s'ajoute à la fiche de chaque plan qui en possède une (à l'écran et à l'impression) */
 (() => {
   const old = Views.fabBody;
-  Views.fabBody = function (f, forPrint) { return old.call(this, f, forPrint) + (NOTICES[f.id] ? Notice.html(f.id) : ''); };
+  Views.fabBody = function (f, forPrint) {
+    const achat = f.acheter ? `<h2>🛒 Acheter ou fabriquer ?</h2><ul class="${forPrint ? '' : 'tip-list'}">${f.acheter.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return old.call(this, f, forPrint) + achat + (NOTICES[f.id] ? Notice.html(f.id) : '');
+  };
 })();
 
 </script>
@@ -10479,6 +10621,301 @@ const Notice = (() => {
       { titre: 'Orienter et charger', texte: 'Orientez plein sud, sans ombre de 10 h à 17 h. Chargez les clayettes en couche unique ; tournez-les une fois par jour (celles du bas sèchent plus vite).', verif: 'Fruits souples sans jus apparent = bien séchés.' }],
     scene: se, fin: 'Conservez les produits secs en bocaux hermétiques, à l’abri de la lumière.'
   };
+})();
+
+</script>
+  <script>
+/* Collecteurs d'eau de pluie : à fabriquer (fût 200 L, cuve IBC 1000 L, batterie de cuves) ou à acheter (kit sur gouttière,
+   citerne enterrée). Plans + notices pas à pas. Dimensions en cm, prix indicatifs. */
+(() => {
+  const B = (x, y, z, w, d, h, m, s, more) => Object.assign({ t: 'box', x, y, z, w, d, h, m, s }, more);
+  const AR = (a, b, s) => ({ t: 'arrow', a, b, s });
+  const TG = (at, text, s) => ({ t: 'tag', at, text, s });
+  const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
+  const LN = (a, b, s, more) => Object.assign({ t: 'line', a, b, s }, more);
+  const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
+  const RG = (cx, cy, r, z, s, more) => Object.assign({ t: 'ringl', cx, cy, r, z, s }, more);
+  const cyl = (out, cx, cy, r, z0, z1, s, col, fill) => {
+    out.push(RG(cx, cy, r, z0, s, { c: col, w: 1.4 }));
+    for (const a of [Math.PI * 0.25, Math.PI * 0.75 + Math.PI * 0.5 * 0, Math.PI * 1.75]) out.push(LN([cx + r * Math.cos(a), cy + r * Math.sin(a), z0], [cx + r * Math.cos(a), cy + r * Math.sin(a), z1], s, { c: col, w: 1.4 }));
+    for (let i = 0; i < 10; i++) { const a = Math.PI * 0.05 + i * Math.PI * 0.45 / 9; out.push(LN([cx + r * Math.cos(a), cy + r * Math.sin(a), z0], [cx + r * Math.cos(a), cy + r * Math.sin(a), z1], s, { c: fill, w: 3.2 })); }
+    out.push(RG(cx, cy, r, z1, s, { c: col, w: 1.6, fill }));
+  };
+  const find = id => FAB.find(f => f.id === id);
+  const CALC = 'Calcul : 1 mm de pluie sur 1 m² de toit donne 1 litre. Un toit de 40 m² avec 700 mm de pluie par an donne ≈ 22 000 L utilisables (coefficient 0,8). Un potager arrosé consomme environ 10 à 15 L par m² et par semaine en été.';
+  const ACHAT_TXT = 'Prix indicatifs, à vérifier en magasin (jardinerie, magasin de bricolage ou plomberie).';
+
+  /* ---------- schéma commun : coupe d'un récupérateur ---------- */
+  Schemas.eauCoupe2d = () => {
+    const { open, T, R, L, E, dim } = SV;
+    let s = open(340, 240, 'Coupe d’un récupérateur d’eau de pluie') + R(0, 0, 340, 240, '#f4f9f1');
+    s += T(170, 14, 'Récupérateur : le chemin de l’eau', { a: 'middle', s: 10, b: 1 });
+    s += R(20, 30, 20, 160, '#bcaaa4', { st: '#6d4c41', sw: 2 }) + R(40, 28, 56, 8, '#8d6e63') + `<path d="M40 36 L96 36" stroke="#546e7a" stroke-width="4"/>`;
+    s += R(50, 36, 10, 70, '#cfd8dc', { st: '#546e7a', sw: 2 }) + R(46, 104, 18, 14, '#ffe082', { st: '#8d6e63', sw: 1.5 }) + T(66, 116, 'collecteur\nfiltre', { s: 8 });
+    s += `<path d="M55 118 L55 140 L140 140 L140 118" fill="none" stroke="#546e7a" stroke-width="4"/>`;
+    s += R(110, 118, 90, 82, '#e3f2fd', { st: '#1565c0', sw: 2.5, r: 6 }) + R(112, 156, 86, 42, '#64b5f6', { op: 0.75 }) + R(80, 202, 150, 14, '#b0a090', { st: '#6d4c41', sw: 1.5 });
+    s += R(104, 112, 102, 7, '#546e7a') + T(155, 135, 'grille anti-moustiques', { a: 'middle', s: 8, c: '#555' });
+    s += `<path d="M200 130 L240 130 L240 214" fill="none" stroke="#e57373" stroke-width="4"/>` + T(246, 168, 'trop-plein\nvers noue', { s: 8.5 });
+    s += R(196, 190, 16, 6, '#546e7a') + R(212, 188, 8, 12, '#ffb300', { st: '#8d6e63' }) + T(246, 200, 'robinet bas', { s: 8.5 });
+    s += dim(110, 226, 200, 226, 'cuve opaque', { dy: 12 }) + T(20, 200, 'mur', { s: 8.5 }) + T(120, 84, 'couvercle fermé, ventilé', { s: 8.5 });
+    s += T(235, 70, '1 mm sur 1 m² = 1 litre', { s: 8.5, b: 1 }) + T(235, 82, 'socle = 1 tonne par m³', { s: 8.5, c: '#555' });
+    return s + '</svg>';
+  };
+
+  /* ---------- 1. FÛT DE 200 L ---------- */
+  FAB.push({ id: 'baril-200l', nom: 'Récupérateur sur fût de 200 L (à fabriquer)', emoji: '🪣', niveau: 'Facile', duree: '2 à 3 h', cout: '30 à 80 €', schema: null,
+    resume: 'Un fût plastique alimentaire de récupération, monté sur socle et relié à la gouttière : 200 litres d’eau de pluie gratuite pour quelques dizaines d’euros.',
+    dims: 'Fût Ø 57 cm × 88 cm · socle de 8 parpaings (≈ 40 cm) · robinet à 8 cm du fond · trop-plein Ø 32 à 40 mm près du haut · 200 L',
+    materiel: ['1 fût plastique opaque de 200 L à ouverture totale (ex-alimentaire, jamais ayant contenu des produits chimiques)', '1 collecteur de descente de gouttière avec filtre (Ø 80 ou 100 mm)', '1 robinet laiton ou PVC 3/4″ avec 2 joints et raccord de cuve', '1 raccord de trop-plein Ø 32 à 40 mm et 1 m de tuyau', 'Grille de moustiquaire inox, quelques vis, silicone alimentaire', '8 parpaings creux de 20 × 20 × 50 cm', 'Scie cloche (Ø du robinet et du trop-plein), perceuse, niveau'],
+    acheter: ['Fût 200 L de récupération (annonces, fournisseurs alimentaires, tonneaux) : 15 à 40 € · neuf 40 à 70 €.', 'Collecteur + filtre de descente : 10 à 25 €.', 'Robinet + raccords + trop-plein : 10 à 20 €.', 'Parpaings (8) : 10 à 15 €.', 'Fabriqué ≈ 30 à 80 € au total ; un récupérateur neuf de 200–300 L du commerce coûte 60 à 150 € (cuve + kit).', ACHAT_TXT],
+    etapes: ['Choisir un emplacement de niveau, à moins de 1 m de la descente de gouttière, sans l’exposer plein soleil toute la journée.', 'Monter le socle de 8 parpaings en 2 couches croisées, bien de niveau : il doit supporter 200 kg.', 'Rincer le fût, le poser sur le socle puis percer le robinet à 8 cm du fond et le trop-plein 10 cm sous le bord.', 'Raccorder le collecteur-filtre sur la descente (coupée à la bonne hauteur) puis relier le tuyau au couvercle du fût.', 'Poser la grille anti-moustiques sur l’ouverture, fermer le couvercle, raccorder le trop-plein vers une noue ou un massif.', 'Tester à l’arrosoir : aucune fuite au robinet ni au trop-plein ; arroser le soir et recueillir l’eau le matin.'],
+    conseils: [CALC, 'Ne jamais boire cette eau : arrosage uniquement (légumes à feuilles : arroser au pied, pas sur la plante).', 'Couvercle fermé et opaque : sans lumière, les algues et les moustiques n’apparaissent pas.', 'En hiver, vider la cuve (gel) ou laisser un espace de dilatation et ouvrir le robinet.', 'Nettoyer le filtre une fois par mois en automne (feuilles).'] });
+  const ba = [GR(-30, -40, 190, 120)];
+  ba.push(B(0, -10, 0, 170, 10, 250, 'stone', 0), B(30, 0, 60, 8, 8, 190, 'metal', 0), TG([34, 4, 255], 'mur', 0));
+  [0, 1].forEach(i => ba.push(B(60, 6 + i * 36, 0, 66, 24, 20, 'stone', 1), B(60 + i * 40, 6, 20, 26, 66, 20, 'stone', 1)));
+  ba.push(DM([135, 6, 0], [135, 6, 40], '40 cm', 1), TG([93, 30, 44], 'socle', 1));
+  cyl(ba, 93, 36, 28.5, 40, 128, 2, '#2d62b8', '#3d78d8'); ba.push(AR([93, -2, 140], [93, 24, 128], 2), TG([93, 36, 134], 'A', 2));
+  ba.push(B(118, 60, 48, 6, 10, 6, 'metal', 3, { o: 9000 }), TG([121, 76, 56], 'B', 3), AR([160, 90, 52], [128, 70, 52], 3));
+  ba.push(B(26, 0, 140, 8, 8, 18, 'brick', 4), LN([34, 4, 150], [76, 20, 128], 4, { c: '#444', w: 5 }), TG([30, 10, 166], 'C', 4));
+  ba.push({ t: 'poly', p: [[70, 12, 128.5], [116, 12, 128.5], [116, 60, 128.5], [70, 60, 128.5]], m: 'metal', s: 5, o: 9500, op: 0.5 }, TG([93, 36, 132], 'D', 5));
+  ba.push(LN([121, 30, 118], [150, 30, 118], 6, { c: '#e57373', w: 5 }), LN([150, 30, 118], [150, 30, 20], 6, { c: '#e57373', w: 5 }), TG([150, 30, 70], 'E', 6), AR([150, 30, 40], [150, 30, 6], 6));
+  NOTICES['baril-200l'] = {
+    duree: '2 à 3 heures', personnes: '1 à 2 personnes', niveau: 'Facile',
+    avant: 'Le fût plein pèse 200 kg : le socle doit être parfaitement de niveau, sur sol stable. Percez le fût plastique avec une scie cloche, jamais à la chignole sans guide : il se fendrait.',
+    pieces: [{ k: 'A', nom: 'Fût plastique opaque 200 L Ø 57 cm', qte: 1, box: [57, 57, 88], m: 'glass' }, { k: 'B', nom: 'Robinet 3/4″ avec raccord de cuve', qte: 1, box: [6, 10, 6], m: 'metal' }, { k: 'C', nom: 'Collecteur-filtre de descente Ø 80/100', qte: 1, box: [8, 8, 18], m: 'brick' }, { k: 'D', nom: 'Grille moustiquaire inox', qte: 1, box: [40, 40, 0.5], m: 'metal' }, { k: 'E', nom: 'Trop-plein Ø 32–40 mm + tuyau', qte: 1, box: [4, 100, 4], m: 'dark' }, { k: 'F', nom: 'Parpaing creux 20 × 20 × 50', qte: 8, box: [50, 20, 20], m: 'stone' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Vis inox + silicone alimentaire', qte: 'kit' }, { ico: '🧴', nom: 'Joints', qte: 2 }],
+    outils: ['🧰 Niveau', '🔩 Perceuse + scie cloche', '📏 Mètre', '🪚 Scie à métaux (descente)', '🧤 Gants'],
+    etapes: [
+      { titre: 'Monter le socle', texte: 'Posez 4 parpaings F à plat en un carré de 60 × 60 cm, puis 4 autres croisés par-dessus. Contrôlez le niveau dans les deux sens : un fût penché fait mal vider.', pieces: ['F × 8'], verif: 'Hauteur ≈ 40 cm, parfaitement de niveau.' },
+      { titre: 'Poser le fût', texte: 'Rincez le fût A et posez-le au centre du socle, à moins d’un mètre de la descente de gouttière. Repérez l’emplacement du robinet (8 cm du fond) et du trop-plein (10 cm sous le bord).', pieces: ['A × 1'], pers: 'À deux pour le poser, même vide.' },
+      { titre: 'Poser le robinet', texte: 'Percez à la scie cloche, glissez le raccord de cuve B avec ses joints, serrez à la main puis d’un quart de tour à la clé. Le robinet doit sortir de quelques centimètres du fût.', pieces: ['B × 1'], attention: 'Pas de silicone sur les filetages : utilisez le joint fourni.' },
+      { titre: 'Raccorder à la descente', texte: 'Sciez la descente de gouttière à 10 cm au-dessus du couvercle, installez le collecteur-filtre C et reliez-le au fût par le tuyau.', pieces: ['C × 1'], attention: 'Faites-vous aider pour tenir la descente pendant la découpe.' },
+      { titre: 'Filtrer et fermer', texte: 'Calez la grille D sous le couvercle, sur l’ouverture : elle bloque feuilles et moustiques. Le couvercle reste fermé.', pieces: ['D × 1'] },
+      { titre: 'Brancher le trop-plein', texte: 'Posez le trop-plein E dans un trou de 32–40 mm, 10 cm sous le bord, et dirigez-le vers une noue, une mare ou un massif, loin des murs.', pieces: ['E × 1'], verif: 'Test à l’arrosoir : pas de fuite, l’eau excédentaire sort bien par le trop-plein.' }],
+    scene: ba, fin: 'Votre fût de 200 L se remplit en une bonne pluie (10 mm sur 20 m² de toit = 200 L).'
+  };
+
+  /* ---------- 2. CUVE IBC 1000 L ---------- */
+  FAB.push({ id: 'cuve-ibc-1000l', nom: 'Cuve de 1 000 L sur conteneur IBC (à fabriquer)', emoji: '🧊', niveau: 'Moyen', duree: '3 à 4 h', cout: '100 à 200 €', schema: null,
+    resume: 'Un conteneur IBC (cubitainer) de récupération dans sa cage métallique, rendu opaque et raccordé à la gouttière : 1 000 litres pour l’arrosage du potager.',
+    dims: 'IBC ≈ 120 × 100 × 116 cm, 1 000 L · socle de parpaings ou dalle de 130 × 110 cm, 40 à 50 cm de haut · robinet à 8 cm du fond · trop-plein Ø 50 mm',
+    materiel: ['1 IBC 1 000 L en bon état, ayant contenu un produit alimentaire ou neutre (vérifier l’étiquette ; jamais d’hydrocarbures ni de produits chimiques)', 'Peinture opacifiante ou housse noire/verte (la lumière fait pousser les algues)', 'Socle : 12 à 16 parpaings pleins ou dalle béton (un IBC plein = 1 tonne)', 'Collecteur-filtre de descente, tuyau Ø 80', 'Trop-plein Ø 50 mm (raccord et tuyau), robinet à boisseau 1″ si besoin', 'Grille moustiquaire inox pour l’ouverture', 'Scie cloche, perceuse, silicone alimentaire, niveau'],
+    acheter: ['IBC 1 000 L d’occasion (reconditionné ou de récupération) : 60 à 120 € · neuf 150 à 250 €.', 'Socle (parpaings) : 25 à 50 €.', 'Collecteur-filtre + tuyaux : 20 à 40 €.', 'Peinture ou housse opaque : 15 à 30 €.', 'Kit complet cuve de 1 000 L du commerce (aérienne, neuve) : 250 à 450 €.', ACHAT_TXT],
+    etapes: ['Choisir un emplacement stable, près d’une descente de gouttière, avec accès pour un tuyau et un arrosoir.', 'Réaliser le socle de 40 à 50 cm de haut sur sol compacté, parfaitement de niveau.', 'Rincer l’IBC (au jet, puis 2 rinçages) et le poser à deux ou trois sur le socle.', 'Rendre l’IBC opaque : peinture spéciale plastique ou housse/bâche.', 'Percer le trop-plein et monter le collecteur-filtre sur la descente raccordée à l’ouverture.', 'Poser la grille anti-moustiques, fermer le bouchon, tester le robinet et la sortie du trop-plein.'],
+    conseils: [CALC, 'À moins de 300 L de volume utile, un fût est suffisant ; à partir de 1 000 L, il faut deux surfaces de toit raccordées.', 'Dans le sud de la France, prévoyez une réserve de 1 000 L par 100 m² de potager pour un été sec.', 'L’eau n’est pas potable : pas pour la vaisselle ni le lavage des légumes crus.', 'Vérifiez que la commune ne limite pas le volume ou l’emplacement de la cuve.'] });
+  const ib = [GR(-40, -40, 220, 160)];
+  ib.push(B(0, -10, 0, 200, 10, 280, 'stone', 0), B(20, 0, 80, 8, 8, 200, 'metal', 0), TG([24, 4, 288], 'mur', 0));
+  [0, 1, 2].forEach(r => { ib.push(B(30, 10, r * 14, 130, 110, 14, 'stone', 1, { o: r })); });
+  ib.push(DM([165, 10, 0], [165, 10, 42], '≈ 45 cm', 1), TG([95, 65, 46], 'socle', 1));
+  ib.push(B(35, 15, 42, 120, 100, 116, 'glass', 2, { op: 0.55 }), TG([95, 65, 162], 'A', 2), AR([95, 10, 180], [95, 40, 158], 2));
+  for (const z of [62, 90, 118, 146]) ib.push(LN([35, 115, z], [155, 115, z], 2, { c: '#777', w: 0.8, o: 800 }), LN([155, 15, z], [155, 115, z], 2, { c: '#777', w: 0.8, o: 800 }));
+  ib.push(B(35, 15, 42, 120, 100, 116, 'black', 3, { op: 0.8, o: 700 }), TG([95, 65, 168], 'B', 3));
+  ib.push(B(18, 0, 160, 10, 10, 20, 'brick', 4), LN([24, 5, 170], [90, 40, 158], 4, { c: '#444', w: 6 }), TG([24, 8, 186], 'C', 4));
+  ib.push(LN([155, 60, 150], [190, 60, 150], 5, { c: '#e57373', w: 6 }), LN([190, 60, 150], [190, 60, 20], 5, { c: '#e57373', w: 6 }), TG([190, 60, 90], 'D', 5), B(150, 70, 50, 10, 12, 8, 'metal', 5, { o: 9100 }), TG([156, 82, 60], 'E', 5));
+  ib.push({ t: 'poly', p: [[70, 40, 158.5], [120, 40, 158.5], [120, 90, 158.5], [70, 90, 158.5]], m: 'metal', s: 6, o: 9500 }, TG([95, 65, 162], 'F', 6), AR([95, 65, 200], [95, 65, 170], 6));
+  NOTICES['cuve-ibc-1000l'] = {
+    duree: '3 à 4 heures', personnes: '2 personnes', niveau: 'Moyen',
+    avant: 'Un IBC plein pèse 1 tonne : le socle doit être sur sol compacté, en parpaings pleins posés à joints croisés (ou sur dalle). Vérifiez l’étiquette de l’IBC : il ne doit avoir contenu ni produits chimiques ni hydrocarbures.',
+    pieces: [{ k: 'A', nom: 'IBC 1 000 L dans sa cage métallique', qte: 1, box: [120, 100, 116], m: 'glass' }, { k: 'B', nom: 'Peinture opacifiante ou housse noire', qte: 1, box: [60, 60, 1], m: 'black' }, { k: 'C', nom: 'Collecteur-filtre de descente', qte: 1, box: [10, 10, 20], m: 'brick' }, { k: 'D', nom: 'Trop-plein Ø 50 mm + tuyau', qte: 1, box: [5, 100, 5], m: 'dark' }, { k: 'E', nom: 'Robinet 1″', qte: 1, box: [10, 12, 8], m: 'metal' }, { k: 'F', nom: 'Grille anti-moustiques inox', qte: 1, box: [50, 50, 0.5], m: 'metal' }, { k: 'G', nom: 'Parpaing plein 20 × 20 × 50', qte: 16, box: [50, 20, 20], m: 'stone', dim: '3 couches croisées' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Colliers, vis inox, silicone alimentaire', qte: 'kit' }],
+    outils: ['🧰 Niveau', '🔩 Perceuse + scie cloche', '🪚 Scie à métaux', '📏 Mètre', '🧤 Gants'],
+    etapes: [
+      { titre: 'Construire le socle', texte: 'Posez 3 couches de parpaings pleins G à joints croisés : un socle de 130 × 110 cm et 45 cm de haut, parfaitement de niveau.', pieces: ['G × 16'], verif: 'Niveau dans les deux sens, sol compacté.' },
+      { titre: 'Poser l’IBC', texte: 'Rincez l’IBC A deux fois à l’eau claire, puis posez-le à deux sur le socle, robinet de vidange côté jardin. Ne le déplacez plus une fois plein.', pieces: ['A × 1'], pers: 'À deux : un IBC vide pèse 50 à 60 kg.' },
+      { titre: 'Le rendre opaque', texte: 'Peignez-le avec une peinture pour plastique ou enfilez la housse B : sans lumière, plus d’algues ni de moustiques.', pieces: ['B × 1'] },
+      { titre: 'Raccorder la gouttière', texte: 'Sciez la descente, posez le collecteur-filtre C et reliez-le à l’ouverture de l’IBC par un tuyau Ø 80.', pieces: ['C × 1'], attention: 'Gardez 5 cm de pente minimum entre le collecteur et la cuve.' },
+      { titre: 'Poser le trop-plein et le robinet', texte: 'Percez le trop-plein D (Ø 50 mm) à 10 cm sous le haut ; il part vers une noue ou un puisard. Vissez le robinet E sur la vanne de vidange du bas.', pieces: ['D × 1', 'E × 1'], verif: 'Aucun suintement après remplissage d’un tiers de cuve.' },
+      { titre: 'Protéger l’ouverture', texte: 'Posez la grille F sous le bouchon d’ouverture : elle retient feuilles et insectes. Refermez le bouchon.', pieces: ['F × 1'] }],
+    scene: ib, fin: 'Une pluie de 10 mm sur 100 m² de toit remplit l’IBC.'
+  };
+
+  /* ---------- 3. BATTERIE DE CUVES ---------- */
+  FAB.push({ id: 'batterie-cuves', nom: 'Batterie de 3 fûts en vases communicants (à fabriquer)', emoji: '🔗', niveau: 'Moyen', duree: '4 à 5 h', cout: '90 à 200 €', schema: null,
+    resume: 'Trois fûts de 200 L reliés par le bas se remplissent et se vident ensemble : 600 litres modulables, qu’on peut agrandir cuve après cuve.',
+    dims: '3 fûts de 200 L (Ø 57 × 88 cm) alignés · liaisons basses Ø 32 mm à 10 cm du fond · trop-plein sur le dernier fût · robinet sur le dernier · socle 40 cm',
+    materiel: ['3 fûts plastique opaques de 200 L', '2 manchons de liaison Ø 32 mm avec joints (raccords de cuve) + 1 tuyau souple de 40 cm', 'Collecteur-filtre de descente sur le premier fût', 'Robinet 3/4″ et trop-plein Ø 40 mm sur le dernier', 'Socle : 18 à 24 parpaings (un fût plein = 200 kg)', 'Grilles moustiquaires inox, silicone alimentaire', 'Scie cloche, perceuse, niveau'],
+    acheter: ['3 fûts 200 L (récup.) : 45 à 120 €.', 'Raccords de liaison (2) + tuyau : 15 à 30 €.', 'Collecteur, robinet, trop-plein : 30 à 50 €.', 'Parpaings : 25 à 45 €.', 'Une batterie de 3 cuves toute faite du commerce (3 × 200–300 L) : 250 à 500 €.', ACHAT_TXT],
+    etapes: ['Aligner les 3 fûts le long du mur, à moins de 1 m de la descente.', 'Monter un socle de niveau à 40 cm de haut sous les trois fûts.', 'Percer chaque fût à 10 cm du fond pour les liaisons ; poser les raccords avec joints.', 'Relier les fûts par les tuyaux, vérifier l’étanchéité à l’eau claire.', 'Raccorder le collecteur-filtre au premier fût, le trop-plein et le robinet au dernier.', 'Poser les grilles, fermer les couvercles ; tout l’ensemble se remplit à niveau égal.'],
+    conseils: [CALC, 'Tous les fûts doivent être exactement au même niveau, sinon le plus bas se remplit seul.', 'Un robinet d’arrêt entre les fûts permet d’isoler une cuve pour la nettoyer.', 'En hiver, vider la batterie ou laisser les robinets ouverts pour éviter le gel.'] });
+  const bat = [GR(-30, -40, 260, 120)];
+  bat.push(B(0, -10, 0, 240, 10, 250, 'stone', 0), B(20, 0, 60, 8, 8, 190, 'metal', 0));
+  [0, 1, 2].forEach(i => bat.push(B(10 + i * 70, 6, 0, 66, 66, 20, 'stone', 1, { o: i }), B(10 + i * 70, 6, 20, 66, 66, 20, 'stone', 1, { o: i + 3 })));
+  bat.push(TG([100, 40, 44], 'socle', 1), DM([240, 6, 0], [240, 6, 40], '40 cm', 1));
+  [0, 1, 2].forEach(i => { cyl(bat, 43 + i * 70, 39, 28.5, 40, 128, 2, '#2d62b8', '#3d78d8'); });
+  bat.push(TG([43, 39, 134], 'A', 2), TG([113, 39, 134], 'A', 2), TG([183, 39, 134], 'A', 2));
+  [0, 1].forEach(i => bat.push(LN([71 + i * 70, 60, 50], [85 + i * 70, 60, 50], 3, { c: '#444', w: 6 }), TG([78 + i * 70, 62, 56], 'B', 3)));
+  bat.push(B(26, 0, 140, 8, 8, 18, 'brick', 4), LN([34, 4, 150], [43, 30, 128], 4, { c: '#444', w: 5 }), TG([30, 10, 166], 'C', 4));
+  bat.push(LN([211, 39, 118], [230, 39, 118], 5, { c: '#e57373', w: 5 }), LN([230, 39, 118], [230, 39, 20], 5, { c: '#e57373', w: 5 }), TG([230, 39, 70], 'D', 5), B(205, 70, 48, 6, 10, 6, 'metal', 5, { o: 9100 }), TG([208, 84, 56], 'E', 5));
+  NOTICES['batterie-cuves'] = {
+    duree: '4 à 5 heures', personnes: '2 personnes', niveau: 'Moyen',
+    avant: 'Les fûts communiquent par le bas : l’eau trouve son niveau dans les trois. Tous doivent donc reposer sur un socle parfaitement de niveau, à la même hauteur.',
+    pieces: [{ k: 'A', nom: 'Fût plastique opaque 200 L', qte: 3, box: [57, 57, 88], m: 'glass' }, { k: 'B', nom: 'Liaison basse Ø 32 mm (2 raccords + tuyau)', qte: 2, box: [14, 3, 3], m: 'dark' }, { k: 'C', nom: 'Collecteur-filtre de descente', qte: 1, box: [8, 8, 18], m: 'brick' }, { k: 'D', nom: 'Trop-plein Ø 40 mm', qte: 1, box: [4, 100, 4], m: 'dark' }, { k: 'E', nom: 'Robinet 3/4″', qte: 1, box: [6, 10, 6], m: 'metal' }, { k: 'F', nom: 'Parpaing 20 × 20 × 50', qte: 24, box: [50, 20, 20], m: 'stone' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Joints, vis inox, silicone alimentaire', qte: 'kit' }],
+    outils: ['🧰 Niveau', '🔩 Perceuse + scie cloche', '📏 Mètre', '🧤 Gants'],
+    etapes: [
+      { titre: 'Monter le socle commun', texte: 'Construisez un socle de 2 couches de parpaings F sous les trois fûts, 40 cm de haut, de niveau dans les deux sens.', pieces: ['F × 24'], verif: 'Niveau contrôlé entre chaque fût.' },
+      { titre: 'Poser les 3 fûts', texte: 'Posez les fûts A côte à côte, à 4 cm l’un de l’autre, ouverture vers le haut.', pieces: ['A × 3'], pers: 'À deux pour chaque fût.' },
+      { titre: 'Poser les liaisons basses', texte: 'Percez chaque fût à 10 cm du fond et montez les raccords B avec joints ; reliez les fûts par le tuyau. Vérifiez à l’eau claire.', pieces: ['B × 2'], attention: 'Les trois raccords doivent être à la même hauteur.' },
+      { titre: 'Raccorder la gouttière', texte: 'Montez le collecteur-filtre C sur la descente et reliez-le au premier fût par le haut.', pieces: ['C × 1'] },
+      { titre: 'Trop-plein et robinet', texte: 'Sur le dernier fût, posez le trop-plein D à 10 cm sous le bord et le robinet E à 8 cm du fond.', pieces: ['D × 1', 'E × 1'] },
+      { titre: 'Contrôler', texte: 'Remplissez à l’arrosoir : le niveau doit monter à la même hauteur dans les trois fûts, sans fuite aux raccords.', verif: 'Aucun suintement après 24 heures.' }],
+    scene: bat, fin: 'Pour agrandir : ajoutez un fût de plus, relié en bas au dernier.'
+  };
+
+  /* ---------- 4. KIT À ACHETER SUR GOUTTIÈRE (fiche existante enrichie) ---------- */
+  Object.assign(find('recup-eau'), { nom: 'Récupérateur d’eau de pluie sur gouttière (kit à acheter)', cout: '100 à 450 €', schema: null,
+    dims: 'Cuve aérienne 300 à 2 000 L (plastique opaque) sur socle de 30 à 50 cm · collecteur-filtre sur descente Ø 80/100 mm · trop-plein Ø 40 à 50 mm · robinet 3/4″',
+    acheter: ['Kit récupérateur de 300 à 500 L (cuve + collecteur + robinet) : 120 à 250 €.', 'Cuve aérienne de 1 000 L neuve : 250 à 450 € ; 2 000 L : 450 à 800 €.', 'Collecteur-filtre de descente seul : 10 à 30 €.', 'Pompe de surface (arrosage sous pression) : 60 à 150 €.', ACHAT_TXT], conseils: [CALC, 'Acheter plutôt qu’une cuve de récupération : garantie, couvercle ventilé, filtre intégré.'].concat(find('recup-eau').conseils || []) });
+  const kit = [GR(-30, -40, 220, 140)];
+  kit.push(B(0, -10, 0, 200, 10, 270, 'stone', 0), B(30, 0, 70, 8, 8, 200, 'metal', 0), TG([34, 4, 278], 'mur', 0));
+  kit.push(B(70, 6, 0, 100, 60, 25, 'stone', 1), TG([120, 36, 30], 'socle', 1), DM([175, 6, 0], [175, 6, 25], '25–50 cm', 1));
+  kit.push(B(75, 11, 25, 90, 50, 110, 'green', 2, { op: 0.9 }), TG([120, 36, 140], 'A', 2), AR([120, 80, 150], [120, 60, 134], 2));
+  kit.push(B(27, 0, 130, 14, 14, 22, 'brick', 3), TG([34, 8, 160], 'B', 3), AR([60, 40, 160], [38, 12, 150], 3));
+  kit.push(LN([40, 8, 140], [100, 24, 135], 4, { c: '#444', w: 6 }), TG([70, 16, 150], 'C', 4));
+  kit.push(LN([165, 36, 120], [190, 36, 120], 5, { c: '#e57373', w: 6 }), LN([190, 36, 120], [190, 36, 20], 5, { c: '#e57373', w: 6 }), TG([190, 36, 70], 'D', 5), B(150, 70, 38, 8, 12, 8, 'metal', 6, { o: 9100 }), TG([154, 84, 50], 'E', 6));
+  NOTICES['recup-eau'] = {
+    duree: '3 à 4 heures', personnes: '1 à 2 personnes', niveau: 'Moyen',
+    avant: 'Un kit du commerce (cuve + collecteur-filtre + robinet) simplifie tout : les perçages sont prévus et le couvercle est ventilé. Prévoyez l’emplacement avant l’achat, et comparez le prix du kit avec celui d’une cuve à fabriquer.',
+    pieces: [{ k: 'A', nom: 'Cuve opaque 300 à 1 000 L avec couvercle', qte: 1, box: [90, 50, 110], m: 'green' }, { k: 'B', nom: 'Collecteur-filtre de gouttière', qte: 1, box: [14, 14, 22], m: 'brick' }, { k: 'C', nom: 'Tuyau de raccordement Ø 80', qte: 1, box: [60, 8, 8], m: 'dark' }, { k: 'D', nom: 'Trop-plein + tuyau', qte: 1, box: [5, 100, 5], m: 'dark' }, { k: 'E', nom: 'Robinet 3/4″', qte: 1, box: [8, 12, 8], m: 'metal' }, { k: 'F', nom: 'Socle (parpaings ou dalle)', qte: 1, box: [100, 60, 25], m: 'stone' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Vis, colliers, joints (fournis)', qte: 'kit' }],
+    outils: ['🧰 Niveau', '🪚 Scie à métaux', '🔧 Clé', '📏 Mètre', '🧤 Gants'],
+    etapes: [
+      { titre: 'Préparer le socle', texte: 'Construisez le socle F de niveau, plus large de 10 cm que la cuve, sur sol compacté : 1 m³ d’eau pèse 1 tonne.', pieces: ['F × 1'], verif: 'Niveau dans les deux sens.' },
+      { titre: 'Poser la cuve', texte: 'Posez la cuve A sur le socle, à moins d’un mètre de la descente. Retirez les opercules prévus pour le robinet et le trop-plein.', pieces: ['A × 1'], pers: 'À deux : même vide, elle est encombrante.' },
+      { titre: 'Poser le collecteur-filtre', texte: 'Sciez la descente à la hauteur indiquée dans la notice du collecteur B et emboîtez-le. Il filtre les feuilles et envoie l’eau vers la cuve.', pieces: ['B × 1'] },
+      { titre: 'Relier à la cuve', texte: 'Raccordez le collecteur à l’entrée de la cuve par le tuyau C, avec une légère pente descendante.', pieces: ['C × 1'] },
+      { titre: 'Trop-plein et robinet', texte: 'Branchez le trop-plein D vers une noue ou un puisard, loin des murs, et vissez le robinet E à 8 cm du fond.', pieces: ['D × 1', 'E × 1'], attention: 'Jamais de trop-plein vers le pied du mur.' },
+      { titre: 'Tester', texte: 'Remplissez un tiers de la cuve à l’arrosoir : contrôlez les raccords et le robinet.', verif: 'Aucune fuite après 24 heures.' }],
+    scene: kit, fin: 'Pour augmenter la capacité, ajoutez une seconde cuve en vases communicants (voir « Batterie de cuves »).'
+  };
+
+  /* ---------- 5. CITERNE ENTERRÉE ---------- */
+  FAB.push({ id: 'citerne-enterree', nom: 'Citerne enterrée de 3 000 à 10 000 L (à acheter et faire poser)', emoji: '🕳️', niveau: 'Difficile', duree: '1 à 2 jours (pose)', cout: '1 500 à 6 000 €', schema: null,
+    resume: 'Une grosse réserve enterrée, à l’abri du gel, de la lumière et de la chaleur : l’eau reste fraîche et propre. Idéale pour un grand potager ou un verger ; la pose est souvent confiée à un professionnel.',
+    dims: 'Citerne PEHD 3 000 à 10 000 L (≈ Ø 1,6 m × 2 m à Ø 2 m × 3 m) · tranchée 40 cm plus large que la cuve · lit de sable de 15 à 20 cm · trop-plein vers le réseau pluvial ou une noue',
+    materiel: ['Citerne enterrable PEHD, avec couvercle et regard visitable', 'Filtre de pré-filtrage (filtre à panier ou cuve de décantation)', 'Tuyau de raccordement Ø 100 mm avec pente de 2 %', 'Trop-plein siphoïde (anti-rongeurs) vers un puisard ou une noue', 'Pompe immergée ou de surface avec crépine flottante', 'Sable 0/4 (lit et remblai), gravier pour le drainage'],
+    acheter: ['Citerne PEHD 3 000 L neuve : 1 000 à 2 000 € ; 5 000 L : 1 500 à 3 000 € ; 10 000 L : 2 500 à 5 000 €.', 'Filtre, trop-plein et accessoires : 200 à 500 €.', 'Pompe : 150 à 500 €.', 'Pose par un professionnel (terrassement inclus) : 800 à 2 500 €.', 'Aide : certaines communes ou agences de l’eau subventionnent les cuves de récupération (renseignez-vous).', ACHAT_TXT],
+    etapes: ['Choisir l’emplacement : à plus de 3 m des fondations et des arbres, hors du passage des véhicules.', 'Terrasser une fosse de 40 cm plus large que la cuve ; tasser le fond et poser un lit de sable de 15 à 20 cm.', 'Descendre la cuve (engin de levage), la mettre de niveau et la remplir au tiers d’eau avant remblai.', 'Remblayer par couches de sable de 30 cm, en remplissant la cuve au même rythme pour équilibrer la pression.', 'Raccorder l’arrivée (avec filtre), le trop-plein à pente continue et la pompe ; poser le regard au niveau du sol.', 'Mettre en service : vérifier l’étanchéité, régler la pompe et le flotteur.'],
+    conseils: [CALC, 'Interdit de boire ou de cuisiner avec cette eau sans traitement ; usage arrosage et WC selon la réglementation.', 'Faites vérifier par un professionnel si la nappe phréatique est proche : une cuve vide peut remonter (flottaison).', 'Prévoyez un regard accessible pour l’entretien et le nettoyage annuel.', 'Renseignez-vous sur la réglementation locale (déclaration, volumes, distance aux limites).'] });
+  const ci = [{ t: 'ground', x0: -60, y0: -60, x1: 260, y1: 220, z: 0, s: 0, bg: 1 }];
+  ci.push(B(-10, -10, -170, 240, 200, 170, 'soil', 0, { o: -100 }), DM([-20, -10, 0], [-20, -10, -170], '≈ 1,7 m', 0));
+  ci.push(B(10, 20, -170, 200, 140, 15, 'insul', 1, { o: -90 }), TG([110, 90, -150], 'sable', 1), AR([110, -30, -100], [110, 15, -120], 1));
+  ci.push(B(30, 30, -155, 160, 120, 110, 'green', 2, { o: -80 }), TG([110, 90, -40], 'A', 2), AR([110, 90, 40], [110, 90, -30], 2));
+  ci.push(B(10, 20, -155, 20, 140, 110, 'insul', 3, { o: -70 }), B(190, 20, -155, 20, 140, 110, 'insul', 3, { o: -70 }), TG([20, 90, -90], 'B', 3));
+  ci.push(B(90, 70, -45, 40, 40, 45, 'glass', 4, { o: -50 }), B(85, 65, -2, 50, 50, 2, 'metal', 4, { o: 9000 }), TG([110, 90, 4], 'C', 4));
+  ci.push(LN([10, 90, -20], [-40, 90, -20], 5, { c: '#444', w: 6 }), TG([-20, 90, -4], 'D', 5), LN([210, 90, -40], [250, 90, -40], 5, { c: '#e57373', w: 6 }), TG([240, 90, -30], 'E', 5));
+  NOTICES['citerne-enterree'] = {
+    duree: '1 à 2 jours (pose)', personnes: 'Professionnel conseillé', niveau: 'Difficile',
+    avant: 'La pose d’une citerne enterrée demande un engin de levage et un terrassement : le plus souvent, on l’achète et on la fait poser. Cette notice sert à comprendre les étapes et à contrôler le travail.',
+    pieces: [{ k: 'A', nom: 'Citerne PEHD enterrable 3 000 à 10 000 L', qte: 1, box: [160, 120, 110], m: 'green' }, { k: 'B', nom: 'Sable 0/4 : lit de 15–20 cm + remblai', qte: '≈ 4 à 8 m³', box: [200, 140, 15], m: 'insul' }, { k: 'C', nom: 'Regard visitable avec tampon', qte: 1, box: [40, 40, 45], m: 'glass' }, { k: 'D', nom: 'Arrivée avec filtre Ø 100 (pente 2 %)', qte: 1, box: [50, 8, 8], m: 'dark' }, { k: 'E', nom: 'Trop-plein siphoïde', qte: 1, box: [50, 8, 8], m: 'dark' }],
+    quincaillerie: [{ ico: '⚙️', nom: 'Pompe immergée ou de surface', qte: 1 }, { ico: '🌡️', nom: 'Flotteur + crépine flottante', qte: 1 }],
+    outils: ['🚜 Pelleteuse (professionnel)', '🧰 Niveau laser', '📏 Mètre', '🧤 Gants'],
+    etapes: [
+      { titre: 'Creuser la fosse', texte: 'Terrassez une fosse plus large de 40 cm que la citerne A, à 1,70 m de profondeur environ. Évitez les racines d’arbres et la proximité des fondations.', attention: 'Étayez les parois si la fosse dépasse 1,3 m de profondeur.' },
+      { titre: 'Préparer le lit de sable', texte: 'Étalez 15 à 20 cm de sable B, tassé et dressé à la règle.', pieces: ['B'], verif: 'Fond de fosse plat et horizontal.' },
+      { titre: 'Poser la citerne', texte: 'Descendez la citerne A avec un engin de levage. Mettez-la de niveau, puis remplissez-la à un tiers d’eau avant le remblai.', pieces: ['A × 1'], pers: 'Ne restez jamais sous la charge.' },
+      { titre: 'Remblayer par couches', texte: 'Remblayez en sable B par couches de 30 cm, en remplissant la citerne au même rythme pour équilibrer la pression.', pieces: ['B'] },
+      { titre: 'Poser le regard', texte: 'Montez le regard visitable C et posez le tampon au niveau du sol : on doit pouvoir inspecter et nettoyer la cuve.', pieces: ['C × 1'] },
+      { titre: 'Raccorder', texte: 'Branchez l’arrivée D avec son filtre (pente 2 %) et le trop-plein siphoïde E vers un puisard ou une noue. Installez la pompe et le flotteur.', pieces: ['D × 1', 'E × 1'], verif: 'L’eau circule sans stagner dans les tuyaux ; aucune fuite à 24 heures.' }],
+    scene: ci, fin: 'Faites vérifier la pose par le professionnel qui l’a réalisée avant de la mettre en service.'
+  };
+
+  /* schémas 3D + coupe */
+  const reg = (id, key) => { Schemas[key] = () => Notice.scene(NOTICES[id].scene, null, 340, 230, find(id).nom); FAB_SCHEMAS[id] = [['Vue 3D', key], ['Coupe : le chemin de l’eau', 'eauCoupe2d']]; };
+  reg('baril-200l', 'baril3d'); reg('cuve-ibc-1000l', 'ibc3d'); reg('batterie-cuves', 'batterie3d'); reg('citerne-enterree', 'citerne3d');
+  Schemas.kit3d = () => Notice.scene(NOTICES['recup-eau'].scene, null, 340, 230, 'Récupérateur sur gouttière');
+  FAB_SCHEMAS['recup-eau'] = [['Vue 3D', 'kit3d'], ['Coupe : le chemin de l’eau', 'eauCoupe2d']];
+})();
+
+</script>
+  <script>
+/* Goutte-à-goutte par gravité (sans eau courante) et tunnel végétal (arche de plantes grimpantes). Dimensions en cm. */
+(() => {
+  const B = (x, y, z, w, d, h, m, s, more) => Object.assign({ t: 'box', x, y, z, w, d, h, m, s }, more);
+  const AR = (a, b, s) => ({ t: 'arrow', a, b, s });
+  const TG = (at, text, s) => ({ t: 'tag', at, text, s });
+  const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
+  const LN = (a, b, s, more) => Object.assign({ t: 'line', a, b, s }, more);
+  const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
+  const RG = (cx, cy, r, z, s, more) => Object.assign({ t: 'ringl', cx, cy, r, z, s }, more);
+  const find = id => FAB.find(f => f.id === id);
+  const ACHAT_TXT = 'Prix indicatifs, à vérifier en magasin.';
+
+  /* ================= GOUTTE-À-GOUTTE PAR GRAVITÉ ================= */
+  FAB.push({ id: 'goutte-gravite', nom: 'Goutte-à-goutte par gravité (sans eau courante)', emoji: '🛢️', niveau: 'Facile', duree: '2 à 3 h', cout: '40 à 120 €', schema: null,
+    resume: 'Une cuve ou un fût surélevé alimente par la seule gravité des lignes de goutte-à-goutte basse pression : le potager s’arrose seul, sans robinet ni pompe, avec l’eau de pluie récupérée.',
+    dims: 'Cuve 200 à 1 000 L · surélévation ≥ 1 m (≈ 0,1 bar par mètre de hauteur) · lignes de 10 à 15 m maximum · goutteurs autorégulants basse pression 0,2 à 0,5 bar, 2 L/h',
+    materiel: ['1 cuve ou fût opaque (200 à 1 000 L) avec robinet en bas', 'Un support solide de 1 m minimum (palettes, parpaings, structure en bois) : 200 L = 200 kg', '1 filtre à tamis 120 mesh (indispensable : l’eau de pluie charrie des particules)', 'Tuyau PE Ø 16 mm (ligne principale + lignes de culture) et raccords (té, coude, bouchons de fin de ligne)', 'Goutteurs autorégulants basse pression 2 L/h tous les 30 à 50 cm, ou tuyau poreux / goutteurs intégrés « basse pression »', 'Piquets de fixation en U, minuteur à pile (facultatif, pour robinet gravitaire)', 'Perceuse, pince à emporte-pièce, cutter'],
+    acheter: ['Kit goutte-à-goutte basse pression pour cuve (jardinerie, jusqu’à 25 m) : 25 à 60 €.', 'Filtre 120 mesh : 5 à 12 €.', 'Tuyau PE Ø 16 mm (25 m) + raccords : 15 à 25 €.', 'Minuteur gravitaire à pile (robinet électrique basse pression) : 25 à 50 €.', 'Cuve : voir « Récupérateur sur fût de 200 L » (30 à 80 €) ou IBC (100 à 200 €).', ACHAT_TXT],
+    etapes: ['Choisir l’emplacement : la cuve doit être plus haute que les planches, le plus proche possible, et sa base à 1 m minimum au-dessus du sol cultivé.', 'Monter un support très stable, de niveau, sur sol ferme : 200 L pèsent 200 kg, un IBC plein 1 tonne.', 'Poser la cuve, installer le robinet en bas, puis le filtre 120 mesh et la ligne principale en PE Ø 16 mm.', 'Poser les lignes de culture le long des rangs (une ligne par rang, ou deux par planche de 1,2 m) avec les goutteurs au pied des plantes.', 'Fermer la fin de chaque ligne avec un bouchon, fixer avec des piquets, puis recouvrir de paillage (paille, tontes).', 'Régler : ouvrir le robinet et vérifier que tous les goutteurs coulent. Arroser 30 à 60 min deux à trois fois par semaine en été, selon l’humidité à 5 cm de profondeur.'],
+    conseils: ['Pression faible : plus la hauteur est grande, plus la pression est bonne. 1 m donne ≈ 0,1 bar : ne pas dépasser 15 m de ligne et choisir des goutteurs basse pression autorégulants.', 'Nettoyer le filtre une fois par mois ; rincer les lignes au printemps en ouvrant les bouchons de fin.', 'Débit d’une ligne : nombre de goutteurs × 2 L/h. Exemple : 20 goutteurs = 40 L/h, soit 3 h pour 120 L.', 'Pour plus de 3 planches : une cuve par groupe de planches, ou une batterie de cuves en vases communicants.', 'Plus d’eau en réserve = plus d’autonomie : une batterie de 3 cuves de 1 000 L tient environ 2 à 3 semaines sans pluie sur 100 m² de potager paillé.', 'Poser les lignes sous le paillage économise encore 30 % d’eau.'] });
+  const g = [GR(-40, -60, 230, 120)];
+  [[10, 10], [90, 10], [10, 70], [90, 70]].forEach(([x, y]) => g.push(B(x, y, 0, 8, 8, 100, 'wood', 1)));
+  g.push(B(0, 0, 100, 106, 86, 6, 'wood', 1), DM([108, 0, 0], [108, 0, 100], '≥ 100 cm', 1));
+  const cy = (cx, cy0, r, z0, z1, s) => { g.push(RG(cx, cy0, r, z0, s, { c: '#2d62b8', w: 1.4 })); for (const a of [0.8, 2.3, 5.5]) g.push(LN([cx + r * Math.cos(a), cy0 + r * Math.sin(a), z0], [cx + r * Math.cos(a), cy0 + r * Math.sin(a), z1], s, { c: '#2d62b8', w: 1.4 })); for (let i = 0; i < 9; i++) { const a = 0.2 + i * 0.5; g.push(LN([cx + r * Math.cos(a), cy0 + r * Math.sin(a), z0], [cx + r * Math.cos(a), cy0 + r * Math.sin(a), z1], s, { c: '#3d78d8', w: 3.2 })); } g.push(RG(cx, cy0, r, z1, s, { c: '#2d62b8', w: 1.6, fill: '#3d78d8' })); };
+  cy(53, 43, 28, 106, 194, 2); g.push(TG([53, 43, 200], 'A', 2));
+  g.push(B(78, 60, 96, 8, 8, 8, 'metal', 3), TG([84, 72, 100], 'B', 3), B(88, 72, 80, 12, 10, 14, 'brick', 3), TG([96, 86, 86], 'C', 3));
+  g.push(LN([92, 78, 90], [150, 78, 90], 3, { c: '#444', w: 4 }), LN([150, 78, 90], [150, 78, 4], 3, { c: '#444', w: 4 }));
+  [20, 55, 90].forEach((y, i) => { g.push(B(120, y, 0, 100, 36, 12, 'earth', 4)); g.push(LN([150, 78, 4], [150, y + 18, 12], 4, { c: '#444', w: 3 })); });
+  [20, 55, 90].forEach(y => { g.push(LN([124, y + 18, 13], [216, y + 18, 13], 4, { c: '#222', w: 3 })); for (let x = 130; x <= 210; x += 20) g.push(RG(x, y + 18, 2.5, 14, 4, { c: '#1565c0', w: 2, fill: '#64b5f6' })); });
+  g.push(TG([170, 112, 18], 'D', 4), AR([170, 106, 16], [170, 92, 14], 4));
+  [20, 55, 90].forEach(y => g.push(B(124, y + 6, 12, 92, 24, 4, 'straw', 5, { op: 0.6 })));
+  g.push(TG([170, 128, 20], 'E', 5));
+  g.push(AR([53, 43, 220], [53, 43, 196], 6), TG([53, 43, 228], 'F', 6));
+  NOTICES['goutte-gravite'] = {
+    duree: '2 à 3 heures', personnes: '1 à 2 personnes', niveau: 'Facile',
+    avant: 'Aucune électricité ni eau courante nécessaire. Seule la hauteur de la cuve donne la pression : prévoyez un support très solide et de niveau, car la cuve pleine pèse 200 kg (fût) à 1 tonne (IBC).',
+    pieces: [{ k: 'A', nom: 'Cuve ou fût opaque avec robinet bas', qte: 1, box: [57, 57, 88], m: 'glass' }, { k: 'B', nom: 'Robinet 3/4″ de sortie', qte: 1, box: [6, 10, 6], m: 'metal' }, { k: 'C', nom: 'Filtre à tamis 120 mesh', qte: 1, box: [12, 10, 14], m: 'brick' }, { k: 'D', nom: 'Tuyau PE Ø 16 + goutteurs basse pression', qte: 'kit', box: [100, 2, 2], m: 'dark' }, { k: 'E', nom: 'Paille ou tontes de paillage', qte: 'qs', box: [60, 30, 6], m: 'straw' }, { k: 'F', nom: 'Support de 1 m : 4 poteaux + plateau', qte: 1, box: [100, 80, 100], m: 'wood' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Piquets en U de fixation', qte: 20 }, { ico: '🧷', nom: 'Bouchons de fin de ligne', qte: 4 }, { ico: '🔧', nom: 'Raccords té et coude Ø 16', qte: 'lot' }],
+    outils: ['🧰 Niveau', '🔩 Perceuse', '✂️ Cutter ou coupe-tube', '🔨 Pince à emporte-pièce', '📏 Mètre'],
+    etapes: [
+      { titre: 'Monter le support', texte: 'Plantez ou posez 4 poteaux F de 1 m sur un sol ferme, de niveau, et vissez un plateau de planches épaisses (ou 3 palettes empilées). Le dessus doit être à 1 m minimum du sol cultivé.', pieces: ['F × 1'], verif: 'Le support ne bouge pas quand on le secoue.', attention: 'La cuve pleine pèse 200 kg ou plus : jamais de support bancal.' },
+      { titre: 'Poser la cuve', texte: 'Posez la cuve A au centre du plateau, robinet vers les planches, et calez-la pour qu’elle ne puisse pas glisser. Remplissez-la à l’arrosoir pour les premiers essais.', pieces: ['A × 1'], pers: 'À deux pour la monter, même vide.' },
+      { titre: 'Robinet et filtre', texte: 'Vissez le robinet B en bas de la cuve, puis le filtre C juste derrière, flèche dans le sens de l’écoulement. Raccordez la ligne principale (tuyau PE Ø 16) qui descend vers les planches.', pieces: ['B × 1', 'C × 1'], verif: 'Pas de fuite quand on ouvre le robinet.' },
+      { titre: 'Poser les lignes', texte: 'Raccordez une ligne de culture D par rang (té sur la ligne principale), goutteurs au pied de chaque plante (tous les 30 à 50 cm). Bouchez la fin de chaque ligne et fixez avec des piquets en U tous les mètres.', pieces: ['D × 1'], astuce: 'Gardez les lignes à 15 m maximum : au-delà, la pression de gravité ne suffit plus.' },
+      { titre: 'Pailler', texte: 'Recouvrez les lignes de 5 à 8 cm de paillage E : l’eau reste au sol et l’arrosage baisse d’un tiers.', pieces: ['E × 1'], attention: 'Gardez le paillage à 5 cm des tiges.' },
+      { titre: 'Régler et tester', texte: 'Ouvrez le robinet et vérifiez que chaque goutteur coule. Arrosez 30 à 60 minutes deux à trois fois par semaine en été, et contrôlez l’humidité à 5 cm de profondeur.', pieces: [], verif: 'Tous les goutteurs coulent de façon régulière, sans fuite.' }],
+    scene: g, fin: 'Votre potager s’arrose sans robinet ni pompe, uniquement avec l’eau de pluie et la gravité.'
+  };
+
+  /* ================= TUNNEL VÉGÉTAL ================= */
+  FAB.push({ id: 'tunnel-vegetal', nom: 'Tunnel végétal (arches de plantes grimpantes)', emoji: '🌿', niveau: 'Facile', duree: '2 à 4 h', cout: '50 à 150 €', schema: null,
+    resume: 'Une succession d’arches en treillis courbé qui forme un tunnel de verdure : haricots, courges, concombres, pois de senteur et capucines grimpent dessus. Ombre et fraîcheur en été, récolte à portée de main, et gain de place au potager.',
+    dims: 'Tunnel de 3 m de long × 1,2 m de large × 2,1 à 2,3 m de haut · 3 à 4 arches espacées de 1 m (ou 3 panneaux de treillis soudé 2,1 × 1 m cintrés) · passage de 80 cm',
+    materiel: ['3 à 4 panneaux de treillis soudé (type panneau d’élevage, maille 15 cm, Ø 4 à 5 mm), 2,1 m × 1 m, ou rond à béton Ø 8 mm', '8 piquets de fer à béton ou tubes métalliques de 60 cm à enfoncer dans le sol', '1 faîtière : tube ou lattes de bois pour solidariser les arches (facultatif)', 'Colliers de serrage ou fil de fer, serre-câbles', 'Plants ou graines (voir choix de plantes dans les conseils)', 'Paille pour pailler le pied', 'Maillet, pince coupante, gants'],
+    acheter: ['Panneau treillis soudé 2,1 × 1 m (magasin de bricolage, négoce agricole) : 15 à 30 € pièce.', 'Piquets métal : 15 à 25 € le lot.', 'Colliers, fil de fer : 5 à 10 €.', 'Kit d’arche de jardin en métal, 2 m : 30 à 80 € (pour un tunnel de 3 arches, compter 100 à 200 €).', 'Plants et graines : 10 à 30 €.', ACHAT_TXT],
+    etapes: ['Choisir un axe nord-sud : les deux côtés reçoivent le soleil, ou un axe est-ouest pour des cultures qui craignent la chaleur au sud.', 'Tracer au sol deux lignes parallèles espacées de 1,2 m et marquer l’emplacement des arches tous les mètres.', 'Cintrer les panneaux en arche, enfoncer chaque jambe de 25 cm dans le sol, puis les fixer aux piquets avec des colliers.', 'Solidariser les arches entre elles avec un fil de fer en haut et une barre de faîtage ; tendre un fil de chaque côté à mi-hauteur.', 'Semer ou planter au pied de chaque jambe (voir le choix de plantes) et arroser ; pailler pour garder le sol frais.', 'Guider les premières tiges vers le treillis avec un lien souple, puis laisser faire : récolter régulièrement pour prolonger la production.'],
+    conseils: ['Plantes annuelles : haricot à rames (6 graines par pied, 40 cm entre pieds), pois mangetout, concombre, courge petite (butternut, potimarron, patidou), courgette grimpante, melon petit, capucine grimpante, pois de senteur, volubilis, cobée. À semer fin avril à juin, sol réchauffé.', 'Plantes vivaces ou arbustives : vigne de table, kiwi (mâle + femelle, arches très solides), houblon, chèvrefeuille, clématite, rosier grimpant, mûrier sans épines, passiflore comestible.', 'Associations bénéfiques : haricot + capucine (éloigne les pucerons) ; concombre + pois de senteur ; courge + tournesol ou bourrache à la base.', 'Pour que les courges grimpent : fruits de moins de 2 kg ; attacher chaque fruit avec un filet ou un bas.', 'Avec un tunnel de 3 m, comptez 6 à 8 pieds par côté (12 à 16 pieds au total).', 'Alterner chaque année : légumineuses (haricots, pois) puis courges ou concombres, pour respecter la rotation.', 'Sous le tunnel, on peut cultiver de la salade, des épinards ou des radis à l’ombre en été.'] });
+  const t = [GR(-30, -30, 200, 330)];
+  const arche = (y, s) => { const pts = []; for (let i = 0; i <= 12; i++) { const a = Math.PI * i / 12; pts.push([60 - 60 * Math.cos(a), y, 100 + 115 * Math.sin(a)]); } t.push(LN([0, y, 0], [0, y, 100], s, { c: '#37474f', w: 3 }), LN([120, y, 0], [120, y, 100], s, { c: '#37474f', w: 3 })); for (let i = 0; i < 12; i++) t.push(LN(pts[i], pts[i + 1], s, { c: '#37474f', w: 3 })); };
+  [0, 100, 200, 300].forEach(y => { t.push(B(-2, y - 2, 0, 4, 4, 30, 'metal', 1), B(118, y - 2, 0, 4, 4, 30, 'metal', 1)); });
+  t.push(DM([0, -14, 0], [120, -14, 0], '120 cm', 1));
+  [0, 100, 200, 300].forEach(y => arche(y, 2)); t.push(TG([60, 0, 230], 'A', 2), DM([140, 0, 0], [140, 0, 215], '≈ 215 cm', 2));
+  t.push(LN([60, 0, 215], [60, 300, 215], 3, { c: '#6d4c41', w: 4 }), LN([0, 0, 100], [0, 300, 100], 3, { c: '#6d4c41', w: 2 }), LN([120, 0, 100], [120, 300, 100], 3, { c: '#6d4c41', w: 2 }), TG([60, 150, 220], 'B', 3));
+  [30, 90, 150, 210, 270].forEach(y => { t.push(RG(-6, y, 4, 2, 4, { c: '#2e7d32', w: 2, fill: '#66bb6a' }), RG(126, y, 4, 2, 4, { c: '#2e7d32', w: 2, fill: '#66bb6a' })); });
+  t.push(TG([-30, 150, 10], 'C', 4));
+  const feu = (side, y0) => { for (let i = 0; i < 6; i++) { const z = 10 + i * 36; t.push(LN([side + (side ? -1 : 1) * (4 + i * 3), y0 + (i % 2 ? 6 : -6), z], [side + (side ? -1 : 1) * (6 + i * 3), y0 + (i % 2 ? -6 : 6), z + 30], 5, { c: '#43a047', w: 3 })); } };
+  [30, 150, 270].forEach(y => { feu(0, y); feu(120, y); });
+  [1, 3].forEach(i => t.push(B(60, 60 + i * 70, 205, 10, 10, 10, 'straw', 6, { op: 0.8 })));
+  t.push(TG([60, 130, 150], 'D', 6));
+  NOTICES['tunnel-vegetal'] = {
+    duree: '2 à 4 heures', personnes: '2 personnes', niveau: 'Facile',
+    avant: 'Cintrer un panneau de treillis soudé demande de la force : travaillez à deux, avec des gants. Choisissez un sol non gorgé d’eau en hiver pour que les arches ne bougent pas.',
+    pieces: [{ k: 'A', nom: 'Arche en treillis soudé cintré 2,1 × 1 m', qte: 4, box: [120, 100, 215], m: 'metal' }, { k: 'B', nom: 'Barre de faîtage 3,2 m (lattes ou tube)', qte: 1, box: [320, 4, 4], m: 'wood' }, { k: 'C', nom: 'Plants ou graines grimpantes', qte: 'sel', box: [10, 10, 10], m: 'earth' }, { k: 'D', nom: 'Liens souples et fil de fer', qte: 'lot', box: [20, 2, 2], m: 'dark' }, { k: 'E', nom: 'Piquets de 60 cm', qte: 8, box: [4, 4, 60], m: 'metal' }],
+    quincaillerie: [{ ico: '🔩', nom: 'Colliers de serrage', qte: 16 }, { ico: '🧵', nom: 'Fil de fer', qte: '10 m' }],
+    outils: ['🔨 Maillet', '✂️ Pince coupante', '📏 Mètre', '🧰 Niveau', '🧤 Gants épais'],
+    etapes: [
+      { titre: 'Tracer le tunnel', texte: 'Marquez deux lignes parallèles à 1,2 m l’une de l’autre sur 3 m, et un repère tous les mètres. Enfoncez un piquet E à chaque repère.', pieces: ['E × 8'], verif: 'Les deux lignes sont parallèles et les arches seront bien alignées.' },
+      { titre: 'Dresser les arches', texte: 'Cintrez un panneau A en arche, enfoncez ses deux jambes de 25 cm de chaque côté des piquets, puis fixez-le avec des colliers. Répétez pour les 4 arches (une tous les mètres).', pieces: ['A × 4'], pers: 'À deux : un tient l’arche, l’autre serre les colliers.' },
+      { titre: 'Solidariser', texte: 'Posez la barre de faîtage B en haut de chaque arche et attachez-la. Tendez un fil de fer de chaque côté à mi-hauteur (1 m) pour guider les tiges.', pieces: ['B × 1'], verif: 'Secouez l’ensemble : il ne doit pas bouger.' },
+      { titre: 'Semer ou planter', texte: 'Au pied de chaque jambe, semez ou plantez C tous les 30 à 40 cm (haricots, concombres, capucines, courges…). Arrosez bien après semis.', pieces: ['C × 1'], astuce: 'Alternez une légumineuse (haricot) et une plante qui aime la fraîcheur (concombre).' },
+      { titre: 'Guider', texte: 'Dès que les premières tiges font 20 cm, guidez-les vers le treillis avec un lien souple D, sans les serrer.', pieces: ['D × 1'] },
+      { titre: 'Récolter', texte: 'Cueillez souvent pour relancer la production. Les fruits pendent à hauteur de main au-dessus du passage ; soutenez les courges avec un filet.', pieces: [], fin: 1 }],
+    scene: t, fin: 'Votre tunnel donne de l’ombre l’été et vous récoltez sans vous baisser.'
+  };
+
+  const reg = (id, key) => { Schemas[key] = () => Notice.scene(NOTICES[id].scene, null, 340, 230, find(id).nom); FAB_SCHEMAS[id] = [['Vue 3D', key]]; };
+  reg('goutte-gravite', 'gravite3d'); reg('tunnel-vegetal', 'tunnelVeg3d');
 })();
 
 </script>

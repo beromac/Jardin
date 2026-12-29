@@ -229,7 +229,7 @@ const Views = {
   /* ================== PLANTES ================== */
   plants(UI) {
     const f = UI.plantFilter;
-    const chips = [['tout', 'Tout'], ['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromatiques'], ['compagne', '🌼 Compagnes'], ['fruit', '🍎 Fruits'], ['mois', '📅 Ce mois-ci']].map(([v, l]) =>
+    const chips = [['tout', 'Tout'], ['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromatiques'], ['compagne', '🌼 Compagnes'], ['fleurs', '🌷 Fleurs'], ['fruit', '🍎 Fruits'], ['mois', '📅 Ce mois-ci']].map(([v, l]) =>
       `<span class="chip ${f === v ? 'active' : ''}" data-act="plants-filter" data-v="${v}">${l}</span>`).join('');
     return `<h1>Fiches légumes et fruits</h1><input type="search" id="plant-q" data-bind="q" placeholder="Rechercher (tomate, pommier…)" value="${esc(UI.q)}" aria-label="Rechercher">
       <div class="chips">${chips}</div><div id="plants-list">${Views.plantsList(UI)}</div>`;
@@ -241,7 +241,8 @@ const Views = {
     let list = Logic.ALL();
     if (UI.plantFilter === 'legume') list = CROPS.filter(c => c.cat === 'legume');
     else if (UI.plantFilter === 'aromatique') list = CROPS.filter(c => c.cat === 'aromatique');
-    else if (UI.plantFilter === 'compagne') list = CROPS.filter(c => c.cat === 'compagne');
+    else if (UI.plantFilter === 'compagne') list = CROPS.filter(c => c.cat === 'compagne' && !c.deco);
+    else if (UI.plantFilter === 'fleurs') list = CROPS.filter(c => c.deco);
     else if (UI.plantFilter === 'fruit') list = FRUITS;
     else if (UI.plantFilter === 'mois') list = list.filter(c => isFruit(c) ? (c.pl.includes(m) || c.ta.includes(m) || c.re.includes(m)) : (c.sa.includes(m) || c.st.includes(m) || c.pl.includes(m) || c.re.includes(m)));
     if (q) list = list.filter(c => c.nom.toLowerCase().includes(q) || (c.famille || '').toLowerCase().includes(q));

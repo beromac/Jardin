@@ -177,7 +177,13 @@ const Compose = (() => {
       if (!b) { b = newBed('planche', 'D'); if (!compat(b, c)) { ignorees.push(c); continue; } }
       const lg = b.type === 'carre' ? 0.3 : lgP; b.items.push({ c, lg, nb: un || undefined }); b.len += lg; b.ids.add(c.id);
     }
-    for (const c of crops.filter(x => x.cat === 'compagne')) {
+    /* Jardin fleuri : massifs de fleurs d'ornement sur leurs propres planches */
+    let massif = null;
+    for (const c of crops.filter(x => x.deco)) {
+      if (!massif || massif.len + 0.6 > maxL.planche + 0.001) massif = newBed('planche', 'D');
+      massif.items.push({ c, lg: 0.6 }); massif.len += 0.6; massif.ids.add(c.id);
+    }
+    for (const c of crops.filter(x => x.cat === 'compagne' && !x.deco)) {
       const b = pickBed(c) || list[0]; if (!b) { ignorees.push(c); continue; }
       b.bord.push(c); b.ids.add(c.id);
     }
@@ -185,7 +191,7 @@ const Compose = (() => {
       for (const b of list) {
         const tmp = { cultures: b.items.map(it => ({ id: 'x', cropId: it.c.id, date: dateFor(it.c, year).date, mode: 'plantation' })).concat(b.bord.map(c => ({ id: 'y', cropId: c.id, date: dateFor(c, year).date, mode: 'plantation' }))), largeur: W, longueur: Math.max(1, b.len) };
         const vs = Layout.voisins(tmp, 40);
-        const fl = vs.find(v => v.c.cat === 'compagne'); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
+        const fl = vs.find(v => v.c.cat === 'compagne' && !v.c.deco); if (fl) { b.bord.push(fl.c); b.ids.add(fl.c.id); }
         if (b.type === 'planche') { const ar = vs.find(v => v.c.cat === 'aromatique' && !b.ids.has(v.c.id)); if (ar && b.len + 0.5 <= maxL.planche + 0.5) { b.items.push({ c: ar.c, lg: 0.5 }); b.len += 0.5; b.ids.add(ar.c.id); } }
       }
     }
@@ -324,8 +330,8 @@ Object.assign(Views, {
   composeForm() {
     const st = Store.get(), n = st.settings.foyer;
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes']];
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => c.cat === k).map(c =>
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['deco', '🌷 Jardin fleuri (tulipes, dahlias, roses…)']];
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'deco' ? c.deco : (c.cat === k && !c.deco)).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${BASE.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>🧩 Composer mon jardin</h1><p class="muted small">Choisissez ce que vous voulez cultiver : l’application calcule les surfaces pour votre famille, regroupe les plantes par groupe de rotation, évite les mauvais voisinages, choisit la disposition (rangs, tipi, palissade…), ajoute les allées et place les fleurs et aromates bénéfiques.</p>
       <form data-form="compose"><label>Nombre de personnes</label><input name="n" type="number" min="1" max="20" value="${esc(n)}">
@@ -363,9 +369,9 @@ Object.assign(Views, {
     const BASE = ['pomme-de-terre', 'carotte', 'poireau', 'oignon', 'ail', 'tomate', 'courgette', 'haricot-vert', 'petit-pois', 'salade', 'radis', 'betterave', 'epinard', 'endive', 'chou-kale', 'persil', 'basilic', 'ciboulette'];
     const radio = (name, val, label, chk) => `<label class="pick"><input type="radio" name="${name}" value="${val}" ${chk ? 'checked' : ''}>${label}</label>`;
     const MEDIDS = new Set([...SOIN_PLANTES.map(p => p.id), ...TISANES.map(t => t.id), 'fenouil', 'origan', 'bourrache', 'capucine', 'consoude', 'ail', 'oignon']);
-    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['med', '🩺 Plantes médicinales']];
+    const groups = [['legume', '🥕 Légumes'], ['aromatique', '🌿 Aromates'], ['compagne', '🌼 Fleurs et plantes compagnes'], ['deco', '🌷 Jardin fleuri'], ['med', '🩺 Plantes médicinales']];
     const MEDBASE = MED_PRIO.slice(0, 18);
-    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? c.soin : (c.cat === k && !c.soin)).map(c =>
+    const sel = groups.map(([k, l]) => `<h2>${l}</h2><div class="pick-grid">${CROPS.filter(c => k === 'med' ? c.soin : k === 'deco' ? c.deco : (c.cat === k && !c.soin && !c.deco)).map(c =>
       `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${(opts.compose && BASE.includes(c.id)) || (opts.medical && MEDBASE.includes(c.id)) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>`).join('');
     return `<h1>${opts.medical ? '🩺 Créer mon jardin médicinal' : opts.compose ? '🧩 Composer mon jardin' : '🌱 Créer mon jardin'}</h1>
       ${opts.medical ? '<p class="small muted">Le jardin est composé de planches de plantes médicinales (déjà cochées : modifiez la sélection). Récolte, séchage et recettes : onglet Jardiner au naturel › 🩺 Me soigner. Usages traditionnels, pas un avis médical.</p>' : ''}

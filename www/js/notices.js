@@ -104,5 +104,8 @@ const Notice = (() => {
 /* La notice s'ajoute à la fiche de chaque plan qui en possède une (à l'écran et à l'impression) */
 (() => {
   const old = Views.fabBody;
-  Views.fabBody = function (f, forPrint) { return old.call(this, f, forPrint) + (NOTICES[f.id] ? Notice.html(f.id) : ''); };
+  Views.fabBody = function (f, forPrint) {
+    const achat = f.acheter ? `<h2>🛒 Acheter ou fabriquer ?</h2><ul class="${forPrint ? '' : 'tip-list'}">${f.acheter.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return old.call(this, f, forPrint) + achat + (NOTICES[f.id] ? Notice.html(f.id) : '');
+  };
 })();

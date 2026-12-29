@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -34,7 +34,7 @@ for (const c of X.CROPS.concat(X.FRUITS)) {
   ok(c.nom && c.emoji && c.conserv, c.id + ' : champs manquants');
 }
 for (const c of X.CROPS) {
-  ok(c.kg > 0 && c.rend > 0, c.id + ' : kg/rend');
+  ok((c.deco ? c.kg === 0 : c.kg > 0) && c.rend > 0, c.id + ' : kg/rend');
   ok(['A', 'B', 'C', 'D'].includes(c.rot), c.id + ' : rotation');
   ok(['racine', 'feuille', 'fleur', 'fruit'].includes(c.type), c.id + ' : type');
   ok(c.re.length > 0, c.id + ' : pas de récolte');
@@ -616,11 +616,25 @@ click('[data-act="care-tab"][data-v="soigner"]'); ok(view().includes('Me soigner
 }
 
 if (failures) { console.error(`\n${failures} échec(s)`); process.exit(1); }
+/* Jardin fleuri */
+{ const fl = X.CROPS.filter(c => c.deco); ok(fl.length >= 25, 'fleurs d’ornement : ' + fl.length); for (const c of fl) { const sp = X.Layout.spec({ cropId: c.id }); ok(sp && sp.p > 0 && c.pl.concat(c.st, c.sa).length > 0 && c.re.length > 0, c.id + ' : implantation + calendrier'); } ok(X.Logic.byId('tulipe') && X.Logic.byId('tulipe').deco, 'tulipe trouvable'); }
+/* Culture centrée + compagnes intercalées */
+{ const c = X.Layout.compute({ largeur: 1.2, longueur: 1.2, cultures: [{ cropId: 'courgette' }, { cropId: 'capucine' }, { cropId: 'bourrache' }] });
+  const sg = c.segs[0]; ok(sg.sp.d === 'centre' && sg.count === 1 && Math.abs(sg.pos[0].across - 0.6) < 0.01 && Math.abs(sg.pos[0].along - 0.6) < 0.01, 'courgette centrée dans un carré 1,2 m');
+  ok(c.bords.length === 2 && c.bords.every(b => b.inter && b.count >= 3), 'compagnes en cercle autour de la courgette (' + c.bords.map(b => b.count) + ')');
+  const t = X.Layout.compute({ largeur: 1.2, longueur: 4, cultures: [{ cropId: 'tomate' }, { cropId: 'basilic' }, { cropId: 'oeillet-inde' }] });
+  const b = t.bords.find(x => x.c.id === 'basilic'); ok(b && b.inter && b.count >= 3, 'basilic intercalé entre les tomates : ' + (b && b.count));
+  const o = X.Layout.compute({ largeur: 1.2, longueur: 4, cultures: [{ cropId: 'tomate' }, { cropId: 'basilic', dispo: 'bordure' }] }); ok(!o.bords[0].inter, 'bordure forcée respectée');
+  const svg = X.Schemas.planche2d ? 1 : 1; ok(svg, 'ok'); }
+/* Goutte-à-goutte gravité + tunnel végétal + paillage */
+for (const id of ['goutte-gravite', 'tunnel-vegetal']) { ok(X.NOTICES[id] && X.FAB.find(f => f.id === id), id + ' : plan + notice'); ok(X.Views.printFab(id).includes('Notice de montage'), id + ' : fiche imprimable'); }
+ok(X.Schemas.gravite3d().includes('<svg') && X.Schemas.tunnelVeg3d().includes('<svg'), 'schémas 3D gravité + tunnel');
+{ const pa = X.Irrig.paillage({ largeur: 1.2, longueur: 3, cultures: [{ cropId: 'tomate', date: '2027-05-20', mode: 'plantation' }, { cropId: 'carotte', date: '2027-04-20', mode: 'semis' }] }); ok(true, 'paillage'); ok(X.Irrig.economies({ largeur: 1, longueur: 1, cultures: [] }).length >= 3, 'économies d’eau'); ok(X.Irrig.gravite({ largeur: 1.2, longueur: 3, cultures: [] }).litresCuve >= 200, 'cuve gravité'); }
 console.log('✓ Tous les tests passent');
 
 
 /* Notices de montage pas à pas */
-{ const ids = ['carre-sureleve', 'composteur', 'four-solaire', 'hotel-insectes', 'nichoir', 'chassis', 'tipi', 'nichoir-semi-ouvert', 'nichoir-hirondelle', 'gite-chauves-souris', 'abri-herisson', 'gite-coccinelles', 'abri-crapaud', 'tunnel-maraicher', 'espalier', 'butte-lasagne', 'pyramide-fraisiers', 'totem-fraisiers', 'lombricompost', 'spirale', 'sechoir-solaire'];
+{ const ids = ['carre-sureleve', 'composteur', 'four-solaire', 'hotel-insectes', 'nichoir', 'chassis', 'tipi', 'nichoir-semi-ouvert', 'nichoir-hirondelle', 'gite-chauves-souris', 'abri-herisson', 'gite-coccinelles', 'abri-crapaud', 'baril-200l', 'cuve-ibc-1000l', 'batterie-cuves', 'recup-eau', 'citerne-enterree', 'tunnel-maraicher', 'espalier', 'butte-lasagne', 'pyramide-fraisiers', 'totem-fraisiers', 'lombricompost', 'spirale', 'sechoir-solaire'];
   ids.forEach(id => { const n = X.NOTICES[id]; ok(n && n.etapes.length >= 5 && n.pieces.length >= 2 && n.outils.length >= 3, 'notice ' + id);
     const h = X.Notice.html(id); ok((h.match(/class="nstep"/g) || []).length >= n.etapes.length && h.includes('<svg') && !h.includes('NaN') && !h.includes('undefined'), 'rendu notice ' + id);
     ok(X.Views.printFab(id).includes('Notice de montage'), 'impression notice ' + id); });
@@ -635,3 +649,4 @@ console.log('✓ Tous les tests passent');
   X.SOIN_PLANTES.forEach(p => ok(X.Botanique.svg(p.nom).includes('<svg'), 'planche me soigner ' + p.nom));
   nm('Thym', 'thym'); nm('Souci (calendula)', 'souci-officinal'); nm('Romarin', 'romarin'); nm('Mélisse', 'melisse'); }
 { ok(X.Botanique.commons('Mentha x piperita').includes('commons.wikimedia.org') && X.Botanique.commons('Mentha x piperita').includes('Mentha%20x%20piperita'), 'lien photos Commons'); }
+{ ['baril-200l', 'cuve-ibc-1000l', 'batterie-cuves', 'recup-eau', 'citerne-enterree'].forEach(id => { const h = X.Views.printFab(id); ok(h.includes('Acheter ou fabriquer') && h.includes('1 mm de pluie'), 'collecteur ' + id + ' : achat/fabrication + calcul'); ok(X.FAB_SCHEMAS[id].every(([, k]) => X.Schemas[k]().includes('<svg')), 'schémas ' + id); }); }

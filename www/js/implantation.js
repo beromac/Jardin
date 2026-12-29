@@ -10,6 +10,8 @@ const DISPOS = {
   palissade: { nom: 'En palissade', emoji: '🪜', desc: 'Un treillis, des ficelles ou un grillage tendus entre deux poteaux : les plantes (tomates, concombres, pois) grimpent à la verticale et laissent passer la lumière.', p: 'Espacement sur la palissade (cm)', r: 'Distance entre palissades (cm)' },
   poquet:    { nom: 'En poquet ou en butte', emoji: '⛰️', desc: 'Une plante (ou un groupe) par petite butte de terre enrichie, bien espacée : courges, courgettes, rhubarbe, menthe en pot enterré.', p: 'Distance le long de la planche (cm)', r: 'Distance en travers (cm)' },
   volee:     { nom: 'À la volée (bande dense)', emoji: '✨', desc: 'Graines semées éparpillées en surface sur toute la zone : radis, mâche, engrais verts. Éclaircir si besoin.', p: 'Écart moyen entre plants (cm)', r: '' },
+  centre:    { nom: 'Centré dans la zone', emoji: '🎯', desc: 'Une seule plante, placée au milieu de la zone ou du carré (courgette, courge, rhubarbe…). Les plantes compagnes sont placées autour d’elle. Utile quand la zone est trop petite pour un poquet complet.', p: 'Espace libre autour (cm)', r: '' },
+  inter:     { nom: 'Intercalé entre les pieds', emoji: '🔁', desc: 'Les plantes compagnes (basilic, œillet d’Inde, capucine…) sont plantées entre les pieds de la culture voisine, au lieu d’être reléguées au bord : on gagne de la place et la protection est au plus près.', p: 'Espacement souhaité entre compagnes (cm)', r: '' },
   bordure:   { nom: 'En bordure', emoji: '🌼', desc: 'Une ligne de plantes compagnes (œillets d’Inde, capucines, soucis, lavande…) plantée le long du bord de la planche. Elle ne prend pas de place aux cultures.', p: 'Espacement sur la ligne (cm)', r: '' }
 };
 
@@ -32,6 +34,7 @@ const IMPL = {
   fraisier: { d: 'rang', p: 30, r: 40 }, framboisier: { d: 'rang', p: 50, r: 120 }, groseillier: { d: 'poquet', p: 150, r: 150 }, cassissier: { d: 'poquet', p: 150, r: 150 },
   myrtillier: { d: 'poquet', p: 120, r: 120 }
 };
+Object.assign(IMPL, typeof FLEURS_IMPL !== 'undefined' ? FLEURS_IMPL : {});
 
 const Layout = (() => {
   /* Année affichée : seules les cultures dont la date de semis ou de plantation tombe cette année-là sont dessinées. */
@@ -42,6 +45,7 @@ const Layout = (() => {
   const ofYear = (bed, y) => (bed.cultures || []).filter(p => !p.date || yearOf(p) === (Number(y) || annee));
   const byId = id => Logic.byId(id);
   const isFruit = c => c && typeof FRUITS !== 'undefined' && FRUITS.includes(c);
+  const isSide = d => d === 'bordure' || d === 'inter';
   const num = (v, d) => { const n = Number(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? n : d; };
 
   /* Réglages d'une culture : valeurs choisies par l'utilisateur, sinon valeurs par défaut de la plante. */
@@ -94,6 +98,8 @@ const Layout = (() => {
       let s = seed || 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
       for (let i = 0; i < draw; i++) pos.push({ along: a0 + 0.05 + rnd() * (len - 0.1), across: 0.05 + rnd() * (W - 0.1) });
       return { pos, count: Math.max(1, n), rows: 0, perRow: 0, extra: { dessines: draw } };
+    } else if (sp.d === 'centre') {
+      pos.push({ along: mid, across: cen, row: 0 });
     } else if (sp.d === 'bordure') {
       perRow = Math.max(1, Math.floor((len - 0.2 + 1e-6) / P) + 1); rows = 1;
       for (let i = 0; i < perRow; i++) pos.push({ along: a0 + len / 2 + (i - (perRow - 1) / 2) * P, across: 0.07 });
@@ -112,7 +118,7 @@ const Layout = (() => {
   /* Longueur minimale de planche pour toutes les cultures de l'année (zones saisies ou calculées pour un nombre de plants). */
   function needed(bed, year) {
     const W = num(bed.largeur, 1.2);
-    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && x.sp.d !== 'bordure');
+    const main = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c && !isSide(x.sp.d));
     let sum = 0, free = 0;
     for (const x of main) { const nb = num(x.p.nb, 0), lg = num(x.p.lg, 0); if (nb) sum += lenForCount(x.sp, nb, W); else if (lg) sum += lg; else free++; }
     return Math.round((sum + free * 0.6) * 10) / 10;
@@ -122,8 +128,13 @@ const Layout = (() => {
   function compute(bed, year) {
     const W = num(bed.largeur, 1.2), L = num(bed.longueur, 5);
     const all = ofYear(bed, year).map(p => ({ p, c: byId(p.cropId), sp: spec(p) })).filter(x => x.c);
-    all.forEach(x => { x.nb = x.sp.d !== 'bordure' ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
-    const main = all.filter(x => x.sp.d !== 'bordure'), borders = all.filter(x => x.sp.d === 'bordure');
+    all.forEach(x => { x.nb = !isSide(x.sp.d) ? Math.round(num(x.p.nb, 0)) : 0; x.nbLg = x.nb ? lenForCount(x.sp, x.nb, W) : 0; });
+    /* Aromates qui se plaisent entre les pieds d'un voisin ami : intercalés par défaut (sauf choix contraire) */
+    const INTER_AUTO = ['basilic', 'ciboulette', 'persil', 'coriandre', 'aneth', 'cerfeuil', 'sarriette', 'origan'];
+    for (const x of all) {
+      if (INTER_AUTO.includes(x.c.id) && x.sp.d === 'rang' && !x.p.dispo && !x.p.lg && !x.p.nb && all.some(h => h !== x && !INTER_AUTO.includes(h.c.id) && !isSide(h.sp.d) && Rel.relation(x.c.id, h.c.id) === '+')) x.sp = { ...x.sp, d: 'inter', p: Math.max(x.sp.p, 25) };
+    }
+    const main = all.filter(x => !isSide(x.sp.d)), borders = all.filter(x => isSide(x.sp.d));
     const warn = [];
     // longueurs : celles saisies, le reste partagé à parts égales
     const lgOf = x => x.nbLg || num(x.p.lg, 0);
@@ -135,15 +146,34 @@ const Layout = (() => {
     for (const x of main) {
       const len = (lgOf(x) ? lgOf(x) * scale : share);
       if (len < 0.15) { warn.push(`${x.c.nom} : zone trop courte (${Math.round(len * 100)} cm).`); }
+      if (x.sp.d === 'poquet' && !x.p.dispo && len * W < 1.5 * (x.sp.p / 100) * ((x.sp.r || x.sp.p) / 100)) { x.sp = { ...x.sp, d: 'centre', auto: true }; }
       const r = place(x.sp, a, Math.max(0.15, len), W, 11 + segs.length * 7);
       if (x.nb && scale === 1) { if (x.sp.d === 'volee') r.count = x.nb; else if (x.sp.d !== 'tipi' && r.pos.length > x.nb) { r.pos = r.pos.slice(0, x.nb); r.count = x.nb; } }
       segs.push({ p: x.p, c: x.c, sp: x.sp, a0: a, len, ...r, aire: Math.round(len * W * 100) / 100 }); a += len;
     }
     const bords = [];
+    const ring = (cx, cy, rad, n, a0, L) => Array.from({ length: n }, (_, k) => { const t = a0 + k / n * Math.PI * 2; return { along: Math.min(L - 0.05, Math.max(0.05, cx + Math.cos(t) * rad)), across: Math.min(W - 0.06, Math.max(0.06, cy + Math.sin(t) * rad)), row: 0 }; });
+    let nb0 = 0;
     borders.forEach((x, i) => {
-      const r = place(x.sp, 0, L, W, 3);
+      const host = segs.find(sg => sg.pos.length && sg.sp.d !== 'volee' && Rel.relation(x.c.id, sg.c.id) === '+');
+      const wantInter = x.sp.d === 'inter' || (x.sp.d === 'bordure' && !x.p.dispo);
+      if (wantInter && host) {
+        const P = x.sp.p / 100, pos = [], hd = host.sp.d;
+        const sp2 = { ...x.sp, d: 'inter' };
+        if (hd === 'centre' || host.pos.length < 2 || hd === 'tipi') {
+          const centers = hd === 'tipi' ? host.extra.tipis : host.pos;
+          const rad = hd === 'tipi' ? 0.5 + nb0 * 0.15 : Math.max(0.25, Math.min(W / 2 - 0.08, 0.3 + nb0 * 0.17));
+          centers.forEach((q, j) => { const n = Math.min(6, Math.max(3, Math.floor(2 * Math.PI * rad / Math.max(P, 0.15)))); pos.push(...ring(q.along, q.across, rad, n, nb0 * Math.PI / n + j * 0.4, L)); });
+        } else {
+          const rows = {}; host.pos.forEach(q => { (rows[q.row] = rows[q.row] || []).push(q); });
+          const step = Math.max(1, Math.round(P / Math.max(0.1, host.sp.p / 100)));
+          Object.values(rows).forEach(rw => { rw.sort((u, v) => u.along - v.along); for (let k = 0; k + 1 < rw.length; k += step) { const u = rw[k], v = rw[k + 1]; if (v.along - u.along > 0.14) pos.push({ along: (u.along + v.along) / 2, across: (u.across + v.across) / 2 + (hd === 'palissade' ? 0.12 : 0) + (nb0 % 2 ? 0.2 : 0), row: u.row }); } });
+        }
+        if (pos.length) { nb0++; bords.push({ p: x.p, c: x.c, sp: sp2, a0: 0, len: L, pos, count: pos.length, rows: 1, perRow: pos.length, extra: {}, aire: 0, inter: true, hote: host.c }); return; }
+      }
+      const r = place({ ...x.sp, d: 'bordure' }, 0, L, W, 3);
       const flip = i % 2 === 1; if (flip) r.pos.forEach(q => { q.across = W - q.across; });
-      bords.push({ p: x.p, c: x.c, sp: x.sp, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
+      bords.push({ p: x.p, c: x.c, sp: { ...x.sp, d: 'bordure' }, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
     });
     // avertissements de dimensions
     for (const s of segs) {
@@ -168,7 +198,7 @@ const Layout = (() => {
       if (ids.includes(c.id)) continue;
       let bons = [], mal = false;
       for (const id of ids) { const r = Rel.relation(c.id, id); if (r === '-') { mal = true; break; } if (r === '+') bons.push(id); }
-      if (mal || !bons.length) continue;
+      if (mal || !bons.length || c.deco) continue;
       const bonus = c.cat === 'compagne' ? 1.5 : (c.cat === 'aromatique' ? 1 : 0);
       out.push({ c, bons: bons.map(byId), score: bons.length + bonus, place: c.cat === 'compagne' ? 'en bordure' : (c.cat === 'aromatique' ? 'intercalé ou en bordure' : 'dans une zone voisine de la planche'),
         dispo: c.cat === 'compagne' ? 'bordure' : (IMPL[c.id] || {}).d || 'rang', why: Rel.why(c.id, bons[0], '+') });

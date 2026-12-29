@@ -8,6 +8,8 @@ Object.assign(Views, {
     if (d === 'poquet') return `${n} poquet${n > 1 ? 's' : ''} (${sg.rows} × ${sg.perRow})`;
     if (d === 'volee') return `environ ${n} graines (1 tous les ${sg.sp.p} cm)`;
     if (d === 'bordure') return `${n} plants le long du bord`;
+    if (d === 'inter') return `${n} plants intercalés entre les pieds de ${sg.hote ? sg.hote.nom.split(' (')[0] : 'la culture voisine'}`;
+    if (d === 'centre') return sg.sp.auto ? 'au centre de la zone (trop petite pour plusieurs poquets)' : 'au centre de la zone';
     if (d === 'palissade') return `${n} plants sur ${sg.rows} palissade${sg.rows > 1 ? 's' : ''} (${sg.perRow} par palissade${sg.sp.f2 ? ', de chaque côté' : ''})`;
     return `${n} plants (${sg.rows} rang${sg.rows > 1 ? 's' : ''} × ${sg.perRow})`;
   },
@@ -15,7 +17,8 @@ Object.assign(Views, {
     const d = sg.sp.d, p = sg.sp.p, r = sg.sp.r;
     if (d === 'tipi') return `1 tipi tous les ${p} cm`;
     if (d === 'volee') return `environ ${p} cm entre plants`;
-    if (d === 'bordure') return `${p} cm entre plants`;
+    if (d === 'bordure' || d === 'inter') return `${p} cm entre plants`;
+    if (d === 'centre') return 'une seule plante, centrée';
     if (d === 'poquet') return `${p} cm × ${r} cm`;
     if (d === 'palissade') return `${p} cm entre plants${sg.rows > 1 ? `, ${r} cm entre palissades` : ''}`;
     return `${p} cm sur le rang${sg.rows > 1 ? `, ${r} cm entre rangs` : ''}`;
@@ -79,9 +82,9 @@ Object.assign(Views, {
         const p = sg.p, c = sg.c;
         return `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
-          <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
+          <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
-          ${sg.sp.d === 'bordure' ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
+          ${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
           <button class="btn small" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Modifier la culture">✏️</button>
           <button class="btn small danger" data-act="plant-del" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Supprimer la culture">✕</button></li>`;
       }).join('') + '</ul>';
@@ -136,9 +139,9 @@ Object.assign(Views, {
       <p class="small muted">${esc(D.desc)}</p>
       <label>${esc(D.p)}</label><input name="espP" type="number" min="2" max="500" step="1" value="${p.espP ? esc(p.espP) : ''}" placeholder="${sp.defaut.p} (conseillé)">
       ${D.r ? `<label>${esc(D.r)}</label><input name="espR" type="number" min="5" max="500" step="1" value="${p.espR ? esc(p.espR) : ''}" placeholder="${sp.defaut.r || '—'} (conseillé)">` : ''}
-      ${sp.d === 'bordure' ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
+      ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
       <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
-      ${sp.d === 'bordure' ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
+      ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
       <label>Quantité (facultatif)</label><input name="qte" value="${esc(p.qte || '')}" maxlength="40">
       <label>Note</label><input name="note" value="${esc(p.note || '')}" maxlength="200">
@@ -199,6 +202,11 @@ Object.assign(Views, {
       <div class="card"><div class="small"><strong>Conditions du jardin</strong></div>
         <label class="check"><input type="checkbox" data-act="arrosage-opt" data-gid="${esc(gid)}" data-bid="${esc(bid)}" data-k="pression" ${g.pression === false ? '' : 'checked'}> Eau sous pression disponible (robinet, pompe)</label>
         <label class="check"><input type="checkbox" data-act="arrosage-opt" data-gid="${esc(gid)}" data-bid="${esc(bid)}" data-k="eauRare" ${g.eauRare ? 'checked' : ''}> Eau rare ou chère (cuve de récupération, sécheresses)</label></div>
+      <h2>🌾 Pailler : quoi, quand, combien</h2>
+      ${Irrig.paillage(b).map(x => `<div class="card"><strong>${x.c.emoji} ${esc(x.c.nom.split(' (')[0])}</strong>${x.gourmande ? ' <span class="tag">gourmande en eau</span>' : ''}<div class="small">${esc(x.matiere)} · <strong>${esc(x.ep)}</strong></div><div class="small muted">${esc(x.quand)}. ${esc(x.note)}</div></div>`).join('') || '<p class="muted small">Ajoutez des cultures à la planche pour obtenir des conseils de paillage.</p>'}
+      <h2>💧 Autres économies d’eau</h2>
+      <ul class="tip-list">${Irrig.economies(b).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      ${g.pression === false ? `<div class="card"><strong>🛢️ Goutte-à-goutte par gravité (sans eau courante)</strong><div class="small">Pour cette planche : ≈ ${Irrig.gravite(b).semaine} L par semaine, soit une cuve d’au moins ${Irrig.gravite(b).litresCuve} L. ${esc(Irrig.gravite(b).note)}</div><div class="small muted">Plan et notice pas à pas : onglet Plans › « Goutte-à-goutte par gravité ».</div></div>` : ''}
       <h2>Mode recommandé : ${Irrig.MODES[rec.mode].emoji} ${esc(Irrig.MODES[rec.mode].nom)}</h2>
       <ul class="tip-list">${rec.raisons.map(r => `<li>${esc(r)}</li>`).join('') || '<li>Aucune contrainte particulière : les trois modes conviennent.</li>'}</ul>
       <h2>Cocher le mode choisi</h2>
@@ -233,7 +241,7 @@ Object.assign(Views, {
   bedPrintBody(g, b) {
     const lay = Layout.compute(b), mode = Irrig.modeOf(b, g), p = Irrig.plan(b, g, mode);
     const explicit = (b.arrosage === 'oya' || b.arrosage === 'goutte') ? b.arrosage : null;
-    const rows = lay.segs.concat(lay.bords).map(sg => `<tr><td>${sg.c.emoji} ${esc(sg.c.nom)}</td><td>${esc(DISPOS[sg.sp.d].nom)}<br>${esc(Views.spacingText(sg))}${sg.sp.d === 'bordure' ? '' : '<br>zone de ' + num(Math.round(sg.len * 100) / 100) + ' m'}</td><td><b>${esc(Views.segText(sg))}</b></td><td>${sg.p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(sg.p.date)))}${Views.harvestText(sg, sg.p) ? '<br>' + esc(Views.harvestText(sg, sg.p)) : ''}</td></tr>`).join('');
+    const rows = lay.segs.concat(lay.bords).map(sg => `<tr><td>${sg.c.emoji} ${esc(sg.c.nom)}</td><td>${esc(DISPOS[sg.sp.d].nom)}<br>${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : '<br>zone de ' + num(Math.round(sg.len * 100) / 100) + ' m'}</td><td><b>${esc(Views.segText(sg))}</b></td><td>${sg.p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(sg.p.date)))}${Views.harvestText(sg, sg.p) ? '<br>' + esc(Views.harvestText(sg, sg.p)) : ''}</td></tr>`).join('');
     const rot = Views.rotationBlock(g, b, true);
     return `<p class="small">${num(b.largeur)} × ${num(b.longueur)} m, soit ${num(Math.round(b.largeur * b.longueur * 10) / 10)} m² · ${lay.total} plants au total${b.note ? ' · ' + esc(b.note) : ''}</p>
       <h2>Plan d’implantation</h2>${Schemas.planche(b, { mode: explicit, g })}

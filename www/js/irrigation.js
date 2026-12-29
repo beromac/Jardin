@@ -138,5 +138,48 @@ const Irrig = (() => {
     return s;
   }
 
-  return { MODES, OYAS, besoinBed, besoinCulture, recommend, modeOf, plan, planOya, planGoutte, planClassique, totaux, overlay, surface, r1 };
+
+  /* Paillage conseillé par culture : [matière, épaisseur, quand, remarque]. */
+  const PAIL = [
+    [['tomate', 'aubergine', 'poivron', 'patate-douce', 'concombre', 'courgette', 'courge', 'mais-doux', 'haricot-vert', 'haricot-sec'], 'Paille, foin non grainé ou tontes séchées', '8 à 10 cm', 'quand le sol est réchauffé (mi-mai à juin), après un bon arrosage', 'Éloigner la paille de 5 cm du pied pour éviter la pourriture du collet.'],
+    [['fraisier'], 'Paille (c’est l’origine du nom anglais « strawberry »)', '5 cm', 'au début de la floraison', 'Garde les fruits propres et évite le mildiou et les limaces collées au sol.'],
+    [['pomme-de-terre'], 'Paille ou tontes après buttage', '10 cm', 'dès que les fanes font 15 cm', 'Les tubercules ne verdissent pas sous un bon paillage.'],
+    [['chou-pomme', 'brocoli', 'chou-fleur', 'chou-kale', 'celeri-rave', 'blette', 'poireau', 'fenouil', 'topinambour', 'rhubarbe'], 'Tontes séchées, feuilles mortes ou paille', '5 à 8 cm', 'après la reprise des plants', 'Les choux gardent un sol frais et de petites mauvaises herbes.'],
+    [['salade', 'radis', 'epinard', 'mache', 'navet'], 'Paillis fin : compost, tontes très sèches, feuilles broyées', '2 à 3 cm', 'après la levée ou le repiquage', 'Couche fine : une couche épaisse héberge des limaces.'],
+    [['carotte', 'betterave', 'panais', 'endive'], 'Paillis fin de feuilles broyées ou de tontes séchées', '3 cm', 'seulement après la levée (plantules de 5 cm)', 'Ne pas pailler un semis : la graine ne lèverait pas sous la couche.'],
+    [['ail', 'oignon', 'echalote'], 'Paillis très léger (feuilles broyées)', '2 à 3 cm', 'au printemps, sol dégagé autour des bulbes', 'Trop de paillis garde l’humidité et fait pourrir les bulbes ; un binage suffit.'],
+    [['aromatiques-vivaces', 'lavande', 'origan', 'sarriette', 'estragon'], 'Pas de paille : graviers, pouzzolane ou sable grossier', '3 à 5 cm', 'à la plantation', 'Plantes de rocaille : elles craignent l’humidité au collet.'],
+    [['persil', 'ciboulette', 'basilic', 'coriandre', 'cerfeuil', 'aneth', 'menthe'], 'Tontes séchées ou paille fine', '3 à 5 cm', 'après la reprise', 'Pour le basilic, attendre que le sol soit bien chaud.'],
+    [['capucine', 'oeillet-inde', 'bourrache', 'souci', 'tournesol', 'consoude'], 'Tontes ou paille', '5 cm', 'à la plantation', 'Les fleurs compagnes se contentent d’un paillage léger.']
+  ];
+  const PAIL_DEF = ['Paille, tontes séchées ou feuilles mortes', '5 cm', 'après la levée ou la reprise', 'Garder le sol couvert toute l’année : un sol nu perd l’eau et se tasse.'];
+  function paillage(b) {
+    const out = [], seen = new Set();
+    for (const p of Layout.ofYear(b)) {
+      const c = Logic.byId(p.cropId); if (!c || seen.has(c.id)) continue; seen.add(c.id);
+      const row = PAIL.find(r => r[0].includes(c.id));
+      const [matiere, ep, quand, note] = row ? row.slice(1) : (c.deco ? ['Écorces ou copeaux (BRF) ou compost', '5 à 8 cm', 'à la plantation, hors bulbes en dormance', 'Paillage aussi utile pour les fleurs : moins d’arrosage et de désherbage.'] : PAIL_DEF);
+      out.push({ c, matiere, ep, quand, note, gourmande: GOURMANDES.includes(c.id) });
+    }
+    return out;
+  }
+  /* Autres gestes pour économiser l'eau, selon les cultures présentes. */
+  function economies(b) {
+    const cs = Layout.ofYear(b).map(p => Logic.byId(p.cropId)).filter(Boolean), t = [];
+    if (cs.some(c => GOURMANDES.includes(c.id))) t.push('Cultures gourmandes (tomate, courge, courgette…) : une cuvette de terre autour du pied retient l’eau, ou un oya / bouteille percée enterrée au pied.');
+    if (cs.some(c => DENSES.includes(c.id))) t.push('Cultures denses (salades, radis, carottes…) : arrosage fin au semis, puis espacé ; l’ombre de grands voisins (tomates, maïs) les protège l’été.');
+    t.push('Arroser tôt le matin (moins d’évaporation) et rarement mais copieusement : les racines descendent chercher l’eau.');
+    t.push('Biner = casser la croûte du sol : « un binage vaut deux arrosages ». Mulcher dès que le sol est humide.');
+    if (cs.some(c => c.cat === 'legume' && c.eau <= 5)) t.push('Associer des cultures hautes qui font de l’ombre (maïs, tournesol, tomates) aux cultures sensibles à la chaleur (salade, épinard).');
+    t.push('Récolter l’eau de pluie (cuve, baril) et garder l’eau de rinçage des légumes pour arroser.');
+    return t;
+  }
+  /* Goutte-à-goutte par gravité (sans eau courante) : hauteur de cuve → pression, longueur de ligne maximale. */
+  function gravite(b) {
+    const S = surface(b), p = plan(b, null, 'goutte');
+    const semaine = r1(besoinBed(b).lm2 * S * MODES.goutte.eco);
+    return { semaine, hauteur: 1, litresCuve: Math.max(200, Math.ceil(semaine / 100) * 100), note: 'Cuve surélevée d’au moins 1 m : environ 0,1 bar, suffisant avec des goutteurs autorégulants basse pression (0,2 à 0,5 bar) ou du tuyau poreux, sur des lignes de 10 à 15 m maximum.' };
+  }
+
+  return { paillage, economies, gravite, MODES, OYAS, besoinBed, besoinCulture, recommend, modeOf, plan, planOya, planGoutte, planClassique, totaux, overlay, surface, r1 };
 })();

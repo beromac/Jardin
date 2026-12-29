@@ -74,8 +74,8 @@
     });
     // bordures
     lay.bords.forEach(bd => {
-      const P = bd.sp.p / 100, cy = Y(bd.bord === 'bas' ? W - 0.07 : 0.07);
-      s += `<line x1="${ml}" y1="${f(cy)}" x2="${f(ml + bw)}" y2="${f(cy)}" stroke="#f9a825" stroke-width="1" stroke-dasharray="3 2" stroke-opacity=".8"/>`;
+      const P = bd.inter ? 0.2 : bd.sp.p / 100, cy = Y(bd.bord === 'bas' ? W - 0.07 : 0.07);
+      if (!bd.inter) s += `<line x1="${ml}" y1="${f(cy)}" x2="${f(ml + bw)}" y2="${f(cy)}" stroke="#f9a825" stroke-width="1" stroke-dasharray="3 2" stroke-opacity=".8"/>`;
       bd.pos.forEach(q => {
         if (P * k >= 11) s += `<text x="${f(X(q.along))}" y="${f(Y(q.across) + Math.min(P * k, 16) * 0.33)}" font-size="${f(Math.min(P * k * 0.85, 15))}" text-anchor="middle">${bd.c.emoji}</text>`;
         else s += `<circle cx="${f(X(q.along))}" cy="${f(Y(q.across))}" r="1.8" fill="#f57f17"/>`;
