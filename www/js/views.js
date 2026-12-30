@@ -388,7 +388,7 @@ const Views = {
       const lab = narrow
         ? `<text x="${(px + 2).toFixed(1)}" y="${(py + 10).toFixed(1)}" font-size="8" fill="#14340f">${short(b)}</text>${em.slice(0, Math.max(1, Math.floor((h * k - 12) / 12))).map((e, i) => `<text x="${(px + 2).toFixed(1)}" y="${(py + 24 + i * 12).toFixed(1)}" font-size="10">${e}</text>`).join('')}`
         : `<text x="${(px + 4).toFixed(1)}" y="${(py + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(b.nom)}</text><text x="${(px + 4).toFixed(1)}" y="${(py + 28).toFixed(1)}" font-size="13">${em.join('')}</text>`;
-      return `<g><g transform="${tr}">${body}</g>${lab}</g>`;
+      return `<g data-act="bed-goto" data-bid="${esc(b.id)}" style="cursor:pointer"><g transform="${tr}">${body}</g>${lab}</g>`;
     };
     for (const b of (g.planches || []).concat(g.modules || [])) { if (b.hors) continue; const [ex, ey] = Shape.extent(b); s += bedSvg(b, b.x, b.y, ex, ey, b.rot || 0, false); }
     for (const p of horsPos) s += bedSvg(p.b, p.x, p.y, p.w, p.h, 0, true);
@@ -416,7 +416,7 @@ const Views = {
       if (upcoming.length) h += `<h2>📌 Prochaines tâches (14 jours)</h2><div class="card"><ul class="list">${upcoming.slice(0, 12).map(t => `<li class="task"><input type="checkbox" data-act="task-done" data-key="${esc(t.key)}"><div class="grow"><strong>${esc(t.title)}</strong> <span class="muted small">· ${esc(Logic.fmtShort(t.date))}</span><div class="small">${esc(t.detail)}</div></div></li>`).join('')}</ul></div>`;
       h += '<h2>🧱 Planches</h2>' + Views.yearChips(g, UI);
       if (!(g.planches || []).length) h += '<div class="card"><p class="muted">Aucune planche. Ajoutez-en une pour y noter vos cultures.</p></div>';
-      for (const b of g.planches || []) h += Views.bedCard(g, b, UI);
+      for (const b of g.planches || []) h += `<div class="bed-anchor" id="bed-${esc(b.id)}">${Views.bedCard(g, b, UI)}</div>`;
       h += Views.arrosageResume(g);
     }
     const tot = Logic.totaux(n); const grp = Logic.parGroupe(n);
@@ -478,13 +478,20 @@ const Views = {
     const m = new Date().getMonth() + 1;
     const crop = Logic.byId(opts.crop) || CROPS[0];
     const mode = isFruit(crop) ? 'plantation' : (crop.pl.includes(m) || !crop.st.concat(crop.sa).includes(m) && crop.pl.length ? 'plantation' : 'semis');
-    const opt = c => `<option value="${esc(c.id)}" ${c.id === crop.id ? 'selected' : ''}>${c.emoji} ${esc(c.nom)}</option>`;
+    /* ⭐ = compatible avec les plantes déjà dans la planche, ⛔ = à éviter à côté d'elles */
+    const bedNow = g.planches.find(x => x.id === bid) || g.planches[0];
+    const hasPlants = (bedNow.cultures || []).length > 0;
+    const compat = new Map(CROPS.concat(FRUITS).map(c => { const r = Logic.compatBed(bedNow, c.id); return [c.id, r.mauvais.length ? '-' : r.bons.length ? '+' : '0']; }));
+    const flt = c => !(opts.only && hasPlants) || compat.get(c.id) === '+' || c.id === crop.id;
+    const mark = c => !hasPlants ? '' : compat.get(c.id) === '+' ? '⭐ ' : compat.get(c.id) === '-' ? '⛔ ' : '';
+    const opt = c => `<option value="${esc(c.id)}" ${c.id === crop.id ? 'selected' : ''}>${mark(c)}${c.emoji} ${esc(c.nom)}</option>`;
     const today = Views.defaultDate();
     return `<h1>Ajouter une culture</h1><form data-form="planting">
       <label>Jardin</label><select name="gid" data-act="planting-garden">${st.jardins.map(j => `<option value="${esc(j.id)}" ${j.id === g.id ? 'selected' : ''}>${esc(j.nom)}</option>`).join('')}</select>
       <label>Planche</label><select name="bid" id="plant-bid">${g.planches.map(b => `<option value="${esc(b.id)}" ${b.id === bid ? 'selected' : ''}>${esc(b.nom)}</option>`).join('')}</select>
-      <label>Culture</label><select name="crop"><optgroup label="Légumes">${CROPS.filter(c => c.cat === 'legume').map(opt).join('')}</optgroup>
-        <optgroup label="Aromatiques">${CROPS.filter(c => c.cat === 'aromatique').map(opt).join('')}</optgroup><optgroup label="Fleurs et plantes compagnes">${CROPS.filter(c => c.cat === 'compagne').map(opt).join('')}</optgroup><optgroup label="Arbres et petits fruits">${FRUITS.map(opt).join('')}</optgroup></select>
+      <label>Culture</label><select name="crop"><optgroup label="Légumes">${CROPS.filter(c => c.cat === 'legume').filter(flt).map(opt).join('')}</optgroup>
+        <optgroup label="Aromatiques">${CROPS.filter(c => c.cat === 'aromatique').filter(flt).map(opt).join('')}</optgroup><optgroup label="Fleurs et plantes compagnes">${CROPS.filter(c => c.cat === 'compagne' && !c.deco).filter(flt).map(opt).join('')}</optgroup><optgroup label="Fleurs d’ornement">${CROPS.filter(c => c.deco).filter(flt).map(opt).join('')}</optgroup><optgroup label="Arbres et petits fruits">${FRUITS.filter(flt).map(opt).join('')}</optgroup></select>
+      ${hasPlants ? `<label class="pick" style="margin:4px 0 !important"><input type="checkbox" name="only" ${opts.only ? 'checked' : ''}> Ne proposer que les plantes compatibles avec la planche</label><p class="small muted">⭐ compatible avec ${[...new Set((bedNow.cultures || []).map(p => { const c = Logic.byId(p.cropId); return c ? c.nom.split(' (')[0] : ''; }))].filter(Boolean).slice(0, 4).join(', ')} · ⛔ à éviter à côté.</p>` : ''}
       <label>Opération</label><select name="mode"><option value="semis" ${mode === 'semis' ? 'selected' : ''}>Semis</option><option value="plantation" ${mode === 'plantation' ? 'selected' : ''}>Plantation / repiquage</option></select>
       <label>Date</label><input name="date" type="date" value="${today}" required>
       <label>Quantité (facultatif)</label><input name="qte" placeholder="ex. 12 pieds, 2 rangs" maxlength="40">

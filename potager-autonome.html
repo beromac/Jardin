@@ -263,6 +263,9 @@ label.check input { width: auto; margin-top: 3px; }
 
 .bota-photo { margin-top: 6px; } .bota-ph { margin: 0; } .bota-ph img { width: 100%; max-width: 300px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 
+.bed-anchor.flash{animation:bedflash 1.6s ease-out}@keyframes bedflash{0%,40%{box-shadow:0 0 0 4px #f9a825;border-radius:12px}100%{box-shadow:0 0 0 0 transparent}}
+svg.plan g[data-act="bed-goto"]:active{opacity:.7}
+
 </style>
 </head>
 <body>
@@ -975,6 +978,24 @@ const FLEURS_IMPL = {};
     FLEURS_IMPL[id] = impl;
   }
 })();
+
+</script>
+  <script>
+/* Lentille (légumineuse sèche) : culture d'été facile, autonomie en protéines. */
+CROPS.push({ id: 'lentille', nom: 'Lentille', emoji: '🫘', cat: 'legume', type: 'fruit', famille: 'Fabacées', rot: 'D',
+  sa: [], st: [3, 4], pl: [], re: [7, 8], jS: 110, jP: 0, fen: 20,
+  kg: 3, rend: 0.15, esp: '5 à 10 cm sur le rang, 25 cm entre rangs', prof: '2 à 3 cm',
+  sol: 'Plein soleil. Sol léger, drainant, plutôt pauvre : trop d’azote donne beaucoup de feuilles et peu de graines.', eau: 3,
+  assoc: ['carotte', 'betterave', 'salade', 'radis', 'fraisier', 'souci'], eviter: ['ail', 'oignon', 'poireau', 'fenouil'],
+  suivi: [
+    { j: 25, a: 'Biner et sarcler : la lentille craint la concurrence des herbes, surtout au début. Pas d’arrosage sauf grande sécheresse.' },
+    { j: 60, a: 'Poser quelques branchages ou une orge d’accompagnement pour soutenir les tiges fines si elles se couchent.' },
+    { j: 105, a: 'Récolter quand les gousses jaunissent et sèchent, en arrachant les plants entiers avant que les gousses n’éclatent.' }
+  ],
+  parasites: ['pucerons'],
+  conseil: 'Semer en pleine terre dès que le sol se réchauffe (mars-avril), en rangs espacés de 25 cm. Peu d’arrosage : une culture de sol sec. Après la récolte, couper les tiges au ras du sol et laisser les racines : elles enrichissent la terre en azote. Les graines sèches sont sorties des gousses par battage au bâton sur une bâche, puis triées au vent. Se conserve plusieurs années au sec.',
+  conserv: 'Séchage complet au soleil 1 à 2 semaines, puis bocaux hermétiques. Congeler 48 h avant stockage contre les bruches.' });
+FLEURS_IMPL.lentille = { d: 'rang', p: 8, r: 25 };
 
 </script>
   <script>
@@ -1913,6 +1934,7 @@ const MULTI_POUR = fruitId => MULTI.filter(m => m.pour.includes(fruitId));
    Une seule source de vérité : les listes ci-dessous ; les relations sont symétriques.
    Chaque ligne : 'plante: voisin1,voisin2,…' (identifiants des fiches). */
 const REL_BONS = [
+  'lentille: carotte,betterave,salade,radis,fraisier,souci,pomme-de-terre',
   'rosier: ail,ciboulette,lavande,souci,capucine', 'tulipe: myosotis,pensee,muscari,narcisse', 'dahlia: capucine,souci,oeillet-inde', 'pois-de-senteur: tournesol,capucine,souci', 'cosmos: tomate,courgette,haricot-vert', 'alysse: tomate,chou-pomme,salade', 'zinnia: tomate,aubergine,poivron',
   'tomate: basilic,oeillet-inde,carotte,persil,ail,ciboulette,oignon,poireau,celeri-rave,salade,capucine,souci,bourrache,origan,estragon',
   'carotte: poireau,oignon,ail,echalote,ciboulette,radis,salade,petit-pois,aromatiques-vivaces,coriandre,cerfeuil',
@@ -1960,10 +1982,10 @@ const REL_MAUVAIS = [
   'tomate: pomme-de-terre,fenouil,concombre,aneth,mais-doux,noyer',
   'pomme-de-terre: courge,concombre,tournesol',
   'carotte: aneth,fenouil,panais,persil',
-  'ail: haricot-vert,haricot-sec,petit-pois',
-  'oignon: haricot-vert,haricot-sec,petit-pois',
+  'ail: haricot-vert,haricot-sec,petit-pois,lentille',
+  'oignon: haricot-vert,haricot-sec,petit-pois,lentille',
   'echalote: haricot-vert,haricot-sec,petit-pois',
-  'poireau: haricot-vert,haricot-sec,petit-pois',
+  'poireau: haricot-vert,haricot-sec,petit-pois,lentille',
   'chou-pomme: fraisier,radis,navet',
   'brocoli: fraisier',
   'chou-fleur: fraisier',
@@ -3003,6 +3025,7 @@ const CONSERV = {
     { id: 'patate-douce', best: 'Après cicatrisation, stockage à 12-15 °C', autres: 'Congélation (cuite), séchage en chips', duree: '4 à 6 mois', astuce: 'Jamais au frigo : elle prend un mauvais goût et noircit.' },
     { id: 'haricot-vert', best: 'Congélation (blanchis 2-3 min)', autres: 'Stérilisation en autoclave, lacto-fermentation, vinaigre, sel, haricot sec', duree: '10 à 12 mois', astuce: 'Cueillir jeunes et tendres. Pour le haricot sec, laisser mûrir sur pied.' },
     { id: 'haricot-sec', best: 'Séchage sur pied puis bocaux hermétiques', autres: 'Congeler 48 h avant stockage contre les bruches', duree: '2 ans', astuce: 'Ne pas mettre en sac plastique : de l’humidité les fait moisir.' },
+    { id: 'lentille', best: 'Séchage complet puis bocaux hermétiques', autres: 'Congeler 48 h avant stockage contre les bruches', duree: '2 à 3 ans', astuce: 'Bien sécher les gousses avant le battage ; trier les graines au vent.' },
     { id: 'petit-pois', best: 'Congélation (blanchis 1-2 min)', autres: 'Stérilisation en autoclave, séchage (pois cassés)', duree: '10 à 12 mois', astuce: 'Écosser et congeler le jour de la récolte : le sucre devient amidon en quelques heures.' },
     { id: 'chou-pomme', best: 'Cave fraîche, tête en bas, ou choucroute', autres: 'Lacto-fermentation, congélation (blanchi), chou rouge au vinaigre', duree: '3 à 5 mois (frais) ; 1 an (choucroute)', astuce: 'Les choux tardifs (cabus, rouge, Milan) se gardent le mieux.' },
     { id: 'brocoli', best: 'Congélation en bouquets blanchis (3 min)', autres: 'Lacto-fermentation', duree: '10 à 12 mois', astuce: 'Se garde 1 semaine au frigo.' },
@@ -5099,7 +5122,7 @@ const Views = {
       const lab = narrow
         ? `<text x="${(px + 2).toFixed(1)}" y="${(py + 10).toFixed(1)}" font-size="8" fill="#14340f">${short(b)}</text>${em.slice(0, Math.max(1, Math.floor((h * k - 12) / 12))).map((e, i) => `<text x="${(px + 2).toFixed(1)}" y="${(py + 24 + i * 12).toFixed(1)}" font-size="10">${e}</text>`).join('')}`
         : `<text x="${(px + 4).toFixed(1)}" y="${(py + 13).toFixed(1)}" font-size="10" fill="#14340f">${esc(b.nom)}</text><text x="${(px + 4).toFixed(1)}" y="${(py + 28).toFixed(1)}" font-size="13">${em.join('')}</text>`;
-      return `<g><g transform="${tr}">${body}</g>${lab}</g>`;
+      return `<g data-act="bed-goto" data-bid="${esc(b.id)}" style="cursor:pointer"><g transform="${tr}">${body}</g>${lab}</g>`;
     };
     for (const b of (g.planches || []).concat(g.modules || [])) { if (b.hors) continue; const [ex, ey] = Shape.extent(b); s += bedSvg(b, b.x, b.y, ex, ey, b.rot || 0, false); }
     for (const p of horsPos) s += bedSvg(p.b, p.x, p.y, p.w, p.h, 0, true);
@@ -5127,7 +5150,7 @@ const Views = {
       if (upcoming.length) h += `<h2>📌 Prochaines tâches (14 jours)</h2><div class="card"><ul class="list">${upcoming.slice(0, 12).map(t => `<li class="task"><input type="checkbox" data-act="task-done" data-key="${esc(t.key)}"><div class="grow"><strong>${esc(t.title)}</strong> <span class="muted small">· ${esc(Logic.fmtShort(t.date))}</span><div class="small">${esc(t.detail)}</div></div></li>`).join('')}</ul></div>`;
       h += '<h2>🧱 Planches</h2>' + Views.yearChips(g, UI);
       if (!(g.planches || []).length) h += '<div class="card"><p class="muted">Aucune planche. Ajoutez-en une pour y noter vos cultures.</p></div>';
-      for (const b of g.planches || []) h += Views.bedCard(g, b, UI);
+      for (const b of g.planches || []) h += `<div class="bed-anchor" id="bed-${esc(b.id)}">${Views.bedCard(g, b, UI)}</div>`;
       h += Views.arrosageResume(g);
     }
     const tot = Logic.totaux(n); const grp = Logic.parGroupe(n);
@@ -5189,13 +5212,20 @@ const Views = {
     const m = new Date().getMonth() + 1;
     const crop = Logic.byId(opts.crop) || CROPS[0];
     const mode = isFruit(crop) ? 'plantation' : (crop.pl.includes(m) || !crop.st.concat(crop.sa).includes(m) && crop.pl.length ? 'plantation' : 'semis');
-    const opt = c => `<option value="${esc(c.id)}" ${c.id === crop.id ? 'selected' : ''}>${c.emoji} ${esc(c.nom)}</option>`;
+    /* ⭐ = compatible avec les plantes déjà dans la planche, ⛔ = à éviter à côté d'elles */
+    const bedNow = g.planches.find(x => x.id === bid) || g.planches[0];
+    const hasPlants = (bedNow.cultures || []).length > 0;
+    const compat = new Map(CROPS.concat(FRUITS).map(c => { const r = Logic.compatBed(bedNow, c.id); return [c.id, r.mauvais.length ? '-' : r.bons.length ? '+' : '0']; }));
+    const flt = c => !(opts.only && hasPlants) || compat.get(c.id) === '+' || c.id === crop.id;
+    const mark = c => !hasPlants ? '' : compat.get(c.id) === '+' ? '⭐ ' : compat.get(c.id) === '-' ? '⛔ ' : '';
+    const opt = c => `<option value="${esc(c.id)}" ${c.id === crop.id ? 'selected' : ''}>${mark(c)}${c.emoji} ${esc(c.nom)}</option>`;
     const today = Views.defaultDate();
     return `<h1>Ajouter une culture</h1><form data-form="planting">
       <label>Jardin</label><select name="gid" data-act="planting-garden">${st.jardins.map(j => `<option value="${esc(j.id)}" ${j.id === g.id ? 'selected' : ''}>${esc(j.nom)}</option>`).join('')}</select>
       <label>Planche</label><select name="bid" id="plant-bid">${g.planches.map(b => `<option value="${esc(b.id)}" ${b.id === bid ? 'selected' : ''}>${esc(b.nom)}</option>`).join('')}</select>
-      <label>Culture</label><select name="crop"><optgroup label="Légumes">${CROPS.filter(c => c.cat === 'legume').map(opt).join('')}</optgroup>
-        <optgroup label="Aromatiques">${CROPS.filter(c => c.cat === 'aromatique').map(opt).join('')}</optgroup><optgroup label="Fleurs et plantes compagnes">${CROPS.filter(c => c.cat === 'compagne').map(opt).join('')}</optgroup><optgroup label="Arbres et petits fruits">${FRUITS.map(opt).join('')}</optgroup></select>
+      <label>Culture</label><select name="crop"><optgroup label="Légumes">${CROPS.filter(c => c.cat === 'legume').filter(flt).map(opt).join('')}</optgroup>
+        <optgroup label="Aromatiques">${CROPS.filter(c => c.cat === 'aromatique').filter(flt).map(opt).join('')}</optgroup><optgroup label="Fleurs et plantes compagnes">${CROPS.filter(c => c.cat === 'compagne' && !c.deco).filter(flt).map(opt).join('')}</optgroup><optgroup label="Fleurs d’ornement">${CROPS.filter(c => c.deco).filter(flt).map(opt).join('')}</optgroup><optgroup label="Arbres et petits fruits">${FRUITS.filter(flt).map(opt).join('')}</optgroup></select>
+      ${hasPlants ? `<label class="pick" style="margin:4px 0 !important"><input type="checkbox" name="only" ${opts.only ? 'checked' : ''}> Ne proposer que les plantes compatibles avec la planche</label><p class="small muted">⭐ compatible avec ${[...new Set((bedNow.cultures || []).map(p => { const c = Logic.byId(p.cropId); return c ? c.nom.split(' (')[0] : ''; }))].filter(Boolean).slice(0, 4).join(', ')} · ⛔ à éviter à côté.</p>` : ''}
       <label>Opération</label><select name="mode"><option value="semis" ${mode === 'semis' ? 'selected' : ''}>Semis</option><option value="plantation" ${mode === 'plantation' ? 'selected' : ''}>Plantation / repiquage</option></select>
       <label>Date</label><input name="date" type="date" value="${today}" required>
       <label>Quantité (facultatif)</label><input name="qte" placeholder="ex. 12 pieds, 2 rangs" maxlength="40">
@@ -7650,11 +7680,25 @@ const Compose = (() => {
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
-  let START = 1;   // mois de départ du jardin : les semis et plantations commencent à partir de ce mois
+  let START = 1, RECOLTE = null;   // RECOLTE : {year, month} = date à laquelle le jardin doit commencer à donner   // mois de départ du jardin : les semis et plantations commencent à partir de ce mois
   function dateFor(c, year) {
     const mode = c.pl.length ? 'plantation' : 'semis';
     const arr = mode === 'plantation' ? c.pl : (c.st.length ? c.st : c.sa);
     const sorted = arr.slice().sort((a, b) => a - b);
+    /* Objectif « récolter dès tel mois » : on remonte dans le temps de la durée de culture jusqu'à une période de semis/plantation permise. */
+    if (RECOLTE && sorted.length && c.kg > 0) {
+      const j = Logic.joursRecolte(c, mode);
+      if (j > 0) {
+        const tgt = new Date(RECOLTE.year, RECOLTE.month - 1, 15, 12), ideal = Logic.addDays(tgt, -j), lim = new Date(year, START - 1, 1, 12);
+        const cands = [];
+        for (const y of [ideal.getFullYear() - 1, ideal.getFullYear(), ideal.getFullYear() + 1]) for (const mm of sorted) cands.push(ideal.getFullYear() === y && ideal.getMonth() + 1 === mm ? ideal : new Date(y, mm - 1, 15, 12));
+        cands.sort((a, b) => a - b);
+        const before = cands.filter(d => d <= ideal && d >= lim), M = MOIS_NOMS[RECOLTE.month - 1].toLowerCase();
+        if (before.length) { const d = before[before.length - 1]; return { mode, date: Logic.ymd(d), note: `🎯 ${mode === 'semis' ? 'Semis' : 'Plantation'} calculé pour récolter dès ${M}` }; }
+        const d = cands.find(x => x >= lim) || cands[0], first = Logic.addDays(d, j);
+        return { mode, date: Logic.ymd(d), note: `⚠ Trop tard pour récolter en ${M} : premières récoltes vers ${MOIS_NOMS[first.getMonth()].toLowerCase()}` };
+      }
+    }
     const m = sorted.find(x => x >= START);
     if (m) return { mode, date: `${year}-${String(m).padStart(2, '0')}-15` };
     return { mode, date: `${year + (START > 1 ? 1 : 0)}-${String(sorted[0] || 4).padStart(2, '0')}-15` };
@@ -7754,7 +7798,7 @@ const Compose = (() => {
   /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
     opts = opts || {}; const debut = opts.debut && opts.debut.month ? { year: Number(opts.debut.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.debut.month)))) } : null;
-    ALLEE = Math.min(2, Math.max(0.3, Number(opts.allee) || 0.5)); START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
+    ALLEE = Math.min(2, Math.max(0.3, Number(opts.allee) || 0.5)); START = debut ? debut.month : 1; RECOLTE = opts.recolte && opts.recolte.month ? { year: Number(opts.recolte.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.recolte.month)))) } : null; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
     const fruitIds = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat === 'fruit').map(c => c.id);
@@ -7802,7 +7846,7 @@ const Compose = (() => {
       texte = `Je vous propose : ${nom[out.m]}. ` + essais.map(e => `${nom[e.m]} : ${Math.round(e.scale * e.placed * 100)} % des besoins sur votre terrain`).join(' · ') + '.';
       mode = out.m;
     } else out = run(mode);
-    Layout.setYear(prevYear); START = 1;
+    Layout.setYear(prevYear); START = 1; RECOLTE = null;
     const g = out.g;
     if (debut) { g.debut = debut; g.setup = Planning.setup(g, debut); }
     const alertes = Alertes.verifier({ garden: g, ignorees: out.r.ignorees, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g), nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) }, ids, opts.nbs, n, opts.part);
@@ -7921,6 +7965,8 @@ Object.assign(Views, {
         <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
         <p class="small muted">La zone de dessin correspond aux dimensions ci-dessus (largeur × longueur maximales du terrain).</p></div>
       <label>Mois de départ du jardin</label><select name="debut">${(() => { const d = new Date(), o = []; for (let i = 0; i < 12; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(`<option value="${x.getFullYear()}-${x.getMonth() + 1}">${MOIS_NOMS[x.getMonth()]} ${x.getFullYear()}${i === 0 ? ' (ce mois-ci)' : ''}</option>`); } return o.join(''); })()}</select>
+      <label>🎯 Je veux déjà récolter à partir de</label><select name="recolte"><option value="">Pas de souhait particulier</option>${(() => { const d = new Date(), o = []; for (let i = 1; i < 18; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(`<option value="${x.getFullYear()}-${x.getMonth() + 1}">${MOIS_NOMS[x.getMonth()]} ${x.getFullYear()}</option>`); } return o.join(''); })()}</select>
+      <p class="small muted">Si vous choisissez un mois (juin, par exemple), l’application remonte dans le temps : elle calcule pour chaque culture la date de semis ou de plantation permettant de récolter à cette date (ou signale quand c’est trop tard). Sinon, les semis et plantations commencent à partir du mois de départ.</p>
       <p class="small muted">Les semis et plantations commencent à partir de ce mois. L’application génère un planning : création du jardin, préparation du sol, construction, puis semis, plantations, soins et récoltes mois par mois.</p>
       <h2>2. Planches, carrés et styles de culture</h2>
       <div class="pick-grid">${radio('amenag', 'auto', '✨ L’appli me propose', true)}${radio('amenag', 'planches', '🧱 Planches', false)}${radio('amenag', 'carres', '🔲 Carrés potagers', false)}${radio('amenag', 'mixte', '🔀 Panaché', false)}</div>
@@ -8302,11 +8348,13 @@ Object.assign(Views, {
     return `<h2>🍎 Arbres fruitiers et petits fruits (haies, vergers)</h2><div class="pick-grid">${FRUITS.map(c => `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${checked.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>
       <p class="small muted">Les arbres cochés sont placés en haie, en espalier ou en verger mélangé selon les structures choisies à l’étape 2 (ou proposées par l’appli).</p>`;
   },
-  applyGardenTypes(form) {
+  applyGardenTypes(form, changed) {
     const types = [...form.querySelectorAll('input[name="gtype"]')];
     const want = { c: new Set(), mod: new Set() }, all = { c: new Set(), mod: new Set() };
     for (const t of types) { const p = GTYPES[t.value]; if (!p) continue; p.crops.forEach(c => { all.c.add(c); if (t.checked) want.c.add(c); }); p.mods.forEach(m => { all.mod.add(m); if (t.checked) want.mod.add(m); }); }
-    form.querySelectorAll('input[name="c"]').forEach(i => { if (all.c.has(i.value)) i.checked = want.c.has(i.value); });
+    /* Seules les plantes du type qui vient d'être (dé)coché changent : les choix manuels des autres plantes sont conservés. */
+    const ch = GTYPES[changed], on = types.some(t => t.value === changed && t.checked);
+    form.querySelectorAll('input[name="c"]').forEach(i => { if (!ch || !ch.crops.includes(i.value)) return; if (on) i.checked = true; else if (!want.c.has(i.value)) i.checked = false; });
     form.querySelectorAll('input[name="mod"]').forEach(i => { if (all.mod.has(i.value)) i.checked = want.mod.has(i.value); });
   }
 });
@@ -11051,7 +11099,9 @@ const Auto = (() => {
     const sw = types.reduce((s, t) => s + POIDS[t], 0), part = t => types.includes(t) ? usable * POIDS[t] / sw : 0;
     const ids = new Set((userIds || []).filter(i => { const c = Logic.byId(i); return c && c.cat !== 'fruit'; }));
     const premods = [], txt = [];
-    if (types.includes('potager')) GTYPES.potager.crops.forEach(c => ids.add(c));
+    /* Les choix de la personne priment : les cultures par défaut ne servent que si aucun légume n'a été coché. */
+    const choisis = [...ids].some(i => { const c = Logic.byId(i); return c && c.cat === 'legume'; });
+    if (types.includes('potager') && !choisis) GTYPES.potager.crops.forEach(c => ids.add(c));
     if (types.includes('medical')) { const k = Math.max(12, Math.min(MED_PRIO.length, Math.round(part('medical') / 2.5))); MED_PRIO.slice(0, k).forEach(c => ids.add(c)); if (surf > 100) TISANES.forEach(t => ids.add(t.id)); }
     if (types.includes('serres')) {
       const b = part('serres'); let nb = 0;
@@ -11369,6 +11419,11 @@ const Web = (() => {
     tab(el) { UI.tab = el.dataset.v; closeSheet(); render(); $('#view').scrollTop = 0; },
     settings() { openSheet(Views.settings()); },
     'sheet-close': closeSheet,
+    'bed-goto'(el) {
+      const t = document.getElementById('bed-' + el.dataset.bid), v = $('#view'); if (!t) return;
+      const y = t.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 8; v.scrollTo ? v.scrollTo({ top: y, behavior: 'smooth' }) : (v.scrollTop = y);
+      t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+    },
     'cal-tab'(el) { UI.calTab = el.dataset.v; render(true); },
     'cal-filter'(el) { UI.calFilter = el.dataset.v; render(true); },
     'year-prev'() { UI.year--; render(true); },
@@ -11686,7 +11741,8 @@ const Web = (() => {
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form); Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form, el.value); Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'planting' && (el.name === 'bid' || el.name === 'only')) { openSheet(Views.plantingForm({ gid: form.gid.value, bid: form.bid.value, crop: form.crop.value, only: form.only ? form.only.checked : false })); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -11722,13 +11778,14 @@ const Web = (() => {
         const nom = String(fd.get('nom')).trim() || 'Mon potager'; let ids = fd.getAll('c');
         const nbs = {}; for (const id of ids) { const v = Math.round(Number(String(fd.get('nb_' + id) || '').replace(',', '.'))); if (v > 0) nbs[id] = Math.min(500, v); }
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
+        const rm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('recolte') || '')), recolte = rm ? { year: Number(rm[1]), month: Number(rm[2]) } : null;
         let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
         const gts = fd.getAll('gtype'); let auto = null;
         if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, (fd.get('objectif') === 'frais' ? Math.max(1, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer) * 0.4)) : Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer))), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length || (auto && auto.premods.length)) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
+          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut, recolte };
           const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
           if (fd.get('check')) { const box = $('#compose-check'); if (box) box.innerHTML = '<div class="reco">' + Views.composeReport(r, r.alertes, '🔍 Vérification du calcul') + '</div>'; form.elements.check.value = ''; break; }
           g = r.garden; g.nom = nom; UI.report = { r, alertes: r.alertes };

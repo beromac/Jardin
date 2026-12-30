@@ -246,3 +246,6 @@ label.check input { width: auto; margin-top: 3px; }
 .bota-wrap svg.bota { width: 100%; max-width: 300px; height: auto; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 
 .bota-photo { margin-top: 6px; } .bota-ph { margin: 0; } .bota-ph img { width: 100%; max-width: 300px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+
+.bed-anchor.flash{animation:bedflash 1.6s ease-out}@keyframes bedflash{0%,40%{box-shadow:0 0 0 4px #f9a825;border-radius:12px}100%{box-shadow:0 0 0 0 transparent}}
+svg.plan g[data-act="bed-goto"]:active{opacity:.7}

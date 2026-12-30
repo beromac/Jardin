@@ -2,6 +2,7 @@
    Une seule source de vérité : les listes ci-dessous ; les relations sont symétriques.
    Chaque ligne : 'plante: voisin1,voisin2,…' (identifiants des fiches). */
 const REL_BONS = [
+  'lentille: carotte,betterave,salade,radis,fraisier,souci,pomme-de-terre',
   'rosier: ail,ciboulette,lavande,souci,capucine', 'tulipe: myosotis,pensee,muscari,narcisse', 'dahlia: capucine,souci,oeillet-inde', 'pois-de-senteur: tournesol,capucine,souci', 'cosmos: tomate,courgette,haricot-vert', 'alysse: tomate,chou-pomme,salade', 'zinnia: tomate,aubergine,poivron',
   'tomate: basilic,oeillet-inde,carotte,persil,ail,ciboulette,oignon,poireau,celeri-rave,salade,capucine,souci,bourrache,origan,estragon',
   'carotte: poireau,oignon,ail,echalote,ciboulette,radis,salade,petit-pois,aromatiques-vivaces,coriandre,cerfeuil',
@@ -49,10 +50,10 @@ const REL_MAUVAIS = [
   'tomate: pomme-de-terre,fenouil,concombre,aneth,mais-doux,noyer',
   'pomme-de-terre: courge,concombre,tournesol',
   'carotte: aneth,fenouil,panais,persil',
-  'ail: haricot-vert,haricot-sec,petit-pois',
-  'oignon: haricot-vert,haricot-sec,petit-pois',
+  'ail: haricot-vert,haricot-sec,petit-pois,lentille',
+  'oignon: haricot-vert,haricot-sec,petit-pois,lentille',
   'echalote: haricot-vert,haricot-sec,petit-pois',
-  'poireau: haricot-vert,haricot-sec,petit-pois',
+  'poireau: haricot-vert,haricot-sec,petit-pois,lentille',
   'chou-pomme: fraisier,radis,navet',
   'brocoli: fraisier',
   'chou-fleur: fraisier',

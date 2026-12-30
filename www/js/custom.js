@@ -116,11 +116,25 @@ const Compose = (() => {
   const r1 = x => Math.round(x * 10) / 10;
   const up05 = x => Math.max(1, Math.ceil(x * 2 - 1e-9) / 2);
 
-  let START = 1;   // mois de départ du jardin : les semis et plantations commencent à partir de ce mois
+  let START = 1, RECOLTE = null;   // RECOLTE : {year, month} = date à laquelle le jardin doit commencer à donner   // mois de départ du jardin : les semis et plantations commencent à partir de ce mois
   function dateFor(c, year) {
     const mode = c.pl.length ? 'plantation' : 'semis';
     const arr = mode === 'plantation' ? c.pl : (c.st.length ? c.st : c.sa);
     const sorted = arr.slice().sort((a, b) => a - b);
+    /* Objectif « récolter dès tel mois » : on remonte dans le temps de la durée de culture jusqu'à une période de semis/plantation permise. */
+    if (RECOLTE && sorted.length && c.kg > 0) {
+      const j = Logic.joursRecolte(c, mode);
+      if (j > 0) {
+        const tgt = new Date(RECOLTE.year, RECOLTE.month - 1, 15, 12), ideal = Logic.addDays(tgt, -j), lim = new Date(year, START - 1, 1, 12);
+        const cands = [];
+        for (const y of [ideal.getFullYear() - 1, ideal.getFullYear(), ideal.getFullYear() + 1]) for (const mm of sorted) cands.push(ideal.getFullYear() === y && ideal.getMonth() + 1 === mm ? ideal : new Date(y, mm - 1, 15, 12));
+        cands.sort((a, b) => a - b);
+        const before = cands.filter(d => d <= ideal && d >= lim), M = MOIS_NOMS[RECOLTE.month - 1].toLowerCase();
+        if (before.length) { const d = before[before.length - 1]; return { mode, date: Logic.ymd(d), note: `🎯 ${mode === 'semis' ? 'Semis' : 'Plantation'} calculé pour récolter dès ${M}` }; }
+        const d = cands.find(x => x >= lim) || cands[0], first = Logic.addDays(d, j);
+        return { mode, date: Logic.ymd(d), note: `⚠ Trop tard pour récolter en ${M} : premières récoltes vers ${MOIS_NOMS[first.getMonth()].toLowerCase()}` };
+      }
+    }
     const m = sorted.find(x => x >= START);
     if (m) return { mode, date: `${year}-${String(m).padStart(2, '0')}-15` };
     return { mode, date: `${year + (START > 1 ? 1 : 0)}-${String(sorted[0] || 4).padStart(2, '0')}-15` };
@@ -220,7 +234,7 @@ const Compose = (() => {
   /** Construit un jardin pour n personnes avec les plantes ids, sur le terrain décrit par opts (forme, largeur, longueur, poly) */
   function build(ids, n, opts) {
     opts = opts || {}; const debut = opts.debut && opts.debut.month ? { year: Number(opts.debut.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.debut.month)))) } : null;
-    ALLEE = Math.min(2, Math.max(0.3, Number(opts.allee) || 0.5)); START = debut ? debut.month : 1; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
+    ALLEE = Math.min(2, Math.max(0.3, Number(opts.allee) || 0.5)); START = debut ? debut.month : 1; RECOLTE = opts.recolte && opts.recolte.month ? { year: Number(opts.recolte.year) || new Date().getFullYear(), month: Math.min(12, Math.max(1, Math.round(Number(opts.recolte.month)))) } : null; const year = debut ? debut.year : (opts.year || new Date().getFullYear()); n = Math.min(20, Math.max(1, Math.round(Number(n) || 5)));
     const prevYear = Layout.getYear(); Layout.setYear(year);
     const crops = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat !== 'fruit');
     const fruitIds = [...new Set(ids)].map(Logic.byId).filter(c => c && c.cat === 'fruit').map(c => c.id);
@@ -268,7 +282,7 @@ const Compose = (() => {
       texte = `Je vous propose : ${nom[out.m]}. ` + essais.map(e => `${nom[e.m]} : ${Math.round(e.scale * e.placed * 100)} % des besoins sur votre terrain`).join(' · ') + '.';
       mode = out.m;
     } else out = run(mode);
-    Layout.setYear(prevYear); START = 1;
+    Layout.setYear(prevYear); START = 1; RECOLTE = null;
     const g = out.g;
     if (debut) { g.debut = debut; g.setup = Planning.setup(g, debut); }
     const alertes = Alertes.verifier({ garden: g, ignorees: out.r.ignorees, hors: out.hors, couverture: out.scale, surfaceTerrain: Shape.surface(g), nbCultures: g.planches.reduce((s, b) => s + b.cultures.length, 0) }, ids, opts.nbs, n, opts.part);
@@ -387,6 +401,8 @@ Object.assign(Views, {
         <div class="btn-row"><button type="button" class="btn small" data-act="draw-undo">↩ Annuler le dernier point</button><button type="button" class="btn small" data-act="draw-clear">🗑️ Effacer</button></div>
         <p class="small muted">La zone de dessin correspond aux dimensions ci-dessus (largeur × longueur maximales du terrain).</p></div>
       <label>Mois de départ du jardin</label><select name="debut">${(() => { const d = new Date(), o = []; for (let i = 0; i < 12; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(`<option value="${x.getFullYear()}-${x.getMonth() + 1}">${MOIS_NOMS[x.getMonth()]} ${x.getFullYear()}${i === 0 ? ' (ce mois-ci)' : ''}</option>`); } return o.join(''); })()}</select>
+      <label>🎯 Je veux déjà récolter à partir de</label><select name="recolte"><option value="">Pas de souhait particulier</option>${(() => { const d = new Date(), o = []; for (let i = 1; i < 18; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); o.push(`<option value="${x.getFullYear()}-${x.getMonth() + 1}">${MOIS_NOMS[x.getMonth()]} ${x.getFullYear()}</option>`); } return o.join(''); })()}</select>
+      <p class="small muted">Si vous choisissez un mois (juin, par exemple), l’application remonte dans le temps : elle calcule pour chaque culture la date de semis ou de plantation permettant de récolter à cette date (ou signale quand c’est trop tard). Sinon, les semis et plantations commencent à partir du mois de départ.</p>
       <p class="small muted">Les semis et plantations commencent à partir de ce mois. L’application génère un planning : création du jardin, préparation du sol, construction, puis semis, plantations, soins et récoltes mois par mois.</p>
       <h2>2. Planches, carrés et styles de culture</h2>
       <div class="pick-grid">${radio('amenag', 'auto', '✨ L’appli me propose', true)}${radio('amenag', 'planches', '🧱 Planches', false)}${radio('amenag', 'carres', '🔲 Carrés potagers', false)}${radio('amenag', 'mixte', '🔀 Panaché', false)}</div>

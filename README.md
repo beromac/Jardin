@@ -244,3 +244,10 @@ Plans + notices pas à pas, avec liste « à acheter » et prix indicatifs : bar
 ## Hors ligne et associations
 - Service worker v3 : tous les fichiers sont mis en cache à l'installation ; l'appli démarre sans réseau (cache d'abord, mise à jour discrète en ligne). L'APK embarque déjà tout. Seules options en ligne : photos Wikipédia (délai 6 s puis dessin) et recherche de mise à jour.
 - Associations : en plus de la table explicite, des règles déduites (familles botaniques, aromates et fleurs compagnes) complètent les voisins pour les plantes peu documentées.
+
+## Sélection respectée, compatibilité, récolte visée, lentille
+- Le jardin automatique n'ajoute plus de cultures par défaut (choux, salades…) si vous avez coché vos propres légumes ; décocher/cocher un « type de jardin » ne touche plus à vos autres choix.
+- Ajout d'une culture : ⭐ = compatible avec la planche, ⛔ = à éviter, case « ne proposer que les plantes compatibles ».
+- Toucher une planche sur le plan du jardin fait défiler jusqu'à sa fiche.
+- « 🎯 Je veux déjà récolter à partir de [mois] » : les dates de semis/plantation sont calculées en remontant la durée de culture.
+- Lentille ajoutée (fiche, calendrier, voisins, conservation).

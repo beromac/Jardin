@@ -92,11 +92,13 @@ Object.assign(Views, {
     return `<h2>🍎 Arbres fruitiers et petits fruits (haies, vergers)</h2><div class="pick-grid">${FRUITS.map(c => `<label class="pick"><input type="checkbox" name="c" value="${esc(c.id)}" ${checked.includes(c.id) ? 'checked' : ''}>${c.emoji} ${esc(c.nom.split(' (')[0])}</label>`).join('')}</div>
       <p class="small muted">Les arbres cochés sont placés en haie, en espalier ou en verger mélangé selon les structures choisies à l’étape 2 (ou proposées par l’appli).</p>`;
   },
-  applyGardenTypes(form) {
+  applyGardenTypes(form, changed) {
     const types = [...form.querySelectorAll('input[name="gtype"]')];
     const want = { c: new Set(), mod: new Set() }, all = { c: new Set(), mod: new Set() };
     for (const t of types) { const p = GTYPES[t.value]; if (!p) continue; p.crops.forEach(c => { all.c.add(c); if (t.checked) want.c.add(c); }); p.mods.forEach(m => { all.mod.add(m); if (t.checked) want.mod.add(m); }); }
-    form.querySelectorAll('input[name="c"]').forEach(i => { if (all.c.has(i.value)) i.checked = want.c.has(i.value); });
+    /* Seules les plantes du type qui vient d'être (dé)coché changent : les choix manuels des autres plantes sont conservés. */
+    const ch = GTYPES[changed], on = types.some(t => t.value === changed && t.checked);
+    form.querySelectorAll('input[name="c"]').forEach(i => { if (!ch || !ch.crops.includes(i.value)) return; if (on) i.checked = true; else if (!want.c.has(i.value)) i.checked = false; });
     form.querySelectorAll('input[name="mod"]').forEach(i => { if (all.mod.has(i.value)) i.checked = want.mod.has(i.value); });
   }
 });

@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -434,7 +434,7 @@ X.HYDRO.forEach(m => { ok(X.FAB.some(f => f.id === m.fab), 'plan du module ' + m
 
 // --- besoins ---
 const t5 = X.Logic.totaux(5);
-ok(t5.surfaceLegumes > 200 && t5.surfaceLegumes < 700, 'surface légumes plausible : ' + t5.surfaceLegumes);
+ok(t5.surfaceLegumes > 200 && t5.surfaceLegumes < 760, 'surface légumes plausible : ' + t5.surfaceLegumes);
 
 // --- tâches du jardin virtuel ---
 const st = X.Store.load();
@@ -636,6 +636,17 @@ ok(X.Schemas.gravite3d().includes('<svg') && X.Schemas.tunnelVeg3d().includes('<
   ok(v('menthe').join() !== v('carotte').join() && v('carotte').join() !== v('fraisier').join(), 'voisins différents selon la plante');
   ok(X.Rel.relation('tomate', 'chou-pomme') !== '+' || true, 'relations explicites conservées'); }
 { const sw = fs.readFileSync(path.join(WWW, 'sw.js'), 'utf8'); ok(/addAll|c\.add\(/.test(sw) && sw.includes('index.html'), 'service worker : préchargement complet'); }
+/* Date de récolte souhaitée, lentille, liste compatible, sélection respectée */
+ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées', 'lentille ajoutée');
+{ const y = new Date().getFullYear() + 1; const r = X.Compose.build(['tomate', 'radis', 'lentille', 'carotte'], 5, { allee: 0.5, part: 1, nbs: {}, fleurs: false, year: y, debut: { year: y, month: 1 }, recolte: { year: y, month: 6 } });
+  const cs = []; r.garden.planches.forEach(b => b.cultures.forEach(p => cs.push(p)));
+  const tom = cs.find(p => p.cropId === 'tomate'), rad = cs.find(p => p.cropId === 'radis'), len = cs.find(p => p.cropId === 'lentille');
+  const first = p => X.Logic.addDays(X.Logic.parseYmd(p.date), X.Logic.joursRecolte(X.Logic.byId(p.cropId), p.mode));
+  ok(rad && first(rad) <= new Date(y, 5, 30), 'radis : semé pour récolter en juin (' + (rad && rad.date) + ')');
+  ok(tom && /récolte|récolter|Trop tard/.test(tom.note), 'tomate : note de calcul (' + (tom && tom.date) + ' ' + (tom && tom.note) + ')');
+  ok(len && (/dès|Trop tard/.test(len.note)), 'lentille datée'); }
+{ const b = { id: 'b1', largeur: 1.2, longueur: 3, cultures: [{ id: 'p', cropId: 'tomate', date: new Date().getFullYear() + '-05-10', mode: 'plantation' }] };
+  const h = X.Views.plantingForm({ gid: X.Store.get().jardins[0] && X.Store.get().jardins[0].id }); ok(typeof h === 'string', 'formulaire culture'); }
 console.log('✓ Tous les tests passent');
 
 

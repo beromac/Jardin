@@ -80,6 +80,11 @@
     tab(el) { UI.tab = el.dataset.v; closeSheet(); render(); $('#view').scrollTop = 0; },
     settings() { openSheet(Views.settings()); },
     'sheet-close': closeSheet,
+    'bed-goto'(el) {
+      const t = document.getElementById('bed-' + el.dataset.bid), v = $('#view'); if (!t) return;
+      const y = t.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 8; v.scrollTo ? v.scrollTo({ top: y, behavior: 'smooth' }) : (v.scrollTop = y);
+      t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+    },
     'cal-tab'(el) { UI.calTab = el.dataset.v; render(true); },
     'cal-filter'(el) { UI.calFilter = el.dataset.v; render(true); },
     'year-prev'() { UI.year--; render(true); },
@@ -397,7 +402,8 @@
       const f = el.form; openSheet(Views.plantingForm({ gid: el.value, crop: f.crop.value })); return;
     }
     const form = el.form;
-    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form); Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'garden') { if (el.name === 'gtype') Views.applyGardenTypes(form, el.value); Views.gardenFormSync(form); return; }
+    if (form && form.dataset.form === 'planting' && (el.name === 'bid' || el.name === 'only')) { openSheet(Views.plantingForm({ gid: form.gid.value, bid: form.bid.value, crop: form.crop.value, only: form.only ? form.only.checked : false })); return; }
     if (form && form.dataset.form === 'planting') {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
@@ -433,13 +439,14 @@
         const nom = String(fd.get('nom')).trim() || 'Mon potager'; let ids = fd.getAll('c');
         const nbs = {}; for (const id of ids) { const v = Math.round(Number(String(fd.get('nb_' + id) || '').replace(',', '.'))); if (v > 0) nbs[id] = Math.min(500, v); }
         const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || '')), debut = dm ? { year: Number(dm[1]), month: Number(dm[2]) } : null;
+        const rm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('recolte') || '')), recolte = rm ? { year: Number(rm[1]), month: Number(rm[2]) } : null;
         let g, userIds = []; const modsChosen = fd.getAll('mod').slice();
         const gts = fd.getAll('gtype'); let auto = null;
         if (gts.length && fd.get('autotype')) { auto = Auto.propose(gts, { forme, largeur, longueur, poly }, (fd.get('objectif') === 'frais' ? Math.max(1, Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer) * 0.4)) : Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer))), ids); userIds = ids.slice(); for (const m of ['haie', 'verger', 'treille']) { const i = modsChosen.indexOf(m); if (i >= 0) modsChosen.splice(i, 1); } }
         { const cids = ids.slice(); if (fd.get('modauto')) Hydro.suggest(cids).forEach(x => modsChosen.push(x)); if (fd.get('styleauto')) Hydro.suggestStyles(cids).forEach(x => modsChosen.push(x)); }
         if (ids.length || (auto && auto.premods.length)) {
           const n = Math.round(clampNum(fd.get('n'), 1, 20, st.settings.foyer));
-          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut };
+          const bopts = { allee: clampNum(fd.get('allee'), 30, 200, 50) / 100, part: fd.get('objectif') === 'frais' ? 0.3 : 1, nbs, fleurs: fd.get('fleurs') === 'on', year: new Date().getFullYear(), forme, largeur, longueur, poly, nom, mode: fd.get('amenag') || 'auto', adapter: fd.get('adapter') === 'on', modules: modsChosen, debut, recolte };
           const r = auto ? (() => { const c = Auto.compose(gts, { forme, largeur, longueur, poly }, n, userIds, bopts); auto = c.a; return c.r; })() : Compose.build(ids, n, bopts);
           if (fd.get('check')) { const box = $('#compose-check'); if (box) box.innerHTML = '<div class="reco">' + Views.composeReport(r, r.alertes, '🔍 Vérification du calcul') + '</div>'; form.elements.check.value = ''; break; }
           g = r.garden; g.nom = nom; UI.report = { r, alertes: r.alertes };

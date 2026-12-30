@@ -24,7 +24,9 @@ const Auto = (() => {
     const sw = types.reduce((s, t) => s + POIDS[t], 0), part = t => types.includes(t) ? usable * POIDS[t] / sw : 0;
     const ids = new Set((userIds || []).filter(i => { const c = Logic.byId(i); return c && c.cat !== 'fruit'; }));
     const premods = [], txt = [];
-    if (types.includes('potager')) GTYPES.potager.crops.forEach(c => ids.add(c));
+    /* Les choix de la personne priment : les cultures par défaut ne servent que si aucun légume n'a été coché. */
+    const choisis = [...ids].some(i => { const c = Logic.byId(i); return c && c.cat === 'legume'; });
+    if (types.includes('potager') && !choisis) GTYPES.potager.crops.forEach(c => ids.add(c));
     if (types.includes('medical')) { const k = Math.max(12, Math.min(MED_PRIO.length, Math.round(part('medical') / 2.5))); MED_PRIO.slice(0, k).forEach(c => ids.add(c)); if (surf > 100) TISANES.forEach(t => ids.add(t.id)); }
     if (types.includes('serres')) {
       const b = part('serres'); let nb = 0;
