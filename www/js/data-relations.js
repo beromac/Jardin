@@ -106,7 +106,11 @@ const Rel = (() => {
   const byId = id => all().find(c => c.id === id);
 
   /* Retournent les fiches (objets) des bons / mauvais voisins */
-  function amis(id) { return [...(bons[id] || [])].map(byId).filter(Boolean); }
+  function amis(id) {
+    const ex = [...(bons[id] || [])].map(byId).filter(Boolean), seen = new Set(ex.map(c => c.id));
+    for (const c of all()) if (c.id !== id && !seen.has(c.id) && relation(id, c.id) === '+') { ex.push(c); seen.add(c.id); }
+    return ex;
+  }
   function ennemis(id) { return [...(mauvais[id] || [])].map(byId).filter(Boolean); }
 
   function why(a, b, sign) {
@@ -127,6 +131,25 @@ const Rel = (() => {
     if (a === b) return '0';
     if ((mauvais[a] || new Set()).has(b)) return '-';
     if ((bons[a] || new Set()).has(b)) return '+';
+    return infer(a, b);
+  }
+
+  /* Associations déduites quand la table n'a rien pour la paire : règles de familles botaniques et de rôles
+     (aromates, fleurs compagnes). Jamais appliquées si une relation explicite existe ; jamais pour les fleurs d'ornement. */
+  const nf = f => String(f || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const AFFIN = [['lamiacees', 'brassicacees'], ['lamiacees', 'solanacees'], ['lamiacees', 'apiacees'], ['lamiacees', 'rosacees'], ['lamiacees', 'cucurbitacees'],
+    ['alliacees', 'apiacees'], ['alliacees', 'asteracees'], ['alliacees', 'rosacees'], ['alliacees', 'chenopodiacees'], ['alliacees', 'brassicacees'],
+    ['fabacees', 'apiacees'], ['fabacees', 'brassicacees'], ['fabacees', 'cucurbitacees'], ['fabacees', 'poacees'], ['fabacees', 'asteracees'], ['fabacees', 'chenopodiacees'],
+    ['apiacees', 'brassicacees'], ['apiacees', 'asteracees'], ['cucurbitacees', 'poacees'], ['solanacees', 'apiacees'], ['brassicacees', 'asteracees'], ['brassicacees', 'chenopodiacees']];
+  let cache = null, cacheN = -1;
+  function infer(a, b) {
+    const arr = all(); if (!cache || cacheN !== arr.length) { cache = new Map(arr.map(c => [c.id, c])); cacheN = arr.length; }
+    const A = cache.get(a), B = cache.get(b); if (!A || !B || A.deco || B.deco) return '0';
+    const fa = nf(A.famille), fb = nf(B.famille); if (!fa || !fb || fa === fb) return '0';
+    const role = c => c.cat === 'compagne' || c.cat === 'aromatique';
+    const cult = c => c.cat === 'legume' || c.cat === 'fruit';
+    if ((A.cat === 'compagne' && cult(B)) || (B.cat === 'compagne' && cult(A))) return '+';
+    if (AFFIN.some(([x, y]) => (x === fa && y === fb) || (x === fb && y === fa))) return (role(A) || role(B) || (cult(A) && cult(B))) ? '+' : '0';
     return '0';
   }
 
@@ -144,5 +167,6 @@ const Rel = (() => {
   function forget(id) {
     for (const m of [bons, mauvais]) { delete m[id]; for (const k in m) m[k].delete(id); }
   }
-  return { amis, ennemis, relation, why, byId, refresh, addRel, forget };
+  const explicit = (a, b) => !!(bons[a] && bons[a].has(b));
+  return { explicit, amis, ennemis, relation, why, byId, refresh, addRel, forget };
 })();

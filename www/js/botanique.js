@@ -280,7 +280,9 @@ ${ins(224, '4. feuille', leafBox)}
     if (typeof fetch !== 'function' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
     for (const lang of ['fr', 'en']) {
       try {
-        const r = await fetch('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=' + encodeURIComponent(latin) + '&gsrlimit=1&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=500');
+        const ac = (typeof AbortController === 'function') ? new AbortController() : null, to = ac && setTimeout(() => ac.abort(), 6000);
+        const r = await fetch('https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=' + encodeURIComponent(latin) + '&gsrlimit=1&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=500', ac ? { signal: ac.signal } : undefined);
+        if (to) clearTimeout(to);
         const j = await r.json(), pg = j && j.query && Object.values(j.query.pages || {})[0];
         if (pg && pg.thumbnail && pg.thumbnail.source) { PH[latin] = { src: pg.thumbnail.source, url: pg.fullurl, titre: pg.title, lang }; try { localStorage.setItem('potager.photos', JSON.stringify(PH)); } catch (e) { /* ignoré */ } return PH[latin]; }
       } catch (e) { /* hors ligne ou bloqué : on garde le dessin */ }

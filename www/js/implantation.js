@@ -196,11 +196,11 @@ const Layout = (() => {
     const out = [];
     for (const c of CROPS) {
       if (ids.includes(c.id)) continue;
-      let bons = [], mal = false;
-      for (const id of ids) { const r = Rel.relation(c.id, id); if (r === '-') { mal = true; break; } if (r === '+') bons.push(id); }
+      let bons = [], mal = false, pts = 0;
+      for (const id of ids) { const r = Rel.relation(c.id, id); if (r === '-') { mal = true; break; } if (r === '+') { bons.push(id); pts += Rel.explicit(c.id, id) ? 2 : 0.4; } }
       if (mal || !bons.length || c.deco) continue;
       const bonus = c.cat === 'compagne' ? 1.5 : (c.cat === 'aromatique' ? 1 : 0);
-      out.push({ c, bons: bons.map(byId), score: bons.length + bonus, place: c.cat === 'compagne' ? 'en bordure' : (c.cat === 'aromatique' ? 'intercalé ou en bordure' : 'dans une zone voisine de la planche'),
+      out.push({ c, bons: bons.map(byId), score: pts + bonus, place: c.cat === 'compagne' ? 'en bordure' : (c.cat === 'aromatique' ? 'intercalé ou en bordure' : 'dans une zone voisine de la planche'),
         dispo: c.cat === 'compagne' ? 'bordure' : (IMPL[c.id] || {}).d || 'rang', why: Rel.why(c.id, bons[0], '+') });
     }
     out.sort((a, b) => b.score - a.score || a.c.nom.localeCompare(b.c.nom));

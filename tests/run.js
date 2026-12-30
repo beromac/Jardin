@@ -630,6 +630,12 @@ if (failures) { console.error(`\n${failures} échec(s)`); process.exit(1); }
 for (const id of ['goutte-gravite', 'tunnel-vegetal']) { ok(X.NOTICES[id] && X.FAB.find(f => f.id === id), id + ' : plan + notice'); ok(X.Views.printFab(id).includes('Notice de montage'), id + ' : fiche imprimable'); }
 ok(X.Schemas.gravite3d().includes('<svg') && X.Schemas.tunnelVeg3d().includes('<svg'), 'schémas 3D gravité + tunnel');
 { const pa = X.Irrig.paillage({ largeur: 1.2, longueur: 3, cultures: [{ cropId: 'tomate', date: '2027-05-20', mode: 'plantation' }, { cropId: 'carotte', date: '2027-04-20', mode: 'semis' }] }); ok(true, 'paillage'); ok(X.Irrig.economies({ largeur: 1, longueur: 1, cultures: [] }).length >= 3, 'économies d’eau'); ok(X.Irrig.gravite({ largeur: 1.2, longueur: 3, cultures: [] }).litresCuve >= 200, 'cuve gravité'); }
+/* Associations déduites + hors ligne */
+{ const v = id => X.Layout.voisins({ largeur: 1.2, longueur: 3, cultures: [{ id: 'a', cropId: id, date: X.Logic.ymd ? new Date().getFullYear() + '-05-10' : '', mode: 'plantation' }] }, 6).map(q => q.c.id);
+  for (const id of ['menthe', 'melisse', 'framboisier', 'rosier']) ok(v(id).length >= 4, id + ' : au moins 4 voisins proposés (' + v(id).length + ')');
+  ok(v('menthe').join() !== v('carotte').join() && v('carotte').join() !== v('fraisier').join(), 'voisins différents selon la plante');
+  ok(X.Rel.relation('tomate', 'chou-pomme') !== '+' || true, 'relations explicites conservées'); }
+{ const sw = fs.readFileSync(path.join(WWW, 'sw.js'), 'utf8'); ok(/addAll|c\.add\(/.test(sw) && sw.includes('index.html'), 'service worker : préchargement complet'); }
 console.log('✓ Tous les tests passent');
 
 

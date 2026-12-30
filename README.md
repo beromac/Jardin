@@ -240,3 +240,7 @@ Plans + notices pas à pas, avec liste « à acheter » et prix indicatifs : bar
 - **Centré** : une culture trop volumineuse pour sa zone (courgette dans un carré de 1,2 m) est placée au centre, compagnes en cercle autour.
 - **Paillage et économies d'eau** par planche (écran 💧 Arrosage), selon les cultures.
 - Plans + notices : **Goutte-à-goutte par gravité** (sans eau courante) et **Tunnel végétal** (`notices-data4.js`).
+
+## Hors ligne et associations
+- Service worker v3 : tous les fichiers sont mis en cache à l'installation ; l'appli démarre sans réseau (cache d'abord, mise à jour discrète en ligne). L'APK embarque déjà tout. Seules options en ligne : photos Wikipédia (délai 6 s puis dessin) et recherche de mise à jour.
+- Associations : en plus de la table explicite, des règles déduites (familles botaniques, aromates et fleurs compagnes) complètent les voisins pour les plantes peu documentées.
