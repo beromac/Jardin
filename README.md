@@ -251,3 +251,18 @@ Plans + notices pas à pas, avec liste « à acheter » et prix indicatifs : bar
 - Toucher une planche sur le plan du jardin fait défiler jusqu'à sa fiche.
 - « 🎯 Je veux déjà récolter à partir de [mois] » : les dates de semis/plantation sont calculées en remontant la durée de culture.
 - Lentille ajoutée (fiche, calendrier, voisins, conservation).
+
+## Serres modifiables et haies fruitières en limite
+- ✏️ sur une serre, une haie ou une structure : nom, largeur, longueur, plantes (nombre, retrait) et ajout d'une plante par liste déroulante : ⭐ adaptée au style de serre, 🤝 s'associe bien avec les plantes déjà présentes, ⛔ à éviter (`www/js/haies.js`).
+- Onglet Mon verger › « 🌿 Haie en limite du potager » : choisir les côtés (N/E/S/O) et les espèces (framboisier, cassissier, groseillier, myrtillier, noisetier, pommier…). La haie est posée le long du bord du terrain, les plants sont répartis selon leur espacement, et les planches se placent à l'intérieur (`Shape.place`).
+
+## Tout est tactile et modifiable
+- Toucher une planche, un carré, une serre, une haie ou tout autre module sur le plan ouvre sa fiche (en changeant d'onglet si besoin).
+- Toucher une culture (ligne de planche ou plante d'un module) ouvre directement sa modification.
+- Quel que soit le style (serre, spirale, tipi, butte, hydroponie…), on peut changer la taille et ajouter ou retirer n'importe quelle plante ; ⭐ = adaptée au style, 🤝 / ⛔ = voisinage.
+
+## Haies : plusieurs côtés, plusieurs rangs
+Le formulaire « 🌿 Haies en limite du potager » propose, pour chaque côté (N/E/S/O) : coché ou non, espèces propres à ce côté, 1 à 3 haies parallèles. Les haies d'un même côté s'empilent le long du bord.
+
+## Fiche depuis internet ou à la main
+Dans « Ajouter une plante / un arbre » : bouton « 🌐 Remplir depuis internet » (Wikipédia, en ligne) qui pré-remplit famille, type, mois de semis / plantation / récolte, écart, hauteur et conseil ; tout reste modifiable, et le formulaire manuel fonctionne hors ligne (`www/js/webfiche.js`).

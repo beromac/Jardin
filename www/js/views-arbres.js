@@ -38,6 +38,7 @@ Object.assign(Views, {
     return `<h1>${d ? 'Modifier' : '🌳 Ajouter'} un arbre fruitier</h1>
       <p class="muted small">La fiche, la taille adulte et son schéma, l’entretien par saison, le calendrier et les méthodes de multiplication sont créés automatiquement.</p>
       <form data-form="customfruit"><input type="hidden" name="id" value="${esc(d ? d.id : '')}">
+      <div class="reco"><p class="small">🌐 <b>Fiche automatique :</b> tapez le nom ci-dessous, puis touchez le bouton. Sans connexion, remplissez simplement la fiche à la main.</p><button type="button" class="btn small" data-act="web-fiche">🌐 Remplir depuis internet</button><p class="small muted" id="web-status"></p></div>
       <label>Nom</label><input name="nom" required maxlength="40" value="${esc(d ? d.nom : '')}" placeholder="ex. Cognassier, Néflier, Mûrier…">
       <label>Emoji (facultatif)</label><input name="emoji" maxlength="4" value="${esc(d ? d.emoji : '')}" placeholder="🌳">
       <label>Type de plante</label><select name="port">${PORTS.map(([k, l]) => `<option value="${k}" ${v.port === k ? 'selected' : ''}>${l}</option>`).join('')}</select>

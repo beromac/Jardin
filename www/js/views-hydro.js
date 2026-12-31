@@ -45,9 +45,9 @@ Object.assign(Views, {
   moduleCard(g, m) {
     const t = HYDRO_BY[m.mod]; if (!t) return '';
     const gid = esc(g.id), mid = esc(m.id);
-    const pl = (m.plants || []).map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(Hydro.nom(c))} · ${esc(p.n)} plants</div></div></li>` : ''; }).join('');
-    return `<div class="card"><div class="item" style="cursor:default"><div class="emoji">${t.emoji.slice(0, 2)}</div><div class="grow"><strong>${esc(m.nom)}</strong>
-      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${t.cap} places` : ''}${t.eau ? ` · eau ${esc(t.eau)}` : ''}</div></div>
+    const pl = (m.plants || []).map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(Hydro.nom(c))} · ${esc(p.n)} plants</div><div class="sub">Toucher pour modifier</div></div></li>` : ''; }).join('');
+    return `<div class="card bed-anchor" id="bed-${mid}"><div class="item" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}"><div class="emoji">${t.emoji.slice(0, 2)}</div><div class="grow"><strong>${esc(m.nom)}</strong>
+      <div class="sub">${esc(HYDRO_KINDS[t.kind])} · ${num(m.largeur)} × ${num(m.longueur)} m${t.cap ? ` · ${Hydro.places(m)} / ${m.capOver || t.cap} places` : ''}${t.eau ? ` · eau ${esc(t.eau)}` : ''}</div></div>
       <button class="btn small" data-act="mod-edit" data-gid="${gid}" data-mid="${mid}" aria-label="Modifier le module">✏️</button>
       <button class="btn small danger" data-act="mod-del" data-gid="${gid}" data-mid="${mid}" aria-label="Supprimer le module">🗑️</button></div>
       <p class="small">${t.resume}</p>${m.note ? `<p class="small muted">${esc(m.note)}</p>` : ''}

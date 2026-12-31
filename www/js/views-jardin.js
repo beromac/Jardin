@@ -60,7 +60,7 @@ Object.assign(Views, {
   autresAnnees(g, b) {
     const yr = Layout.getYear(), others = (b.cultures || []).filter(p => Layout.yearOf(p) !== yr).sort((a, z) => String(a.date).localeCompare(String(z.date)));
     if (!others.length) return '';
-    return `<details><summary>📅 Autres années (${others.length})</summary><ul class="list">${others.map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}</div><div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))} ${Layout.yearOf(p)}</div></div>
+    return `<details><summary>📅 Autres années (${others.length})</summary><ul class="list">${others.map(p => { const c = Logic.byId(p.cropId); return c ? `<li class="item" data-act="culture-edit" data-gid="${esc(g.id)}" data-bid="${esc(b.id)}" data-pid="${esc(p.id)}"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}</div><div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))} ${Layout.yearOf(p)}</div></div>
       <button class="btn small" data-act="culture-edit" data-gid="${esc(g.id)}" data-bid="${esc(b.id)}" data-pid="${esc(p.id)}" aria-label="Modifier">✏️</button><button class="btn small danger" data-act="plant-del" data-gid="${esc(g.id)}" data-bid="${esc(b.id)}" data-pid="${esc(p.id)}" aria-label="Supprimer">✕</button></li>` : ''; }).join('')}</ul></details>`;
   },
 
@@ -80,7 +80,7 @@ Object.assign(Views, {
     if (lay.segs.length || lay.bords.length) {
       h += '<ul class="list">' + lay.segs.concat(lay.bords).map(sg => {
         const p = sg.p, c = sg.c;
-        return `<li class="item" style="cursor:default"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
+        return `<li class="item" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
           <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>

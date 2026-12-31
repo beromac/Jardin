@@ -30,7 +30,8 @@ const Shape = (() => {
   }
 
   /** Essaie de placer les planches avec une orientation donnée (rot 0 : largeur en x ; rot 90 : longueur en x). */
-  function tryPlace(beds, p, gap, rot) {
+  function tryPlace(beds, p, gap, rot, obst) {
+    obst = obst || [];
     const bb = bbox(p), m = gap / 2, res = new Map();
     const ext = b => rot ? [num(b.longueur, 1), num(b.largeur, 1)] : [num(b.largeur, 1), num(b.longueur, 1)];
     const left = beds.slice(); let y = bb.y0 + m, used = 0;
@@ -38,7 +39,7 @@ const Shape = (() => {
       let x = bb.x0 + m, rowH = 0;
       while (left.length && x < bb.x1) {
         let k = -1; const seen = new Set();
-        for (let i = 0; i < left.length; i++) { const [ex, ey] = ext(left[i]); const key = ex + 'x' + ey; if (seen.has(key)) continue; seen.add(key); if (rectInside(p, x - m, y - m, ex + 2 * m, ey + 2 * m)) { k = i; break; } }
+        for (let i = 0; i < left.length; i++) { const [ex, ey] = ext(left[i]); const key = ex + 'x' + ey; if (seen.has(key)) continue; seen.add(key); if (rectInside(p, x - m, y - m, ex + 2 * m, ey + 2 * m) && !obst.some(o => x - m < o.x + o.w && x - m + ex + 2 * m > o.x && y - m < o.y + o.h && y - m + ey + 2 * m > o.y)) { k = i; break; } }
         if (k < 0) { x += 0.25; continue; }
         const b = left.splice(k, 1)[0], [ex, ey] = ext(b);
         res.set(b, { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, rot }); used += ex * ey; rowH = Math.max(rowH, ey); x += ex + gap;
@@ -50,10 +51,21 @@ const Shape = (() => {
 
   /** Place toutes les planches dans le terrain ; celles qui ne tiennent pas sont marquées hors (hors = true). */
   function place(g) {
-    const beds = (g.planches || []).concat(g.modules || []), gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5)), p = poly(g);
+    const all = (g.planches || []).concat(g.modules || []), gap = Math.min(2, Math.max(0.3, Number(g.allee) || 0.5)), p = poly(g), bb = bbox(p);
+    /* Haies fruitières en limite : posées d'abord le long des côtés du terrain, les planches se placent à l'intérieur. */
+    const hedges = (g.modules || []).filter(m => m.cote && 'NESO'.includes(m.cote)), obst = [];
+    const band = c => hedges.filter(m => m.cote === c).reduce((a, m) => a + num(m.largeur, 1), 0), off = { N: 0, E: 0, S: 0, O: 0 };
+    const wN = band('N'), wS = band('S');
+    for (const m of hedges) {
+      const w = num(m.largeur, 1); let x, y, ew, eh;
+      if (m.cote === 'N' || m.cote === 'S') { m.longueur = Math.round((bb.x1 - bb.x0) * 10) / 10; m.rot = 90; x = bb.x0; y = m.cote === 'N' ? bb.y0 + off.N : bb.y1 - off.S - w; ew = m.longueur; eh = w; }
+      else { const top = bb.y0 + wN, L = Math.max(1, bb.y1 - wS - top); m.longueur = Math.round(L * 10) / 10; m.rot = 0; x = m.cote === 'E' ? bb.x1 - off.E - w : bb.x0 + off.O; y = top; ew = w; eh = m.longueur; }
+      m.x = Math.round(x * 100) / 100; m.y = Math.round(y * 100) / 100; off[m.cote] += w; delete m.hors; obst.push({ x, y, w: ew, h: eh });
+    }
+    const beds = all.filter(b => !hedges.includes(b));
     // priorité aux grandes planches puis conserver l'ordre
     const order = beds.slice().sort((a, b) => b.longueur * b.largeur - a.longueur * a.largeur);
-    const A = tryPlace(order, p, gap, 90), B = tryPlace(order, p, gap, 0);
+    const A = tryPlace(order, p, gap, 90, obst), B = tryPlace(order, p, gap, 0, obst);
     const best = B.used >= A.used ? B : A;   // à égalité, largeur en x (portrait)
     let hors = 0;
     for (const b of beds) {
@@ -63,7 +75,7 @@ const Shape = (() => {
     g.layoutSig = sig(g);
     return { hors, used: best.used, area: area(p) };
   }
-  const sig = g => [g.forme, g.largeur, g.longueur, g.allee, (g.poly || []).join(';')].join('|') + '#' + (g.planches || []).concat(g.modules || []).map(b => b.id + ':' + b.largeur + 'x' + b.longueur).join(',');
+  const sig = g => [g.forme, g.largeur, g.longueur, g.allee, (g.poly || []).join(';')].join('|') + '#' + (g.planches || []).concat(g.modules || []).map(b => b.id + ':' + b.largeur + 'x' + b.longueur + (b.cote || '')).join(',');
   /** Replace les planches si le terrain ou les dimensions ont changé depuis le dernier calcul. */
   function ensure(g) { if (g.layoutSig !== sig(g)) place(g); return g; }
 

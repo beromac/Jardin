@@ -81,9 +81,15 @@
     settings() { openSheet(Views.settings()); },
     'sheet-close': closeSheet,
     'bed-goto'(el) {
-      const t = document.getElementById('bed-' + el.dataset.bid), v = $('#view'); if (!t) return;
-      const y = t.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 8; v.scrollTo ? v.scrollTo({ top: y, behavior: 'smooth' }) : (v.scrollTop = y);
-      t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash');
+      const id = el.dataset.bid, g = Store.get().jardins.find(x => x.id === UI.gardenId) || Store.get().jardins[0];
+      const go = () => {
+        const t = document.getElementById('bed-' + id), v = $('#view'); if (!t) return false;
+        const y = t.getBoundingClientRect().top - v.getBoundingClientRect().top + v.scrollTop - 8; v.scrollTo ? v.scrollTo({ top: y, behavior: 'smooth' }) : (v.scrollTop = y);
+        t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); return true;
+      };
+      if (go()) return;
+      const m = g && (g.modules || []).find(x => x.id === id); if (!m) return;      /* structure d'un autre onglet : on l'ouvre */
+      UI.gardenSub = VERGER_IDS.includes(m.mod) ? 'verger' : SERRE_IDS.includes(m.mod) ? 'serres' : 'potager'; render(true); setTimeout(go, 60);
     },
     'cal-tab'(el) { UI.calTab = el.dataset.v; render(true); },
     'cal-filter'(el) { UI.calFilter = el.dataset.v; render(true); },
@@ -120,6 +126,7 @@
     'garden-sub'(el) { UI.gardenSub = el.dataset.v; render(true); },
     'verger-new'(el) { openSheet(Views.vergerForm(el.dataset.gid)); },
     'verger-struct'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'verger')); },
+    'hedge-new'(el) { openSheet(Views.hedgeForm(el.dataset.gid)); },
     'serre-new'(el) { openSheet(Views.moduleChooserOnly(el.dataset.gid, 'serre')); },
     'mod-new'(el) { openSheet(Views.moduleChooser(el.dataset.gid)); },
     'mod-add'(el) {
@@ -153,6 +160,17 @@
     'plan-type'() { openSheet(Views.planTypeForm()); },
     'garden-med'() { openSheet(Views.gardenForm({ medical: true })); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
     compose() { openSheet(Views.composeForm()); const f = $('form[data-form="garden"]'); if (f) Views.gardenFormSync(f); },
+    async 'web-fiche'(el) {
+      const form = el.closest('form'), st = form.querySelector('#web-status'), nom = String(form.elements.nom.value || '').trim(), fruit = form.dataset.form === 'customfruit';
+      if (!nom) { st.textContent = 'Tapez d’abord le nom de la plante.'; return; }
+      st.textContent = 'Recherche en cours…';
+      try {
+        const info = await WebFiche.lookup(nom, fruit ? 'fruit' : 'plante');
+        if (!info) { st.textContent = 'Rien trouvé pour « ' + nom + ' ». Essayez le nom courant ou remplissez à la main.'; return; }
+        WebFiche.apply(form, info, fruit);
+        st.innerHTML = '✅ Fiche pré-remplie depuis Wikipédia (« ' + esc(info.nomWeb) + ' »). <b>Vérifiez les mois et les écarts</b> avant d’enregistrer.' + (!info.sa.length && !info.st.length && !info.pl.length && !info.re.length ? ' Aucun mois trouvé dans l’article : à remplir à la main.' : '');
+      } catch (e) { st.textContent = 'Pas de connexion internet (ou site injoignable) : remplissez la fiche à la main.'; }
+    },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },
@@ -470,11 +488,24 @@
       }
       case 'mod': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), m = g && (g.modules || []).find(x => x.id === fd.get('mid')); if (!m) break;
-        const t = HYDRO_BY[m.mod];
+        const t = HYDRO_BY[m.mod], free = true;
         m.nom = String(fd.get('nom')).trim() || m.nom; m.note = String(fd.get('note') || '').trim();
-        if (t.cap) m.plants = t.plantes.map(id => ({ cropId: id, n: Math.round(clampNum(fd.get('n_' + id), 0, 200, 0)) })).filter(p => p.n > 0);
-        const tot = Hydro.places(m); Store.save(); closeSheet(); render(true);
-        toast(t.cap && tot > t.cap ? `Attention : ${tot} plants pour ${t.cap} places.` : 'Module modifié.'); break;
+        if (free) { m.largeur = clampNum(fd.get('largeur'), 0.5, 100, m.largeur); if (!m.cote) m.longueur = clampNum(fd.get('longueur'), 0.5, 200, m.longueur); }
+        if (m.mod === 'haie') { const c = String(fd.get('cote') || ''); if (c) m.cote = c; else delete m.cote; }
+        if (t.cap) {
+          const np = []; for (const [k, v] of fd.entries()) if (k.startsWith('n_')) { const n = Math.round(clampNum(v, 0, 500, 0)); if (n > 0) np.push({ cropId: k.slice(2), n }); }
+          const ac = String(fd.get('addc') || ''); if (ac && Logic.byId(ac)) { const n = Math.round(clampNum(fd.get('addn'), 1, 500, 4)); const e = np.find(p => p.cropId === ac); if (e) e.n += n; else np.push({ cropId: ac, n }); }
+          m.plants = np; if (m.capOver) m.capOver = Math.max(m.capOver, Hydro.places(m));
+        }
+        const cap = m.capOver || t.cap, tot = Hydro.places(m); Shape.place(g); Store.save(); closeSheet(); render(true);
+        toast(t.cap && cap && tot > cap ? `Attention : ${tot} plants pour ${cap} places.` : 'Modifié.'); break;
+      }
+      case 'hedge-add': {
+        const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
+        const specs = fd.getAll('cote').map(c => ({ cote: c, ids: fd.getAll('f_' + c).filter(i => Logic.byId(i)), rangs: Number(fd.get('r_' + c)) || 1 }));
+        if (!specs.length) { toast('Cochez au moins un côté.'); break; }
+        if (specs.some(sp => !sp.ids.length)) { toast('Choisissez au moins une espèce pour chaque côté coché.'); break; }
+        const n = Hydro.makeHedges(g, specs).length; Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast(n + ' haie' + (n > 1 ? 's placées' : ' placée') + ' en limite du terrain.'); break;
       }
       case 'verger-add': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); const ids = fd.getAll('f').filter(i => Logic.byId(i));
