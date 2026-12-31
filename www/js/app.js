@@ -171,6 +171,7 @@
         st.innerHTML = '✅ Fiche pré-remplie depuis Wikipédia (« ' + esc(info.nomWeb) + ' »). <b>Vérifiez les mois et les écarts</b> avant d’enregistrer.' + (!info.sa.length && !info.st.length && !info.pl.length && !info.re.length ? ' Aucun mois trouvé dans l’article : à remplir à la main.' : '');
       } catch (e) { st.textContent = 'Pas de connexion internet (ou site injoignable) : remplissez la fiche à la main.'; }
     },
+    'outil-toggle'(el) { const st = Store.get(); st.settings.outils = st.settings.outils || {}; if (el.checked) st.settings.outils[el.dataset.id] = true; else delete st.settings.outils[el.dataset.id]; Store.save(); render(true); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
     'custom-edit'(el) { openSheet(Views.customForm(el.dataset.id)); },

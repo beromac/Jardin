@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -19,7 +19,7 @@ function loadSandbox() {
   ctx.window = ctx;
   vm.createContext(ctx);
   const src = FILES.map(f => fs.readFileSync(path.join(WWW, 'js', f + '.js'), 'utf8')).join('\n;\n');
-  vm.runInContext(src + '\n;this.__x = { Botanique, BOTA_DATA, NOTICES, Notice, WebFiche, FinCulture, RotAuto, Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
+  vm.runInContext(src + '\n;this.__x = { Botanique, BOTA_DATA, NOTICES, Notice, WebFiche, Outils, FinCulture, RotAuto, Materiel, Etq, Alertes, FICHES_PLANTES, MED_PRIO, Auto, VERGER_IDS, SERRE_IDS, SERRE_CAL, GTYPES, PAIL, PAILLIS, SOIN_PLANTES, SOIN_RECETTES, SOIN_PREPAS, SOIN_MAUX, SOIN_REGLES, EV, ENGRAIS_VERTS, GERM_METHODES, TISANES, TIS_GUIDE, Planning, STYLES, HYDRO, HYDRO_BY, EAU_GUIDE, Hydro, CROPS, FRUITS, MONTHS, PESTS, FERTILISANTS, RECETTES, ROTATION, Moon, Logic, Store, Views, Notif, Rel, GUILDES, FAB, PERMA_MOIS, REL_BONS, REL_MAUVAIS, CARRES, GRAINES, CONSERV, Layout, Irrig, DISPOS, IMPL, Schemas, FAB_SCHEMAS, Custom, Compose, Update, Rotation, MULTI, ARBRES, Shape };', ctx);
   return ctx.__x;
 }
 
@@ -681,6 +681,15 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
 { const t = 'Le cosmos est une plante de la famille des Astéracées. Elle atteint 1,2 m de hauteur. Le semis se fait sous abri en mars-avril, ou en pleine terre en mai. La plantation a lieu en mai. La floraison dure de juillet à octobre. Espacer les plants de 40 cm.';
   const i = X.WebFiche.parse(t, 'Cosmos'); ok(i.famille === 'Astéracées', 'famille : ' + i.famille); ok(i.sa.join() === '3,4' && i.st.join() === '5', 'semis : ' + i.sa + ' / ' + i.st); ok(i.re.join() === '7,8,9,10', 'floraison : ' + i.re); ok(i.pl.join() === '5', 'plantation'); ok(i.p === 40, 'écart ' + i.p); ok(i.h === 1.2, 'hauteur ' + i.h);
   const F = X.Views.customForm(); ok(F.includes('web-fiche') && X.Views.customFruitForm().includes('web-fiche'), 'bouton internet dans les 2 formulaires'); }
+/* Outils illustrés */
+{ const O = X.Outils; ok(Object.keys(O.O).length >= 35 && Object.keys(O.O).every(k => O.svg(k).includes('<svg')), 'catalogue d’outils illustrés : ' + Object.keys(O.O).length);
+  const ids = c => O.pourCulture(X.Logic.byId(c)).map(x => x.id);
+  ok(ids('tomate').includes('tuteurs') && ids('tomate').includes('secateur'), 'tomate : tuteurs + sécateur'); ok(ids('pommier').includes('scie') && ids('pommier').includes('mastic') && ids('pommier').includes('greffoir'), 'pommier : taille, mastic, greffe');
+  ok(ids('framboisier').includes('fil') && !ids('framboisier').includes('scie'), 'framboisier : palissage, pas de scie'); ok(ids('chou-pomme').includes('filet') && ids('carotte').includes('semoir') && ids('tulipe').includes('plantoir'), 'choux, carotte, tulipe');
+  ok(ids('lentille').length >= 3 && X.CROPS.concat(X.FRUITS).every(c => O.pourCulture(c).length > 0), 'toutes les plantes ont des outils');
+  const g = { id: 'go', nom: 'O', forme: 'rect', largeur: 10, longueur: 10, allee: .5, planches: [{ id: 'b', nom: 'P', largeur: 1.2, longueur: 3, type: 'planche', cultures: [{ id: 'c', cropId: 'tomate', date: '2027-05-10', mode: 'plantation' }] }], modules: X.Hydro.make(['tunnel', 'nft'], ['tomate', 'salade']) };
+  const l = O.pourJardin(g); ok(l.some(x => x.id === 'thermometre') && l.some(x => x.id === 'ph') && l.some(x => x.id === 'tuteurs'), 'outils du jardin selon plantes et styles (' + l.length + ')');
+  ok(g.modules.every(m => X.Views.moduleCard(g, m).includes('Outils pour ce style')), 'fiches de structures : outils'); ok(X.Views.ficheBody(X.Logic.byId('pommier'), false).includes('Outils à utiliser'), 'fiche arbre : outils'); }
 console.log('✓ Tous les tests passent');
 
 

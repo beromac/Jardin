@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Si Pages n'est pas encore activé (Settings > Pages > Source : GitHub Actions), cette étape échoue sans empêcher le reste.
+    continue-on-error: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages

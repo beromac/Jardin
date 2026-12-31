@@ -266,3 +266,9 @@ Le formulaire « 🌿 Haies en limite du potager » propose, pour chaque côté 
 
 ## Fiche depuis internet ou à la main
 Dans « Ajouter une plante / un arbre » : bouton « 🌐 Remplir depuis internet » (Wikipédia, en ligne) qui pré-remplit famille, type, mois de semis / plantation / récolte, écart, hauteur et conseil ; tout reste modifiable, et le formulaire manuel fonctionne hors ligne (`www/js/webfiche.js`).
+
+## Outils illustrés
+`www/js/outils.js` : 40 outils avec schéma SVG, usage et prix indicatif. Affichés dans chaque fiche de plante/arbre (« 🧰 Outils à utiliser »), dans chaque structure (« Outils pour ce style ») et, pour tout le jardin, dans l'onglet Matériel (cases « je l'ai », conseils d'entretien des outils).
+
+## GitHub Pages
+Activer une fois : Settings › Pages › Source : « GitHub Actions ». Sans cela l'étape « deploy » affiche « Get Pages site failed / Not Found » (sans gravité pour l'APK).
