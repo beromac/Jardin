@@ -272,3 +272,6 @@ Dans « Ajouter une plante / un arbre » : bouton « 🌐 Remplir depuis interne
 
 ## GitHub Pages
 Activer une fois : Settings › Pages › Source : « GitHub Actions ». Sans cela l'étape « deploy » affiche « Get Pages site failed / Not Found » (sans gravité pour l'APK).
+
+## Si l'adresse web n'affiche que ce README
+Pages est réglé sur « Deploy from a branch » : un `index.html` à la racine redirige maintenant vers `www/`. Réglage recommandé : Settings › Pages › Source : **GitHub Actions** (l'appli s'ouvre alors directement à la racine).
