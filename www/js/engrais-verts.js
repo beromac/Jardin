@@ -125,8 +125,9 @@ Object.assign(Views, {
   },
   nbChange(el, d) {
     const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid), p = b && b.cultures.find(x => x.id === el.dataset.pid); if (!p) return 0;
-    const yr = Layout.yearOf(p) || Layout.getYear(), lay = Layout.compute(b, yr), sg = lay.segs.find(x => x.p.id === p.id); const cur = Number(p.nb) || (sg ? sg.count : 1);
+    const yr = Layout.yearOf(p) || Layout.getYear(), lay = Layout.compute(b, yr), sg = lay.segs.concat(lay.bords).find(x => x.p.id === p.id); const cur = Number(p.nb) || (sg ? sg.count : 1);
     const step = sg && sg.sp.d === 'volee' ? 10 : 1; p.nb = Math.max(1, cur + d * step);
+    if (sg && (sg.sp.d === 'bordure' || sg.sp.d === 'inter')) return 0;
     return Views.fitBed(g, b, yr);
   }
 });

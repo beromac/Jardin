@@ -3539,6 +3539,17 @@ const FERTILISANTS = [
       'À éviter sur sols calcaires et pour les plantes de terre acide (myrtillier, pomme de terre).'
     ],
     quand: 'Fin d’hiver, sur sol sec.' },
+  { id: 'biochar', nom: 'Biochar (charbon de bois végétal)', emoji: '⚫',
+    quoi: 'Charbon de bois très poreux qui améliore durablement le sol : il retient l’eau et les nutriments, héberge les micro-organismes et allège les sols lourds. C’est un amendement (il structure le sol) et non un engrais : il faut le « charger » avant emploi.',
+    comment: [
+      'Fabrication : brûler du bois non traité (branches, tailles de haie, sarments) en fosse conique ou four « Kon-Tiki » ; éteindre à l’eau quand les flammes disparaissent et que le bois est noir (voir « Biochar en fosse conique » dans Fabriquer).',
+      'Concasser en morceaux de 2 à 10 mm (sac en toile et maillet, sans respirer la poussière : masque).',
+      'CHARGER avant emploi : mélanger 1 volume de biochar pour 1 à 2 volumes de compost mûr, ou l’arroser de purin d’ortie/consoude dilué (10 %), d’urine diluée (1 pour 10) ou le laisser tremper dans de l’eau de compost 1 à 2 semaines. Un biochar non chargé « vole » l’azote du sol la première année.',
+      'Dose : 0,5 à 1 L/m² la première année, jusqu’à 2 L/m² au maximum (environ 5 % du volume de la terre sur 10 cm). Incorporer à la griffe dans les 5 à 10 cm de surface, ou mélanger au terreau des carrés surélevés (5 à 10 %).',
+      'Idéal en carré surélevé, sol sableux (retient l’eau) ou argileux (aère), serre et pots. Pour les arbres : 1 à 2 L par trou de plantation, mélangés à la terre.',
+      'Précautions : jamais de charbon de barbecue, de bois peint, traité ou aggloméré. Il est alcalin : éviter ou doser très peu près des plantes de terre acide (myrtillier, pomme de terre, rhododendron).'
+    ],
+    quand: 'Fin d’automne ou fin d’hiver, avant les plantations. Un seul apport tient des dizaines d’années : inutile de le renouveler chaque année.' },
   { id: 'corne', nom: 'Corne broyée, sang séché, farine de plumes', emoji: '🐂',
     quoi: 'Engrais organiques azotés à libération progressive.',
     comment: [
@@ -4505,9 +4516,16 @@ const Layout = (() => {
           const step = Math.max(1, Math.round(P / Math.max(0.1, host.sp.p / 100)));
           Object.values(rows).forEach(rw => { rw.sort((u, v) => u.along - v.along); for (let k = 0; k + 1 < rw.length; k += step) { const u = rw[k], v = rw[k + 1]; if (v.along - u.along > 0.14) pos.push({ along: (u.along + v.along) / 2, across: (u.across + v.across) / 2 + (hd === 'palissade' ? 0.12 : 0) + (nb0 % 2 ? 0.2 : 0), row: u.row }); } });
         }
+        const want = Math.round(num(x.p.nb, 0));
+        if (want && pos.length) {
+          if (want < pos.length) { const keep = []; for (let k = 0; k < want; k++) keep.push(pos[Math.min(pos.length - 1, Math.round((k + 0.5) * pos.length / want - 0.5))]); pos.length = 0; pos.push(...keep); }
+          else if (want > pos.length) warn.push(`${x.c.nom} : seulement ${pos.length} emplacements intercalés possibles entre les pieds voisins (${want} demandés). Passez la disposition en « bordure » pour en mettre davantage.`);
+        }
         if (pos.length) { nb0++; bords.push({ p: x.p, c: x.c, sp: sp2, a0: 0, len: L, pos, count: pos.length, rows: 1, perRow: pos.length, extra: {}, aire: 0, inter: true, hote: host.c }); return; }
       }
       const r = place({ ...x.sp, d: 'bordure' }, 0, L, W, 3);
+      const wantB = Math.round(num(x.p.nb, 0));
+      if (wantB) { r.pos = Array.from({ length: wantB }, (_, k) => ({ along: L / 2 + (k - (wantB - 1) / 2) * Math.min(L / wantB, Math.max(0.05, (L - 0.2) / Math.max(1, wantB - 1))), across: 0.07 })); r.pos.forEach(q => { q.along = Math.min(L - 0.05, Math.max(0.05, q.along)); }); r.count = wantB; r.perRow = wantB; if (L / wantB < 0.08) warn.push(`${x.c.nom} : ${wantB} plants sur ${L} m, c’est très serré (moins de 8 cm entre plants).`); }
       const flip = i % 2 === 1; if (flip) r.pos.forEach(q => { q.across = W - q.across; });
       bords.push({ p: x.p, c: x.c, sp: { ...x.sp, d: 'bordure' }, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
     });
@@ -7264,7 +7282,7 @@ Object.assign(Views, {
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
           <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
-          ${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : `<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
+          ${`<button class="btn small" data-act="nb-moins" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de moins">−</button><button class="btn small" data-act="nb-plus" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Un plant de plus">＋</button>`}
           <button class="btn small" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Modifier la culture">✏️</button>
           <button class="btn small danger" data-act="plant-del" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}" aria-label="Supprimer la culture">✕</button></li>`;
       }).join('') + '</ul>';
@@ -7319,7 +7337,7 @@ Object.assign(Views, {
       <p class="small muted">${esc(D.desc)}</p>
       <label>${esc(D.p)}</label><input name="espP" type="number" min="2" max="500" step="1" value="${p.espP ? esc(p.espP) : ''}" placeholder="${sp.defaut.p} (conseillé)">
       ${D.r ? `<label>${esc(D.r)}</label><input name="espR" type="number" min="5" max="500" step="1" value="${p.espR ? esc(p.espR) : ''}" placeholder="${sp.defaut.r || '—'} (conseillé)">` : ''}
-      ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
+      ${(sp.d === 'bordure' || sp.d === 'inter') ? `<label>Nombre de ${c.cat === 'aromatique' ? 'aromates' : 'fleurs / plants'} dans cette planche (vide = automatique)</label><input name="nb" type="number" min="1" max="200" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">` : `<label>Nombre de plants souhaité (vide = calcul automatique)</label><input name="nb" type="number" min="1" max="2000" step="1" value="${p.nb ? esc(p.nb) : ''}" placeholder="${sg ? sg.count : ''} (proposé)">
       <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
       ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
@@ -9500,6 +9518,87 @@ Views.germSchemas = function () {
 
 </script>
   <script>
+/* Prévisionnel des semis : tous les semis (sous abri, en place) et plantations des cultures du jardin,
+   mois par mois, avec planche, nombre de plants, graines à prévoir, récolte attendue, et liste « graines à acheter ». */
+Object.assign(Planning, {
+  tab: 'taches',
+  /** Lignes du prévisionnel : { date, kind: 'abri'|'place'|'plant', c, lieu, n, graines, recolte, note } */
+  previsionnel(g) {
+    const rows = [];
+    const nbOf = (b, p) => { try { const lay = Layout.compute(b, Layout.yearOf(p) || Layout.getYear()); const sg = lay.segs.concat(lay.bords).find(x => x.p.id === p.id); return sg ? sg.count : 0; } catch (e) { return 0; } };
+    const seeds = (kind, n, p) => !n ? 0 : kind === 'abri' ? Math.ceil(n * 1.3) : (p && p.dispo === 'volee' ? n : Math.ceil(n * 2));
+    const add = (date, kind, c, lieu, n, p, plantDate) => {
+      const j = Logic.joursRecolte(c, kind === 'place' ? 'semis' : 'plantation');
+      rows.push({ date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
+    };
+    for (const b of g.planches || []) for (const p of b.cultures || []) {
+      const c = Logic.byId(p.cropId); if (!c || !p.date) continue;
+      const d = Logic.parseYmd(p.date), n = nbOf(b, p);
+      if (p.mode === 'semis') { add(d, 'place', c, b.nom, n, p); continue; }
+      if (c.sa && c.sa.length && c.id !== 'pomme-de-terre' && c.id !== 'patate-douce') add(Logic.addDays(d, -7 * (SEM_AVANT[c.id] || 6)), 'abri', c, b.nom, n, p, d);
+      add(d, 'plant', c, b.nom, n, p, d);
+    }
+    /* plantes des serres, haies et autres structures : dates idéales à partir du mois de départ */
+    const d0 = g.debut ? new Date(g.debut.year, g.debut.month - 1, 1, 12) : new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12);
+    const nextMonth = months => { let best = null; for (const m of months || []) { let y = d0.getFullYear(); if (m - 1 < d0.getMonth()) y++; const d = new Date(y, m - 1, 10, 12); if (!best || d < best) best = d; } return best; };
+    for (const mo of g.modules || []) for (const pl of mo.plants || []) {
+      const c = Logic.byId(pl.cropId); if (!c || c.cat === 'fruit' || (typeof isFruit === 'function' && isFruit(c))) continue;
+      const n = pl.n || 1;
+      const da = nextMonth(c.sa), ds = nextMonth(c.st), dp = nextMonth(c.pl);
+      if (da && (dp || !ds)) { const plantD = dp || Logic.addDays(da, 7 * (SEM_AVANT[c.id] || 6)); add(da, 'abri', c, mo.nom, n, null, plantD); add(plantD, 'plant', c, mo.nom, n, null, plantD); }
+      else if (ds) add(ds, 'place', c, mo.nom, n, null);
+      else if (dp) add(dp, 'plant', c, mo.nom, n, null, dp);
+    }
+    return rows.sort((a, z) => a.date - z.date);
+  },
+  /** Graines à prévoir par culture (semis sous abri et en place seulement). */
+  grainesAchat(rows) {
+    const m = {};
+    for (const r of rows) if (r.graines) { const o = m[r.c.id] = m[r.c.id] || { c: r.c, n: 0, lieux: new Set() }; o.n += r.graines; o.lieux.add(r.lieu); }
+    return Object.values(m).sort((a, z) => a.c.nom.localeCompare(z.c.nom, 'fr'));
+  }
+});
+
+Object.assign(Views, {
+  previsionnel(g, forPrint) {
+    const rows = Planning.previsionnel(g);
+    if (!rows.length) return '<p class="muted">Aucune culture : ajoutez des cultures dans les planches (ou des plantes dans les serres) pour obtenir le prévisionnel.</p>';
+    const fm = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const LAB = { abri: '🌱 Semis sous abri', place: '🌾 Semis en place', plant: '🪴 Plantation' };
+    const nSem = rows.filter(r => r.kind !== 'plant').length;
+    let h = `<p class="small muted">${nSem} semis et ${rows.length - nSem} plantations prévus, classés par date. Le nombre de graines compte 30 % de pertes pour les semis sous abri et un éclaircissage (×2) pour les semis en place. Les dates s’adaptent à celles de vos cultures ; pour les serres et haies, ce sont les dates idéales.</p>`;
+    let cur = '';
+    for (const r of rows) {
+      const k = `${r.date.getFullYear()}-${r.date.getMonth()}`;
+      if (k !== cur) { if (cur) h += '</tbody></table>'; cur = k; h += `<h2>${esc(MOIS_NOMS[r.date.getMonth()])} ${r.date.getFullYear()}</h2><table class="plrv"><tbody>`; }
+      const det = [r.n ? `${r.n} plant${r.n > 1 ? 's' : ''}` : '', r.graines ? `≈ ${r.graines} graines` : '', r.plantation ? `planté vers le ${fm(r.plantation)}` : '', r.recolte ? `1re récolte ≈ ${fm(r.recolte)}/${r.recolte.getFullYear()}` : ''].filter(Boolean).join(' · ');
+      h += `<tr><td class="d">${fm(r.date)}</td><td>${esc(LAB[r.kind])} : ${r.c.emoji} <b>${esc(r.c.nom)}</b></td><td class="l">${esc(r.lieu)}</td><td class="small">${esc(det)}</td></tr>`;
+    }
+    h += '</tbody></table>';
+    const ach = Planning.grainesAchat(rows);
+    if (ach.length) h += `<h2>🛒 Graines à prévoir</h2><table class="plrv"><tbody>${ach.map(o => `<tr><td>${o.c.emoji} <b>${esc(o.c.nom)}</b></td><td>≈ ${o.n} graines</td><td class="small">${esc([...o.lieux].join(', '))}</td></tr>`).join('')}</tbody></table><p class="small muted">Prévoyez un sachet de plus pour les resemis. Les graines gardées de l’an dernier se testent avant : 10 graines sur du coton humide.</p>`;
+    return h;
+  },
+  printPrevisionnel(gid) {
+    const g = Store.get().jardins.find(x => x.id === gid); if (!g) return '';
+    return `<div class="sheet-page"><h1>Prévisionnel des semis : ${esc(g.nom)}</h1>${Views.previsionnel(g, true)}${Views.printFooter()}</div>`;
+  }
+});
+
+/* Onglets « Tâches / Semis prévus » dans la feuille de planning */
+(() => {
+  const old = Views.planningSheet;
+  Views.planningSheet = function (gid) {
+    const h = old.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
+    const tab = Planning.tab, e = esc(gid);
+    const tabs = `<div class="btn-row"><button class="btn ${tab === 'taches' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="taches">📋 Tâches</button><button class="btn ${tab === 'semis' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="semis">🌱 Semis prévus</button></div>`;
+    if (tab !== 'semis') return h.replace('<h1>', tabs + '<h1>');
+    return `<div class="btn-row"><button class="btn primary" data-act="print-previsionnel" data-gid="${e}">🖨️ Imprimer</button><button class="btn" data-act="sheet-close">Fermer</button></div>${tabs}<h1>🌱 Prévisionnel des semis : ${esc(g.nom)}</h1>${Views.previsionnel(g)}`;
+  };
+})();
+
+</script>
+  <script>
 /* Engrais verts sur les planches vides : propositions, matérialisation sur le plan, tâches du planning. */
 const EV_INFO = {
   'Phacélie': { id: 'phacelie', emoji: '💜', dose: '≈ 2 g/m²', prof: 'en surface, griffer légèrement', fin: { sem: 7 }, fauche: 'Faucher à la floraison (6 à 8 semaines), laisser sécher sur place.', avant: 'Idéale avant tomates, courges, poireaux.' },
@@ -9627,8 +9726,9 @@ Object.assign(Views, {
   },
   nbChange(el, d) {
     const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid), p = b && b.cultures.find(x => x.id === el.dataset.pid); if (!p) return 0;
-    const yr = Layout.yearOf(p) || Layout.getYear(), lay = Layout.compute(b, yr), sg = lay.segs.find(x => x.p.id === p.id); const cur = Number(p.nb) || (sg ? sg.count : 1);
+    const yr = Layout.yearOf(p) || Layout.getYear(), lay = Layout.compute(b, yr), sg = lay.segs.concat(lay.bords).find(x => x.p.id === p.id); const cur = Number(p.nb) || (sg ? sg.count : 1);
     const step = sg && sg.sp.d === 'volee' ? 10 : 1; p.nb = Math.max(1, cur + d * step);
+    if (sg && (sg.sp.d === 'bordure' || sg.sp.d === 'inter')) return 0;
     return Views.fitBed(g, b, yr);
   }
 });
@@ -11156,6 +11256,55 @@ const Notice = (() => {
 
 </script>
   <script>
+/* Biochar en fosse conique (amendement du sol). Dimensions en cm. */
+(() => {
+  const B = (x, y, z, w, d, h, m, s, more) => Object.assign({ t: 'box', x, y, z, w, d, h, m, s }, more);
+  const AR = (a, b, s) => ({ t: 'arrow', a, b, s });
+  const TG = (at, text, s) => ({ t: 'tag', at, text, s });
+  const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
+  const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
+  const find = id => FAB.find(f => f.id === id);
+
+  FAB.push({ id: 'biochar-fosse', nom: 'Biochar en fosse conique (amender la terre)', emoji: '⚫', niveau: 'Moyen', duree: '2 h de feu + 1 à 2 semaines de chargement', cout: '0 à 20 €', schema: null,
+    resume: 'Transformer des branches et tailles non traitées en charbon végétal (biochar) dans une fosse en cône : on brûle le bois par le haut, donc avec très peu de fumée, puis on éteint à l’eau. Chargé de compost, il améliore durablement la terre.',
+    dims: 'Fosse de 80 cm de diamètre en haut, 30 cm au fond, profondeur 40 cm · bois sec de 2 à 5 cm de diamètre, longueur 50 cm · rendement : environ 1 seau de biochar pour 4 seaux de bois',
+    materiel: ['Bois sec non traité (branches, tailles, sarments) : jamais de bois peint, traité ou aggloméré', 'Quelques brindilles et papier pour allumer', 'Un arrosoir ou tuyau d’eau à portée de main', 'Un seau métallique ou un bidon pour stocker', 'Un masque anti-poussière et des gants'],
+    acheter: ['Rien d’indispensable : une pelle suffit. Four « Kon-Tiki » conique métallique du commerce (facultatif) : 80 à 250 €.', 'Biochar prêt à l’emploi en sac (jardinerie) : 10 à 20 € les 10 L, si vous ne voulez pas le fabriquer.'],
+    etapes: ['Vérifier les règles locales : les feux de jardin sont parfois interdits (préfecture ou mairie). Choisir un jour sans vent, loin des haies et bâtiments.', 'Creuser une fosse conique de 40 cm de profondeur, 80 cm de large en haut et 30 cm au fond. Mettre la terre de côté.', 'Allumer un petit feu de brindilles au fond, puis ajouter du bois par couches, les plus grosses branches en bas, toutes dans le même sens.', 'Continuer à ajouter du bois tant que le charbon couvre le dessus : le feu brûle par le dessus et la flamme « mange » la fumée.', 'Quand la fosse est pleine de braises, que les flammes disparaissent et que le dessus est noir, éteindre abondamment à l’eau, puis retourner à la pelle.', 'Laisser égoutter et sécher une nuit, puis concasser en morceaux de 2 à 10 mm avec un maillet (masque !).', 'Charger : mélanger avec 1 à 2 fois son volume de compost mûr, ou arroser de purin dilué ou d’urine diluée, et laisser reposer 1 à 2 semaines à l’abri de la pluie.', 'Épandre 0,5 à 1 L/m² et incorporer dans les 5 à 10 cm de surface.'],
+    conseils: ['Un biochar non chargé appauvrit le sol en azote la première année : ne sautez jamais l’étape du chargement.', 'Un bon biochar est léger, noir mat, il « tinte » quand on le casse et ne salit presque pas les doigts.', 'Stocker dans un sac fermé : on peut aussi l’ajouter directement au tas de compost (5 à 10 %).', 'Évitez de l’utiliser en grande quantité près des plantes de terre acide.']
+  });
+
+  const g = [GR(-60, -60, 220, 150)];
+  // bords de la fosse (anneau de terre) et lit de braises
+  g.push(B(0, 0, 0, 20, 100, 10, 'earth', 1), B(100, 0, 0, 20, 100, 10, 'earth', 1), B(20, 0, 0, 80, 20, 10, 'earth', 1), B(20, 80, 0, 80, 20, 10, 'earth', 1));
+  g.push(B(32, 32, 0, 56, 36, 8, 'brick', 2));
+  g.push(B(24, 26, 8, 72, 8, 8, 'wood', 3), B(24, 46, 8, 72, 8, 8, 'wood', 3), B(24, 66, 8, 72, 8, 8, 'wood', 3));
+  g.push(B(28, 36, 16, 64, 8, 8, 'wood', 3), B(28, 56, 16, 64, 8, 8, 'wood', 3));
+  g.push(B(160, 10, 0, 40, 30, 22, 'metal', 4), B(160, 60, 0, 40, 30, 14, 'straw', 5));
+  g.push(TG([60, 50, 26], 'A', 3), TG([60, 50, -2], 'B', 2), TG([180, 25, 26], 'C', 4), TG([180, 75, 18], 'D', 5));
+  g.push(DM([0, -8, 0], [120, -8, 0], '≈ 80 cm', 1), AR([60, 50, 50], [60, 50, 30], 3));
+  NOTICES['biochar-fosse'] = {
+    duree: '2 h de feu, puis chargement 1 à 2 semaines', personnes: '1 à 2 personnes', niveau: 'Moyen',
+    avant: 'Vérifiez que les feux de jardin sont autorisés chez vous et choisissez un jour sans vent. Gardez de l’eau à portée de main. Utilisez uniquement du bois non traité.',
+    pieces: [{ k: 'A', nom: 'Bois sec non traité en couches', qte: 1, box: [64, 40, 24], m: 'wood' }, { k: 'B', nom: 'Fosse conique et lit de braises', qte: 1, box: [56, 36, 8], m: 'brick' }, { k: 'C', nom: 'Seau métallique (stockage)', qte: 1, box: [40, 30, 22], m: 'metal' }, { k: 'D', nom: 'Compost mûr pour charger', qte: 1, box: [40, 30, 14], m: 'straw' }],
+    quincaillerie: [{ ico: '🧤', nom: 'Gants et masque', qte: 1 }, { ico: '💧', nom: 'Arrosoir ou tuyau', qte: 1 }],
+    outils: ['🪏 Pelle', '🔨 Maillet', '🪣 Seau', '🧤 Gants'],
+    etapes: [
+      { titre: 'Creuser la fosse', texte: 'Creusez un cône de 40 cm de profondeur, 80 cm en haut et 30 cm au fond. Mettez la terre de côté pour étouffer le feu si besoin.', pieces: ['B × 1'], verif: 'La fosse est stable et les parois ne s’effondrent pas.' },
+      { titre: 'Allumer par le fond', texte: 'Allumez de petites branches au fond, puis posez les branches A en couches, les plus grosses en bas, toutes dans le même sens.', pieces: ['A × 1'], attention: 'Gardez de l’eau à portée de main et ne laissez jamais le feu sans surveillance.' },
+      { titre: 'Alimenter par le dessus', texte: 'Ajoutez du bois dès que le dessus noircit : le feu brûle par le haut et la flamme consomme la fumée. Arrêtez quand la fosse est pleine de braises noires.', pieces: ['A × 1'], astuce: 'Peu de fumée = bon feu. Si ça fume beaucoup, ajoutez moins de bois à la fois.' },
+      { titre: 'Éteindre à l’eau', texte: 'Quand les flammes ont disparu et que le dessus est noir, arrosez abondamment, retournez à la pelle et arrosez encore jusqu’à ce que plus rien ne fume.', pieces: [], attention: 'Vapeur brûlante : reculez au premier jet.' },
+      { titre: 'Sécher et concasser', texte: 'Laissez égoutter une nuit puis concassez en morceaux de 2 à 10 mm avec un maillet dans un sac solide. Portez le masque : la poussière de charbon est irritante.', pieces: ['C × 1'], verif: 'Les morceaux sont noirs, légers et sonores.' },
+      { titre: 'Charger le biochar', texte: 'Mélangez-le avec 1 à 2 fois son volume de compost mûr D (ou arrosez de purin dilué) et laissez reposer 1 à 2 semaines à l’abri de la pluie.', pieces: ['D × 1'], attention: 'Sans chargement, le biochar absorbe l’azote du sol la première année.' },
+      { titre: 'Épandre', texte: 'Étalez 0,5 à 1 L/m² et incorporez dans les 5 à 10 cm de surface (ou 5 à 10 % du terreau des carrés surélevés).', pieces: [], fin: 1 }],
+    scene: g, fin: 'Votre sol retient mieux l’eau et les nutriments, pour des dizaines d’années.'
+  };
+  Schemas.biochar3d = () => Notice.scene(NOTICES['biochar-fosse'].scene, null, 340, 230, find('biochar-fosse').nom);
+  FAB_SCHEMAS['biochar-fosse'] = [['Vue 3D', 'biochar3d']];
+})();
+
+</script>
+  <script>
 /* Liste du matériel pour construire le jardin : calculée d'après le plan (planches, carrés, structures, allées),
    éléments identiques regroupés (quantités additionnées, un seul plan par modèle). Quantités indicatives, à arrondir à l'achat. */
 const Materiel = (() => {
@@ -11843,7 +11992,7 @@ const Web = (() => {
     'pail-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; PAIL.del(b, Layout.getYear()); Store.save(); render(true); },
     'ev-del'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && g.planches.find(x => x.id === el.dataset.bid); if (!b) return; const yr = Layout.getYear(); b.engrais = (b.engrais || []).filter(x => Number(String(x.date).slice(0, 4)) !== yr); Store.save(); render(true); },
     'ev-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const yr = Layout.getYear(); let n = 0; g.planches.forEach(b => { if (EV.videAn(b, yr) && !EV.enYear(b, yr) && EV.auto(b, yr)) n++; }); Store.save(); render(true); toast(n ? `${n} engrais vert${n > 1 ? 's' : ''} proposé${n > 1 ? 's' : ''} et placé${n > 1 ? 's' : ''} sur les planches vides.` : 'Aucune planche à semer pour le moment.'); },
-    'planning'(el) { openSheet(Views.planningSheet(el.dataset.gid)); },
+    'planning'(el) { Planning.tab = 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
     'rotation-year'(el) {
       const g = Store.get().jardins.find(x => x.id === el.dataset.gid); if (!g) return; const y = Number(el.dataset.year);
       const r = RotAuto.prevoir(g, y); Store.save(); UI.gardenYear = y; render(true); rescheduleSoon();
@@ -11857,6 +12006,8 @@ const Web = (() => {
     },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
+    'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
+    'print-previsionnel'(el) { openPrint(Views.printPrevisionnel(el.dataset.gid), 'Prévisionnel des semis'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
     'print-garden'(el) { openPrint(Views.printGarden(el.dataset.gid), 'Jardin'); },
     'plan-show'() { openSheet(Views.planDetail()); },

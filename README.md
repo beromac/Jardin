@@ -275,3 +275,9 @@ Activer une fois : Settings › Pages › Source : « GitHub Actions ». Sans ce
 
 ## Si l'adresse web n'affiche que ce README
 Pages est réglé sur « Deploy from a branch » : un `index.html` à la racine redirige maintenant vers `www/`. Réglage recommandé : Settings › Pages › Source : **GitHub Actions** (l'appli s'ouvre alors directement à la racine).
+
+## Biochar, nombre de fleurs/aromates, prévisionnel des semis
+
+- **Biochar** : fiche dans les conseils d'engrais (fabrication, chargement obligatoire, doses, précautions) et plan « Biochar en fosse conique » (onglet Fabriquer) avec notice pas à pas et vue 3D.
+- **Nombre de fleurs / aromates** : dans la fiche d'une culture en bordure ou intercalée, le champ « Nombre » et les boutons − / ＋ permettent de choisir combien de plants mettre. En intercalé, le maximum dépend du nombre de pieds voisins.
+- **Planning › Semis prévus** : tous les semis (sous abri, en place) et plantations de vos planches et structures, classés par mois, avec planche, nombre de plants, graines à prévoir, première récolte, et la liste « Graines à prévoir ». Impression possible.

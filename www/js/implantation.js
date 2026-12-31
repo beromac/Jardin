@@ -169,9 +169,16 @@ const Layout = (() => {
           const step = Math.max(1, Math.round(P / Math.max(0.1, host.sp.p / 100)));
           Object.values(rows).forEach(rw => { rw.sort((u, v) => u.along - v.along); for (let k = 0; k + 1 < rw.length; k += step) { const u = rw[k], v = rw[k + 1]; if (v.along - u.along > 0.14) pos.push({ along: (u.along + v.along) / 2, across: (u.across + v.across) / 2 + (hd === 'palissade' ? 0.12 : 0) + (nb0 % 2 ? 0.2 : 0), row: u.row }); } });
         }
+        const want = Math.round(num(x.p.nb, 0));
+        if (want && pos.length) {
+          if (want < pos.length) { const keep = []; for (let k = 0; k < want; k++) keep.push(pos[Math.min(pos.length - 1, Math.round((k + 0.5) * pos.length / want - 0.5))]); pos.length = 0; pos.push(...keep); }
+          else if (want > pos.length) warn.push(`${x.c.nom} : seulement ${pos.length} emplacements intercalés possibles entre les pieds voisins (${want} demandés). Passez la disposition en « bordure » pour en mettre davantage.`);
+        }
         if (pos.length) { nb0++; bords.push({ p: x.p, c: x.c, sp: sp2, a0: 0, len: L, pos, count: pos.length, rows: 1, perRow: pos.length, extra: {}, aire: 0, inter: true, hote: host.c }); return; }
       }
       const r = place({ ...x.sp, d: 'bordure' }, 0, L, W, 3);
+      const wantB = Math.round(num(x.p.nb, 0));
+      if (wantB) { r.pos = Array.from({ length: wantB }, (_, k) => ({ along: L / 2 + (k - (wantB - 1) / 2) * Math.min(L / wantB, Math.max(0.05, (L - 0.2) / Math.max(1, wantB - 1))), across: 0.07 })); r.pos.forEach(q => { q.along = Math.min(L - 0.05, Math.max(0.05, q.along)); }); r.count = wantB; r.perRow = wantB; if (L / wantB < 0.08) warn.push(`${x.c.nom} : ${wantB} plants sur ${L} m, c’est très serré (moins de 8 cm entre plants).`); }
       const flip = i % 2 === 1; if (flip) r.pos.forEach(q => { q.across = W - q.across; });
       bords.push({ p: x.p, c: x.c, sp: { ...x.sp, d: 'bordure' }, a0: 0, len: L, ...r, aire: 0, bord: flip ? 'bas' : 'haut' });
     });

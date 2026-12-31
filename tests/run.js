@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'previsionnel', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'notices-data5', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -690,6 +690,21 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
   const g = { id: 'go', nom: 'O', forme: 'rect', largeur: 10, longueur: 10, allee: .5, planches: [{ id: 'b', nom: 'P', largeur: 1.2, longueur: 3, type: 'planche', cultures: [{ id: 'c', cropId: 'tomate', date: '2027-05-10', mode: 'plantation' }] }], modules: X.Hydro.make(['tunnel', 'nft'], ['tomate', 'salade']) };
   const l = O.pourJardin(g); ok(l.some(x => x.id === 'thermometre') && l.some(x => x.id === 'ph') && l.some(x => x.id === 'tuteurs'), 'outils du jardin selon plantes et styles (' + l.length + ')');
   ok(g.modules.every(m => X.Views.moduleCard(g, m).includes('Outils pour ce style')), 'fiches de structures : outils'); ok(X.Views.ficheBody(X.Logic.byId('pommier'), false).includes('Outils à utiliser'), 'fiche arbre : outils'); }
+{ /* biochar, nombre de fleurs, prévisionnel */
+  ok(X.FERTILISANTS.some(f => f.id === 'biochar' && f.comment.join(' ').includes('CHARGER')), 'biochar : fiche engrais');
+  ok(X.NOTICES['biochar-fosse'] && X.FAB.some(f => f.id === 'biochar-fosse') && X.Schemas.biochar3d().includes('<svg'), 'biochar : plan + notice + 3D');
+  const bed = { id: 'bn', nom: 'Pn', largeur: 1.2, longueur: 5, type: 'planche', cultures: [{ id: 'a', cropId: 'tomate', mode: 'plantation', date: '2027-05-10' }, { id: 'f', cropId: 'oeillet-inde', mode: 'plantation', date: '2027-05-10', dispo: 'bordure' }, { id: 'h', cropId: 'basilic', mode: 'plantation', date: '2027-05-10' }] };
+  const cnt = id => { const l = X.Layout.compute(bed, 2027); const s = l.segs.concat(l.bords).find(x => x.p.id === id); return s.count; };
+  const auto = cnt('f'); bed.cultures[1].nb = 4; ok(cnt('f') === 4 && auto !== 4, 'bordure : nombre de fleurs choisi (' + auto + ' → 4)');
+  bed.cultures[1].nb = 12; ok(cnt('f') === 12, 'bordure : 12 fleurs');
+  const ba = cnt('h'); bed.cultures[2].nb = 2; ok(cnt('h') <= 2, 'basilic intercalé : nombre limité (' + ba + ' → ' + cnt('h') + ')');
+  const g = { id: 'gp', nom: 'Prev', forme: 'rect', largeur: 10, longueur: 10, allee: .5, debut: { year: 2027, month: 3 }, planches: [bed], modules: [{ id: 'm1', mod: 'serre', nom: 'Serre', largeur: 3, longueur: 4, plants: [{ cropId: 'poivron', n: 6 }] }] };
+  const rows = X.Planning.previsionnel(g);
+  ok(rows.some(r => r.kind === 'abri' && r.c.id === 'tomate' && r.date < new Date(2027, 4, 10) && r.graines >= 1 && r.n >= 1), 'prévisionnel : semis sous abri tomate avant plantation');
+  ok(rows.some(r => r.c.id === 'poivron' && r.lieu === 'Serre'), 'prévisionnel : plantes de serre'); ok(rows.every((r, i) => !i || rows[i - 1].date <= r.date), 'prévisionnel trié');
+  ok(X.Planning.grainesAchat(rows).some(o => o.c.id === 'tomate' && o.n > 0), 'graines à acheter');
+  X.Store.get().jardins.push(g); X.Planning.tab = 'semis'; const sh = X.Views.planningSheet('gp'); ok(sh.includes('Semis prévus') && sh.includes('Graines à prévoir') && sh.includes('Tomate'), 'feuille prévisionnel'); X.Planning.tab = 'taches'; ok(X.Views.planningSheet('gp').includes('data-tab="semis"'), 'onglets planning'); ok(X.Views.printPrevisionnel('gp').includes('Prévisionnel'), 'impression prévisionnel');
+}
 console.log('✓ Tous les tests passent');
 
 

@@ -53,6 +53,17 @@ const FERTILISANTS = [
       'À éviter sur sols calcaires et pour les plantes de terre acide (myrtillier, pomme de terre).'
     ],
     quand: 'Fin d’hiver, sur sol sec.' },
+  { id: 'biochar', nom: 'Biochar (charbon de bois végétal)', emoji: '⚫',
+    quoi: 'Charbon de bois très poreux qui améliore durablement le sol : il retient l’eau et les nutriments, héberge les micro-organismes et allège les sols lourds. C’est un amendement (il structure le sol) et non un engrais : il faut le « charger » avant emploi.',
+    comment: [
+      'Fabrication : brûler du bois non traité (branches, tailles de haie, sarments) en fosse conique ou four « Kon-Tiki » ; éteindre à l’eau quand les flammes disparaissent et que le bois est noir (voir « Biochar en fosse conique » dans Fabriquer).',
+      'Concasser en morceaux de 2 à 10 mm (sac en toile et maillet, sans respirer la poussière : masque).',
+      'CHARGER avant emploi : mélanger 1 volume de biochar pour 1 à 2 volumes de compost mûr, ou l’arroser de purin d’ortie/consoude dilué (10 %), d’urine diluée (1 pour 10) ou le laisser tremper dans de l’eau de compost 1 à 2 semaines. Un biochar non chargé « vole » l’azote du sol la première année.',
+      'Dose : 0,5 à 1 L/m² la première année, jusqu’à 2 L/m² au maximum (environ 5 % du volume de la terre sur 10 cm). Incorporer à la griffe dans les 5 à 10 cm de surface, ou mélanger au terreau des carrés surélevés (5 à 10 %).',
+      'Idéal en carré surélevé, sol sableux (retient l’eau) ou argileux (aère), serre et pots. Pour les arbres : 1 à 2 L par trou de plantation, mélangés à la terre.',
+      'Précautions : jamais de charbon de barbecue, de bois peint, traité ou aggloméré. Il est alcalin : éviter ou doser très peu près des plantes de terre acide (myrtillier, pomme de terre, rhododendron).'
+    ],
+    quand: 'Fin d’automne ou fin d’hiver, avant les plantations. Un seul apport tient des dizaines d’années : inutile de le renouveler chaque année.' },
   { id: 'corne', nom: 'Corne broyée, sang séché, farine de plumes', emoji: '🐂',
     quoi: 'Engrais organiques azotés à libération progressive.',
     comment: [
