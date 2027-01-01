@@ -6,6 +6,7 @@
   const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
   const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
   const find = id => FAB.find(f => f.id === id);
+  const norm = sc => { const m = Math.min(...sc.filter(i => !i.bg && i.s != null).map(i => i.s)); if (m > 0) sc.forEach(i => { if (!i.bg && i.s != null) i.s -= m; }); return sc; };
 
   FAB.push({ id: 'biochar-fosse', nom: 'Biochar en fosse conique (amender la terre)', emoji: '⚫', niveau: 'Moyen', duree: '2 h de feu + 1 à 2 semaines de chargement', cout: '0 à 20 €', schema: null,
     resume: 'Transformer des branches et tailles non traitées en charbon végétal (biochar) dans une fosse en cône : on brûle le bois par le haut, donc avec très peu de fumée, puis on éteint à l’eau. Chargé de compost, il améliore durablement la terre.',
@@ -22,8 +23,8 @@
   g.push(B(32, 32, 0, 56, 36, 8, 'brick', 2));
   g.push(B(24, 26, 8, 72, 8, 8, 'wood', 3), B(24, 46, 8, 72, 8, 8, 'wood', 3), B(24, 66, 8, 72, 8, 8, 'wood', 3));
   g.push(B(28, 36, 16, 64, 8, 8, 'wood', 3), B(28, 56, 16, 64, 8, 8, 'wood', 3));
-  g.push(B(160, 10, 0, 40, 30, 22, 'metal', 4), B(160, 60, 0, 40, 30, 14, 'straw', 5));
-  g.push(TG([60, 50, 26], 'A', 3), TG([60, 50, -2], 'B', 2), TG([180, 25, 26], 'C', 4), TG([180, 75, 18], 'D', 5));
+  g.push(B(160, 10, 0, 40, 30, 22, 'metal', 5), B(160, 60, 0, 40, 30, 14, 'straw', 6), AR([60, 50, 60], [60, 50, 30], 4), TG([60, 50, 68], 'eau', 4));
+  g.push(TG([60, 50, 26], 'A', 3), TG([60, 50, -2], 'B', 2), TG([180, 25, 26], 'C', 5), TG([180, 75, 18], 'D', 6));
   g.push(DM([0, -8, 0], [120, -8, 0], '≈ 80 cm', 1), AR([60, 50, 50], [60, 50, 30], 3));
   NOTICES['biochar-fosse'] = {
     duree: '2 h de feu, puis chargement 1 à 2 semaines', personnes: '1 à 2 personnes', niveau: 'Moyen',
@@ -39,7 +40,7 @@
       { titre: 'Sécher et concasser', texte: 'Laissez égoutter une nuit puis concassez en morceaux de 2 à 10 mm avec un maillet dans un sac solide. Portez le masque : la poussière de charbon est irritante.', pieces: ['C × 1'], verif: 'Les morceaux sont noirs, légers et sonores.' },
       { titre: 'Charger le biochar', texte: 'Mélangez-le avec 1 à 2 fois son volume de compost mûr D (ou arrosez de purin dilué) et laissez reposer 1 à 2 semaines à l’abri de la pluie.', pieces: ['D × 1'], attention: 'Sans chargement, le biochar absorbe l’azote du sol la première année.' },
       { titre: 'Épandre', texte: 'Étalez 0,5 à 1 L/m² et incorporez dans les 5 à 10 cm de surface (ou 5 à 10 % du terreau des carrés surélevés).', pieces: [], fin: 1 }],
-    scene: g, fin: 'Votre sol retient mieux l’eau et les nutriments, pour des dizaines d’années.'
+    scene: norm(g), fin: 'Votre sol retient mieux l’eau et les nutriments, pour des dizaines d’années.'
   };
   Schemas.biochar3d = () => Notice.scene(NOTICES['biochar-fosse'].scene, null, 340, 230, find('biochar-fosse').nom);
   FAB_SCHEMAS['biochar-fosse'] = [['Vue 3D', 'biochar3d']];

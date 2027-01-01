@@ -8588,8 +8588,8 @@ const Planning = (() => {
     const temp = tab ? tab.t : '18 à 22 °C', levee = tab ? Math.max(3, parseInt(String(tab.j).replace(/[^\d]/g, ''), 10) || 8) : 8;
     const nom = `${c.emoji} ${c.nom}`, lieu = b.nom;
     const push = (date, kind, k, title, detail) => { let d = date, d2 = detail; if (d < today) { d = today; d2 += ' (date idéale dépassée : faites-le dès que possible, ou achetez des plants)'; } out.push({ date: d, kind, key: `${p.id}|${k}`, title, detail: d2, fait: !!faits[`${p.id}|${k}`] }); return d; };
-    if (c.sa && c.sa.length) {
-      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
+    if (Planning.maison(c)) {
+      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${(c.sa && c.sa.length) ? '' : 'à faire germer vous-même (sinon acheter des plants) · '}${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
       push(Logic.addDays(sem, levee), 'germination', 'lev', `👀 Vérifier la levée : ${nom}`, `Mettre en pleine lumière, aérer, arroser en brumisant. Levée en ${tab ? tab.j : '5 à 10 jours'}.`);
       if (REPIQUE.test(c.id)) { const rep = Logic.addDays(sem, 21); if (rep < Logic.addDays(plant, -12)) push(rep, 'germination', 'rep', `🪴 Repiquer en godet : ${nom}`, 'Quand 2 vraies feuilles sont sorties : soulever à la cuillère, tenir par une feuille, enterrer jusqu’aux premières feuilles dans un godet de 8 à 10 cm.'); }
       push(Logic.addDays(plant, -10), 'germination', 'end', `🌤️ Endurcir (acclimater) : ${nom}`, 'Sortir les plants 2 h à l’ombre, allonger chaque jour jusqu’à laisser dehors la nuit : 7 à 10 jours avant la plantation.');
@@ -8627,13 +8627,21 @@ const Planning = (() => {
       mk(Logic.addDays(d, 14), 'l', `👀 Contrôler la levée : ${nom}`, 'Ressemer les zones nues ; garder le sol légèrement humide.');
       mk(f, 'f', `✂️ Faucher l’engrais vert : ${nom}`, e.fauche);
     }
+    /* semis et plantations des serres, haies et autres structures (dates idéales), à cocher comme les autres tâches */
+    if (Planning.previsionnel) Planning.previsionnel(g).filter(r => r.mod).forEach(r => {
+      if (r.date < d0 || r.date > to) return; const key = `prev|${r.mod}|${r.c.id}|${r.kind}`;
+      const T = { abri: ['germination', '🌱 Semer sous abri'], place: ['semis', '🌾 Semer en place'], plant: ['plantation', '🪴 Planter'] }[r.kind];
+      out.push({ date: r.date < today && r.kind !== 'plant' ? today : r.date, kind: T[0], key, title: `${T[1]} : ${r.c.emoji} ${r.c.nom}`, detail: `${r.lieu} · ${r.n} plant${r.n > 1 ? 's' : ''}${r.graines ? ' · ≈ ' + r.graines + ' graines' : ''}${r.kind === 'abri' && !(r.c.sa || []).length ? ' · à faire germer vous-même' : ''}`, fait: !!faits[key] });
+    });
     (g.setup || []).filter(t => /Mettre en culture/.test(t.titre)).forEach((t, i) => {
       const k = `${t.key}|sem`, d = Logic.addDays(Logic.parseYmd(t.date), -21);
       out.push({ date: d < today ? today : d, kind: 'germination', key: k, title: '🧊 Semer en cubes de laine de roche ou de coco', detail: `Pour ${t.titre.replace('Mettre en culture : ', '')} : ${t.detail}. Repiquer dans les paniers quand les racines sortent du cube.`, fait: !!faits[k] });
     });
     return out.sort((a, z) => a.date - z.date);
   }
-  return { setup, items, avant, moisAnnee };
+  /** Plante qu'on peut faire germer soi-même avant la plantation (semis sous abri) */
+  const maison = c => !!c && c.id !== 'pomme-de-terre' && c.id !== 'patate-douce' && c.cat !== 'fruit' && !(typeof isFruit === 'function' && isFruit(c)) && (((c.sa || []).length > 0) || ((c.st || []).length > 0));
+  return { setup, items, avant, moisAnnee, maison };
 })();
 
 Object.assign(Views, {
@@ -9527,15 +9535,15 @@ Object.assign(Planning, {
     const rows = [];
     const nbOf = (b, p) => { try { const lay = Layout.compute(b, Layout.yearOf(p) || Layout.getYear()); const sg = lay.segs.concat(lay.bords).find(x => x.p.id === p.id); return sg ? sg.count : 0; } catch (e) { return 0; } };
     const seeds = (kind, n, p) => !n ? 0 : kind === 'abri' ? Math.ceil(n * 1.3) : (p && p.dispo === 'volee' ? n : Math.ceil(n * 2));
-    const add = (date, kind, c, lieu, n, p, plantDate) => {
+    const add = (date, kind, c, lieu, n, p, plantDate, mod) => {
       const j = Logic.joursRecolte(c, kind === 'place' ? 'semis' : 'plantation');
-      rows.push({ date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
+      rows.push({ mod, date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
     };
     for (const b of g.planches || []) for (const p of b.cultures || []) {
       const c = Logic.byId(p.cropId); if (!c || !p.date) continue;
       const d = Logic.parseYmd(p.date), n = nbOf(b, p);
       if (p.mode === 'semis') { add(d, 'place', c, b.nom, n, p); continue; }
-      if (c.sa && c.sa.length && c.id !== 'pomme-de-terre' && c.id !== 'patate-douce') add(Logic.addDays(d, -7 * (SEM_AVANT[c.id] || 6)), 'abri', c, b.nom, n, p, d);
+      if (Planning.maison(c)) add(Logic.addDays(d, -7 * (SEM_AVANT[c.id] || 6)), 'abri', c, b.nom, n, p, d);
       add(d, 'plant', c, b.nom, n, p, d);
     }
     /* plantes des serres, haies et autres structures : dates idéales à partir du mois de départ */
@@ -9545,9 +9553,9 @@ Object.assign(Planning, {
       const c = Logic.byId(pl.cropId); if (!c || c.cat === 'fruit' || (typeof isFruit === 'function' && isFruit(c))) continue;
       const n = pl.n || 1;
       const da = nextMonth(c.sa), ds = nextMonth(c.st), dp = nextMonth(c.pl);
-      if (da && (dp || !ds)) { const plantD = dp || Logic.addDays(da, 7 * (SEM_AVANT[c.id] || 6)); add(da, 'abri', c, mo.nom, n, null, plantD); add(plantD, 'plant', c, mo.nom, n, null, plantD); }
-      else if (ds) add(ds, 'place', c, mo.nom, n, null);
-      else if (dp) add(dp, 'plant', c, mo.nom, n, null, dp);
+      if (da && (dp || !ds)) { const plantD = dp || Logic.addDays(da, 7 * (SEM_AVANT[c.id] || 6)); add(da, 'abri', c, mo.nom, n, null, plantD, mo.id); add(plantD, 'plant', c, mo.nom, n, null, plantD, mo.id); }
+      else if (ds) add(ds, 'place', c, mo.nom, n, null, null, mo.id);
+      else if (dp) add(dp, 'plant', c, mo.nom, n, null, dp, mo.id);
     }
     return rows.sort((a, z) => a.date - z.date);
   },
@@ -9571,12 +9579,18 @@ Object.assign(Views, {
     for (const r of rows) {
       const k = `${r.date.getFullYear()}-${r.date.getMonth()}`;
       if (k !== cur) { if (cur) h += '</tbody></table>'; cur = k; h += `<h2>${esc(MOIS_NOMS[r.date.getMonth()])} ${r.date.getFullYear()}</h2><table class="plrv"><tbody>`; }
-      const det = [r.n ? `${r.n} plant${r.n > 1 ? 's' : ''}` : '', r.graines ? `≈ ${r.graines} graines` : '', r.plantation ? `planté vers le ${fm(r.plantation)}` : '', r.recolte ? `1re récolte ≈ ${fm(r.recolte)}/${r.recolte.getFullYear()}` : ''].filter(Boolean).join(' · ');
+      const det = [r.n ? `${r.n} plant${r.n > 1 ? 's' : ''}` : '', r.graines ? `≈ ${r.graines} graines` : '', r.kind === 'abri' && !(r.c.sa || []).length ? 'à faire germer vous-même' : '', r.plantation ? `planté vers le ${fm(r.plantation)}` : '', r.recolte ? `1re récolte ≈ ${fm(r.recolte)}/${r.recolte.getFullYear()}` : ''].filter(Boolean).join(' · ');
       h += `<tr><td class="d">${fm(r.date)}</td><td>${esc(LAB[r.kind])} : ${r.c.emoji} <b>${esc(r.c.nom)}</b></td><td class="l">${esc(r.lieu)}</td><td class="small">${esc(det)}</td></tr>`;
     }
     h += '</tbody></table>';
     const ach = Planning.grainesAchat(rows);
-    if (ach.length) h += `<h2>🛒 Graines à prévoir</h2><table class="plrv"><tbody>${ach.map(o => `<tr><td>${o.c.emoji} <b>${esc(o.c.nom)}</b></td><td>≈ ${o.n} graines</td><td class="small">${esc([...o.lieux].join(', '))}</td></tr>`).join('')}</tbody></table><p class="small muted">Prévoyez un sachet de plus pour les resemis. Les graines gardées de l’an dernier se testent avant : 10 graines sur du coton humide.</p>`;
+    if (ach.length) {
+      const have = Store.get().settings.graines || {}, aCom = ach.filter(o => !have[o.c.id]);
+      h += `<h2>🛒 Graines à prévoir</h2><p class="small muted">Cochez les graines que vous avez déjà : le reste forme votre liste de courses.</p>` + (forPrint ? '' : `<p><b>${aCom.length}</b> variété${aCom.length > 1 ? 's' : ''} à commander sur ${ach.length}.</p>`) +
+        `<table class="plrv"><tbody>${ach.map(o => `<tr><td>${forPrint ? (have[o.c.id] ? '☑' : '☐') : `<input type="checkbox" data-act="graine-toggle" data-id="${esc(o.c.id)}" ${have[o.c.id] ? 'checked' : ''} aria-label="J’ai déjà ces graines">`}</td><td>${o.c.emoji} <b>${esc(o.c.nom)}</b></td><td>≈ ${o.n} graines</td><td class="small">${have[o.c.id] ? '<b style="color:#2e7d32">✔ j’en ai</b>' : '<b style="color:#c62828">à commander</b>'} · ${esc([...o.lieux].join(', '))}</td></tr>`).join('')}</tbody></table>` +
+        (aCom.length ? `<h3>🧾 À commander</h3><p class="small">${aCom.map(o => `${o.c.emoji} ${esc(o.c.nom)} (≈ ${o.n})`).join(' · ')}</p>` : '<p class="small">✔ Vous avez toutes les graines nécessaires.</p>') +
+        `<p class="small muted">Prévoyez un sachet de plus pour les resemis. Les graines gardées d’une année sur l’autre se testent : 10 graines sur du coton humide.</p>`;
+    }
     return h;
   },
   printPrevisionnel(gid) {
@@ -9589,7 +9603,7 @@ Object.assign(Views, {
 (() => {
   const old = Views.planningSheet;
   Views.planningSheet = function (gid) {
-    const h = old.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
+    Planning.gid = gid; const h = old.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
     const tab = Planning.tab, e = esc(gid);
     const tabs = `<div class="btn-row"><button class="btn ${tab === 'taches' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="taches">📋 Tâches</button><button class="btn ${tab === 'semis' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="semis">🌱 Semis prévus</button></div>`;
     if (tab !== 'semis') return h.replace('<h1>', tabs + '<h1>');
@@ -10177,7 +10191,7 @@ GTYPES.serres = { crops: ['tomate', 'poivron', 'aubergine', 'concombre', 'basili
     const specs = cotes.map(c => typeof c === 'string' ? { cote: c, ids, rangs: 1 } : c), bb = Shape.bbox(Shape.poly(g)), out = [];
     for (const sp of specs) for (let r = 1; r <= Math.max(1, Math.min(3, sp.rangs || 1)); r++) {
       const L = Math.round(((sp.cote === 'N' || sp.cote === 'S') ? bb.x1 - bb.x0 : bb.y1 - bb.y0) * 10) / 10;
-      out.push({ id: Store.uid(), mod: 'haie', nom: 'Haie fruitière ' + COTES[sp.cote].toLowerCase() + (sp.rangs > 1 ? ' (rang ' + r + ')' : ''), cote: sp.cote, largeur: 1.0, longueur: L, plants: [], note: '', _ids: sp.ids.slice(r - 1).concat(sp.ids.slice(0, r - 1)) });
+      out.push({ id: Store.uid(), mod: 'haie', nom: 'Haie fruitière ' + COTES[sp.cote].toLowerCase() + (sp.rangs > 1 ? ' (rang ' + r + ')' : ''), cote: sp.cote, largeur: 1.0, longueur: L, plants: [], note: '', fleurs: (sp.fleurs || []).slice(), _ids: sp.ids.slice(r - 1).concat(sp.ids.slice(0, r - 1)) });
     }
     Shape.place(Object.assign(g, { modules: (g.modules || []).concat(out) }));
     for (const m of out) { m.plants = Hydro.fillHedge(m._ids, m.longueur); m.capOver = Hydro.places(m); delete m._ids; }
@@ -10202,6 +10216,633 @@ GTYPES.serres = { crops: ['tomate', 'poivron', 'aubergine', 'concombre', 'basili
   Views.vergerTab = function (g) {
     const h = oldV.call(this, g);
     return h.replace('<button class="btn small" data-act="verger-struct"', `<button class="btn small" data-act="hedge-new" data-gid="${esc(g.id)}">🌿 Haie en limite du potager</button><button class="btn small" data-act="verger-struct"`);
+  };
+})();
+
+</script>
+  <script>
+/* Haies fruitières : schéma réel (espèces choisies, distances entre plants, fleurs bénéfiques au pied), guide de culture
+   et de taille, et rappels (taille, récolte, paillage, semis des fleurs) pour les haies, vergers et palissages. */
+(() => {
+  const ESPH = { framboisier: 0.5, cassissier: 1.2, groseillier: 1.0, myrtillier: 1.0, noisetier: 3, pommier: 1.5, poirier: 1.5, prunier: 2, vigne: 1.2, cerisier: 3, figuier: 3, kiwi: 3, pecher: 3, abricotier: 3 };
+  const FLEURS_BENEF = ['souci', 'capucine', 'bourrache', 'consoude', 'lavande', 'oeillet-inde', 'achillee', 'alysse', 'cosmos'];
+  const FLEURS_DEF = ['souci', 'capucine', 'lavande'];
+  const nm = c => c.nom.split(' (')[0];
+  const vr = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const fleurList = () => FLEURS_BENEF.map(id => Logic.byId(id)).filter(Boolean);
+  Hydro.FLEURS_BENEF = fleurList; Hydro.FLEURS_DEF = FLEURS_DEF;
+  const espOf = id => ESPH[id] || ((Logic.byId(id) || {}).d) || 1.5;
+  const espFleur = id => { const sp = (typeof IMPL !== 'undefined' && IMPL[id]) || null; return sp && sp.p ? sp.p / 100 : 0.3; };
+  const FLEUR_TXT = { souci: 'attire les syrphes et les coccinelles (contre les pucerons)', capucine: 'piège à pucerons : ils s’installent sur elle plutôt que sur la haie', bourrache: 'attire les abeilles, fleurit longtemps', consoude: 'engrais vert : faucher 3 à 4 fois par an et pailler au pied', lavande: 'attire les pollinisateurs, éloigne certains ravageurs', 'oeillet-inde': 'éloigne les nématodes, attire les syrphes', achillee: 'attire les auxiliaires, améliore le sol', alysse: 'couvre le sol, attire les syrphes', cosmos: 'attire les pollinisateurs jusqu’aux gelées' };
+
+  /** Suite d'espèces le long de la haie (alternées), d'après les plants enregistrés. */
+  Hydro.haieSeq = function (m) {
+    const left = (m.plants || []).map(p => ({ id: p.cropId, n: p.n })).filter(p => p.n > 0), seq = [];
+    while (left.some(p => p.n > 0)) for (const p of left) if (p.n > 0) { seq.push(p.id); p.n--; }
+    return seq;
+  };
+
+  /** Vue de dessus de la haie : plants à leur vraie distance, fleurs bénéfiques, cotes. */
+  Schemas.haieReelle = function (m) {
+    m = m || { nom: 'Haie (exemple)', longueur: 7, largeur: 1, plants: [{ cropId: 'framboisier', n: 6 }, { cropId: 'cassissier', n: 3 }], fleurs: ['souci', 'lavande'] };
+    const seq = Hydro.haieSeq(m), L = Math.max(1, Number(m.longueur) || 10);
+    if (!seq.length) return '<p class="muted small">Aucun plant dans cette haie : ajoutez des espèces avec ✏️ pour voir le schéma.</p>';
+    const W = 340, x0 = 36, x1 = 326, Ls = Math.min(L, 7), k = (x1 - x0) / Ls, yR = 62;
+    let s = `<svg viewBox="0 0 ${W} 178" class="plan" role="img" aria-label="Haie vue de dessus : ${esc(seq.map(id => (Logic.byId(id) || {}).nom).filter(Boolean).slice(0, 4).join(', '))}"><rect x="0" y="0" width="${W}" height="178" rx="6" fill="#e8f5e9"/>`;
+    s += `<rect x="${x0}" y="${yR - 22}" width="${x1 - x0}" height="44" fill="#d7b98c" fill-opacity=".45"/><line x1="${x0}" y1="${yR}" x2="${x1}" y2="${yR}" stroke="#6d4c41" stroke-dasharray="4 3"/>`;
+    /* plants */
+    let pos = 0; const drawn = [];
+    for (let i = 0; i < seq.length; i++) {
+      const id = seq[i], e = espOf(id), c = Logic.byId(id); if (!c) continue;
+      const cx = pos + e / 2; if (cx > Ls + 0.01) break;
+      const w = Math.max(0.3, Math.min(e, c.l || e)), r = Math.max(7, Math.min(20, w * k / 2));
+      s += `<circle cx="${(x0 + cx * k).toFixed(1)}" cy="${yR}" r="${r.toFixed(1)}" fill="#81c784" fill-opacity=".75" stroke="#2e7d32" stroke-width="1.2"/><text x="${(x0 + cx * k).toFixed(1)}" y="${yR + 4}" font-size="${Math.max(9, Math.min(16, r * 1.1)).toFixed(0)}" text-anchor="middle">${c.emoji}</text>`;
+      drawn.push({ id, cx });
+      pos += e;
+    }
+    /* cotes entre plants (distance entre centres) */
+    for (let i = 0; i + 1 < drawn.length; i++) {
+      const a = drawn[i], b = drawn[i + 1], d = (b.cx - a.cx), xa = x0 + a.cx * k, xb = x0 + b.cx * k;
+      if ((xb - xa) < 24) continue;
+      s += `<line x1="${xa.toFixed(1)}" y1="${yR + 27}" x2="${xb.toFixed(1)}" y2="${yR + 27}" stroke="#c62828" stroke-width="1"/><text x="${((xa + xb) / 2).toFixed(1)}" y="${yR + 38}" font-size="8.5" text-anchor="middle" fill="#c62828">${vr(d)} m</text>`;
+    }
+    /* fleurs bénéfiques : ligne à 40 cm de la haie, côté soleil */
+    const fl = (m.fleurs || []).map(id => Logic.byId(id)).filter(Boolean);
+    if (fl.length) {
+      const yF = yR - 34; let fx = 0.15, j = 0;
+      while (fx < Ls) { const c = fl[j % fl.length], e = espFleur(c.id); s += `<circle cx="${(x0 + fx * k).toFixed(1)}" cy="${yF}" r="${Math.max(3.5, Math.min(7, e * k * 0.32)).toFixed(1)}" fill="${['#ffb74d', '#f06292', '#ba68c8', '#ffd54f', '#4dd0e1'][j % fl.length % 5]}" stroke="#555" stroke-width=".6"/>`; fx += e; j++; }
+      s += `<line x1="${x0 - 6}" y1="${yF}" x2="${x0 - 6}" y2="${yR}" stroke="#1565c0"/><text x="${x0 - 9}" y="${((yF + yR) / 2 + 3).toFixed(0)}" font-size="8.5" fill="#1565c0" text-anchor="end">40 cm</text>`;
+    }
+    s += `<text x="${x0}" y="14" font-size="9.5" fill="#333" font-weight="700">${esc(m.nom)} : ${vr(L)} m${L > Ls ? ` (vue de ${vr(Ls)} m)` : ''}</text>`;
+    s += `<text x="${x0}" y="${yR + 56}" font-size="8.5" fill="#555">Largeur de la haie : ${vr(m.largeur || 1)} m · rang de plantation en pointillés</text>`;
+    const esp = [...new Set(seq)].map(id => { const c = Logic.byId(id); return c ? `${c.emoji} ${nm(c)} tous les ${vr(espOf(id))} m` : ''; }).filter(Boolean);
+    esp.slice(0, 4).forEach((t, i) => { s += `<text x="${x0}" y="${yR + 70 + i * 11}" font-size="8.5" fill="#333">${esc(t)}</text>`; });
+    if (fl.length) s += `<text x="${W - 8}" y="${yR + 70}" font-size="8.5" fill="#6a1b9a" text-anchor="end">🌸 ${esc(fl.map(nm).join(', ').slice(0, 36))}</text><text x="${W - 8}" y="${yR + 81}" font-size="8" fill="#6a1b9a" text-anchor="end">au pied, côté soleil</text>`;
+    return s + '</svg>';
+  };
+
+  /** Guide de culture et de taille d'une haie. */
+  Views.haieGuide = function (m) {
+    const ids = [...new Set((m.plants || []).map(p => p.cropId))], fr = ids.map(id => FRUITS.find(f => f.id === id)).filter(Boolean);
+    const mois = a => (a || []).map(x => MOIS_NOMS[x - 1].slice(0, 4)).join(', ') || '—';
+    let h = '<details><summary>📖 Guide de culture et de taille de cette haie</summary>';
+    h += `<p class="small"><b>Plantation</b> : novembre à mars, hors gel. Ouvrez un trou de 40 cm, praliner les racines (terre + eau + un peu de compost), ne pas enterrer le point de greffe, arroser copieusement, pailler de 10 cm. Respectez les distances du schéma : trop serrés, les plants se font de l’ombre et attrapent des maladies.</p>`;
+    h += `<p class="small"><b>Années 1 à 3 (formation)</b> : raccourcir de moitié les tiges à la plantation, puis conserver 3 à 5 charpentières bien réparties. Ne laissez fructifier que modérément la 1re année.</p><p class="small"><b>Chaque année</b> : compost mûr en novembre, paillage en mars et en octobre, arrosage en cas de sécheresse (surtout les 2 premiers étés), taille à la bonne période (ci-dessous), contrôle des pucerons au printemps.</p>`;
+    if (fr.length) h += '<p class="small"><b>Espèce par espèce</b></p>' + fr.map(f => `<div class="card"><b>${f.emoji} ${esc(f.nom)}</b> · plants tous les ${vr(espOf(f.id))} m (${esc(f.dist)})
+      <ul class="tip-list small"><li>Plantation : ${mois(f.pl)} · Taille : <b>${mois(f.ta)}</b> · Récolte : ${mois(f.re)}</li><li>✂️ ${esc(f.taille)}</li><li>${esc(f.poll || '')}</li><li>💡 ${esc(f.conseil)}</li></ul><button class="btn small" data-act="fiche" data-id="${esc(f.id)}">Voir la fiche complète</button></div>`).join('');
+    const fl = (m.fleurs || []).map(id => Logic.byId(id)).filter(Boolean);
+    h += `<p class="small"><b>🌸 Fleurs bénéfiques au pied</b> : plantées à 40 cm du rang, côté soleil. ${fl.length ? '' : 'Aucune choisie : ajoutez-en avec ✏️ (souci, capucine, lavande…).'}</p>`;
+    if (fl.length) h += '<ul class="tip-list small">' + fl.map(c => `<li>${c.emoji} <b>${esc(nm(c))}</b> : ${esc(FLEUR_TXT[c.id] || 'attire les auxiliaires')} · un plant tous les ${Math.round(espFleur(c.id) * 100)} cm · semis ${mois((c.sa || []).length ? c.sa : c.st)}</li>`).join('') + '</ul>';
+    return h + '</details>';
+  };
+
+  /* Carte du module : schéma réel + guide pour les haies */
+  const oldCard = Views.moduleCard;
+  Views.moduleCard = function (g, m) {
+    const h = oldCard.call(this, g, m); if (m.mod !== 'haie') return h;
+    const fig = `<figure class="schema">${Schemas.haieReelle(m)}<figcaption>Vue de dessus : plants à leur distance réelle, fleurs bénéfiques au pied.</figcaption></figure>`;
+    const i = h.indexOf('<figure class="schema">'), j = h.indexOf('</figure>', i);
+    if (i < 0 || j < 0) return h;
+    const k = h.indexOf('<details>', j);
+    return h.slice(0, i) + fig + h.slice(j + 9, k < 0 ? undefined : k) + Views.haieGuide(m) + (k < 0 ? '' : h.slice(k));
+  };
+
+  /* Formulaire de la haie : fleurs bénéfiques */
+  const fleursBlock = (sel, nom) => `<label>🌸 Fleurs bénéfiques au pied de la haie</label><div class="pick-grid">${fleurList().map(c => `<label class="pick"><input type="checkbox" name="${nom}" value="${esc(c.id)}" ${sel.includes(c.id) ? 'checked' : ''}> ${c.emoji} ${esc(nm(c))}</label>`).join('')}</div><p class="small muted">Plantées à 40 cm du rang : elles attirent les auxiliaires qui mangent les pucerons.</p>`;
+  Hydro.fleursBlock = fleursBlock;
+  const oldForm = Views.moduleForm;
+  Views.moduleForm = function (gid, mid) {
+    const h = oldForm.call(this, gid, mid); const g = Store.get().jardins.find(x => x.id === gid), m = g && (g.modules || []).find(x => x.id === mid);
+    if (!m || m.mod !== 'haie') return h;
+    return h.replace('<label>Note</label>', fleursBlock(m.fleurs || [], 'fleur') + '<label>Note</label>');
+  };
+  const oldHF = Views.hedgeForm;
+  Views.hedgeForm = function (gid) {
+    const h = oldHF.call(this, gid);
+    return h.replace('<div class="btn-row"><button class="btn primary" type="submit">Placer les haies</button>', fleursBlock(FLEURS_DEF, 'fleur') + '<div class="btn-row"><button class="btn primary" type="submit">Placer les haies</button>');
+  };
+
+  /* Rappels : taille, récolte, paillage, semis des fleurs — haies, vergers et palissages */
+  const oldT = Logic.tachesJardin;
+  Logic.tachesJardin = function (state, from, to, includeDone) {
+    const res = oldT.call(this, state, from, to, includeDone);
+    const faits = state.faits || {};
+    for (const g of state.jardins || []) for (const m of g.modules || []) {
+      if (!['haie', 'verger', 'treille'].includes(m.mod)) continue;
+      const ids = [...new Set((m.plants || []).filter(p => p.n > 0).map(p => p.cropId))];
+      const add = (date, key, title, detail) => { if (date < from || date > to) return; const k = `mod|${m.id}|${key}`, fait = !!faits[k]; if (includeDone || !fait) res.push({ date, kind: 'verger', key: k, title, detail, jardin: g.nom, planche: m.nom, fait }); };
+      for (let d = new Date(from.getFullYear(), from.getMonth(), 1, 12); d <= to; d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12)) {
+        const mo = d.getMonth() + 1, y = d.getFullYear();
+        for (const id of ids) { const f = FRUITS.find(x => x.id === id); if (!f) continue;
+          for (const day of [1, 15]) { const dt = new Date(y, mo - 1, day, 12), tag = `${y}-${mo}-${day}`;
+            if ((f.ta || []).includes(mo)) add(dt, `${id}|ta${tag}`, `✂️ Tailler : ${f.emoji} ${f.nom}`, `${m.nom} · ${f.taille}`);
+            if ((f.re || []).includes(mo) && day === 15) add(dt, `${id}|re${tag}`, `${f.emoji} Récolter : ${f.nom}`, `${m.nom} · cueillir à maturité, ramasser les fruits tombés.`); } }
+        if (m.mod === 'haie' && ids.length) {
+          if (mo === 3 || mo === 10) add(new Date(y, mo - 1, 5, 12), `paillage${y}-${mo}`, '🍂 Pailler la haie', `${m.nom} · 5 à 10 cm de paille ou de BRF au pied, à 5 cm des tiges.`);
+          if (mo === 11) add(new Date(y, 10, 10, 12), `compost${y}`, '🪱 Compost au pied de la haie', `${m.nom} · 2 à 3 L de compost mûr par mètre, puis pailler. C’est aussi le bon moment pour planter ou compléter.`);
+          if (mo === 5) add(new Date(y, 4, 10, 12), `puce${y}`, '🐞 Contrôler les pucerons', `${m.nom} · regarder les jeunes pousses ; laisser agir coccinelles et syrphes attirés par les fleurs, sinon savon noir dilué à 5 %.`);
+          for (const fid of m.fleurs || []) { const c = Logic.byId(fid); if (!c) continue; const sm = (c.sa || []).length ? c.sa : (c.st || []); if (sm.includes(mo)) add(new Date(y, mo - 1, 3, 12), `fl|${fid}|${y}-${mo}`, `🌸 Semer : ${c.emoji} ${nm(c)}`, `${m.nom} · fleur bénéfique au pied de la haie, à 40 cm du rang, un plant tous les ${Math.round(espFleur(fid) * 100)} cm.`); }
+        }
+      }
+    }
+    res.sort((a, b) => a.date - b.date); return res;
+  };
+})();
+
+</script>
+  <script>
+/* Schémas de taille détaillés par plante (verger, petits fruits, vigne, fraisier) :
+   chaque schéma montre ce qu'on GARDE (brun), ce qu'on COUPE (rouge pointillé avec repère ✂), les pousses neuves (vert). */
+(() => {
+  const COL = { k: '#7b5a3c', c: '#d32f2f', n: '#43a047', o: '#455a64', g: '#9e9e9e' };
+  const ln = (x1, y1, x2, y2, w, st) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COL[st || 'k']}" stroke-width="${w || 3}" stroke-linecap="round"${st === 'c' ? ' stroke-dasharray="5 3"' : ''}${st === 'g' ? ' stroke-dasharray="2 3" opacity=".7"' : ''}/>`;
+  const cut = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a || 0})"><line x1="-8" y1="0" x2="8" y2="0" stroke="#d32f2f" stroke-width="2"/><circle cx="0" cy="0" r="2.6" fill="#fff" stroke="#d32f2f" stroke-width="1.4"/></g>`;
+  const tx = (x, y, t, o) => `<text x="${x}" y="${y}" font-size="${(o && o.s) || 9}" fill="${(o && o.c) || '#333'}" text-anchor="${(o && o.a) || 'start'}"${o && o.b ? ' font-weight="700"' : ''}>${t}</text>`;
+  const bud = (x, y, st) => `<circle cx="${x}" cy="${y}" r="2.2" fill="${st === 'f' ? '#ec407a' : '#8bc34a'}" stroke="#555" stroke-width=".5"/>`;
+  const sol = (y0) => { const y = y0 || 175; return `<rect x="0" y="${y}" width="300" height="15" fill="#a1887f" fill-opacity=".55"/><line x1="0" y1="${y}" x2="300" y2="${y}" stroke="#5d4037" stroke-width="1.2"/>`; };
+  const leg = () => `<g font-size="8.5">${ln(8, 10, 24, 10, 3, 'k')}${tx(28, 13, 'on garde')}${ln(78, 10, 94, 10, 3, 'c')}${tx(98, 13, 'on coupe', { c: '#d32f2f' })}${ln(148, 10, 164, 10, 3, 'n')}${tx(168, 13, 'pousse neuve', { c: '#2e7d32' })}${ln(230, 10, 246, 10, 3, 'o')}${tx(250, 13, 'vieux bois')}</g>`;
+  const wrap = body => `<svg viewBox="0 0 300 190" class="plan light" role="img" aria-label="Schéma de taille"><rect width="300" height="190" fill="#fafaf5"/>${leg()}${body}</svg>`;
+  const P = (titre, texte, body) => ({ titre, texte, svg: wrap(body) });
+
+  /* ---------- 1. Règles de coupe (toutes espèces) ---------- */
+  const twig = (ox, oy, good, label, ok, note) => `<g transform="translate(${ox} ${oy})">${ln(0, 60, 60, 20, 4, 'k')}${bud(42, 32 + 0, 'l')}${good}${tx(0, 78, (ok ? '✔ ' : '✘ ') + label, { c: ok ? '#2e7d32' : '#d32f2f', b: 1, s: 9 })}${tx(0, 88, note, { s: 8, c: '#555' })}</g>`;
+  const coupes = P('Comment bien couper', 'Coupez net, à 5 mm au-dessus d’un bourgeon tourné vers l’extérieur, en biseau incliné à l’opposé du bourgeon : l’eau s’écoule et la cicatrisation est rapide. Sécateur propre et bien affûté (désinfecté à l’alcool entre deux arbres malades). Au-delà de 3 cm de diamètre, scie et badigeon cicatrisant.',
+    twig(10, 22, ln(47, 14, 58, 26, 2, 'c') + cut(52, 20, 40) + `<line x1="50" y1="22" x2="50" y2="22" />` + ln(52, 20, 72, 9, 4, 'c'), 'Bonne coupe', 1, '5 mm au-dessus, en biseau') +
+    twig(160, 22, ln(60, 20, 90, 0, 4, 'c') + cut(60, 20, 40), 'Trop haut', 0, 'chicot : il sèche et pourrit') +
+    twig(10, 100, cut(42, 32, 40) + ln(42, 32, 64, 18, 4, 'c'), 'Trop près', 0, 'le bourgeon est abîmé') +
+    twig(160, 100, cut(52, 20, -40) + ln(52, 20, 72, 6, 4, 'c'), 'Mauvaise pente', 0, 'l’eau stagne sur le bourgeon'));
+
+  /* ---------- 2. Gobelet (pêcher, abricotier, prunier, agrumes, figuier) ---------- */
+  const gob = n => [
+    P('1. Plantation : recéper à 60 cm', 'À la plantation (novembre à mars), coupez la tige (le « fouet ») à environ 60 cm du sol, juste au-dessus d’un bourgeon. Cela force la formation de 3 à 5 branches latérales bien placées.',
+      sol() + ln(150, 175, 150, 115, 5) + ln(150, 115, 150, 50, 3, 'c') + cut(150, 115) + bud(143, 135) + bud(157, 148) + bud(144, 160) + bud(152, 124) + ln(110, 175, 110, 115, 1, 'g') + tx(114, 145, '60 cm', { s: 9, c: '#1565c0' }) + tx(168, 113, 'couper 5 mm au-dessus', { s: 9, c: '#d32f2f' }) + tx(168, 124, 'd’un bourgeon', { s: 9, c: '#d32f2f' })),
+    P('2. Fin de la 1re année : choisir 3 charpentières', 'Gardez 3 branches espacées autour du tronc, à angle ouvert (45°), et supprimez les autres ainsi que les pousses verticales du centre : le centre doit rester vide pour laisser passer la lumière.',
+      sol() + ln(150, 175, 150, 115, 5) + ln(150, 115, 95, 62, 4) + ln(150, 115, 205, 62, 4) + ln(150, 115, 138, 68, 3.5) + ln(150, 115, 160, 52, 3, 'c') + ln(150, 120, 172, 75, 3, 'c') + cut(158, 64, 0) + tx(60, 55, 'garder 3 branches', { b: 1, c: '#5d4037' }) + tx(185, 45, 'centre vide : couper', { c: '#d32f2f' }) + tx(190, 100, 'pousses trop', { c: '#d32f2f', s: 8.5 }) + tx(190, 110, 'verticales', { c: '#d32f2f', s: 8.5 })),
+    P('3. Hivers 2 et 3 : raccourcir d’un tiers', 'Chaque hiver, raccourcissez d’un tiers les jeunes prolongements des 3 charpentières, au-dessus d’un bourgeon tourné vers l’extérieur. Gardez 2 branches secondaires par charpentière, plus basses que le prolongement.',
+      sol() + ln(150, 175, 150, 115, 5) + ln(150, 115, 80, 55, 4) + ln(80, 55, 55, 22, 3, 'c') + cut(68, 40, 55) + ln(150, 115, 220, 55, 4) + ln(220, 55, 245, 22, 3, 'c') + cut(232, 40, -55) + ln(150, 115, 140, 60, 3.5) + ln(140, 60, 135, 30, 3, 'c') + cut(138, 45) + ln(112, 85, 96, 100, 2.5, 'n') + ln(190, 85, 206, 100, 2.5, 'n') + tx(40, 16 + 20, 'couper le tiers', { c: '#d32f2f', s: 8.5 }) + tx(42, 90, 'branche secondaire', { s: 8.5 }) + tx(170, 160, 'forme en vase ouvert', { s: 9, b: 1, c: '#5d4037' })),
+    P(`4. Arbre adulte : aérer chaque ${n === 'ete' ? 'été (après la récolte)' : 'année'}`, `Supprimez : les gourmands (tiges verticales très vigoureuses), les branches qui se croisent, celles qui poussent vers l’intérieur et le bois mort. Gardez le vase ouvert pour que le soleil mûrisse les fruits. ${n === 'ete' ? 'Taillez uniquement en été, après la récolte : en hiver les plaies s’infectent (gommose, chancre).' : 'Évitez de tailler plus du quart du volume en une fois.'}`,
+      sol() + ln(150, 175, 150, 120, 6) + ln(150, 120, 90, 70, 5) + ln(150, 120, 210, 70, 5) + ln(150, 120, 150, 75, 4.5) + ln(90, 70, 60, 35, 3.5) + ln(90, 70, 105, 35, 3) + ln(210, 70, 240, 35, 3.5) + ln(210, 70, 195, 35, 3) + ln(150, 75, 130, 40, 3) + ln(150, 75, 172, 40, 3) +
+      ln(150, 100, 150, 30, 3, 'c') + cut(150, 60) + ln(85, 75, 130, 45, 2.5, 'c') + ln(215, 90, 180, 60, 2.5, 'c') + ln(60, 35, 40, 20, 2.5, 'o') + cut(50, 28, 50) + tx(158, 26, 'gourmand', { c: '#d32f2f', s: 8.5 }) + tx(32, 62, 'croisée', { c: '#d32f2f', s: 8.5 }) + tx(220, 104, 'vers l’intérieur', { c: '#d32f2f', s: 8.5 }) + tx(8, 34, 'bois mort', { s: 8.5 }) + bud(242, 30, 'f') + bud(104, 30, 'f') + bud(60, 30, 'f'))];
+
+  /* ---------- 3. Axe / pyramide (pommier, poirier, cerisier, noyer) ---------- */
+  const axe = (n) => [
+    P('1. Plantation : couper la flèche', 'À la plantation, coupez la tige à 1,2 m (demi-tige) ou 80 cm (basse-tige), au-dessus d’un bourgeon. Les bourgeons situés en dessous donneront les futures branches.',
+      sol() + ln(150, 175, 150, 100, 5) + ln(150, 100, 150, 40, 3, 'c') + cut(150, 100) + bud(144, 112) + bud(156, 122) + bud(144, 132) + bud(156, 142) + tx(165, 98, 'couper ici', { c: '#d32f2f', b: 1 }) + ln(100, 175, 100, 100, 1, 'g') + tx(60, 140, '1,2 m', { c: '#1565c0' }) + tx(60, 151, '(demi-tige)', { c: '#1565c0', s: 8.5 })),
+    P('2. Hiver de l’année 2 : choisir les charpentières', 'Gardez le prolongement (axe) et 3 ou 4 branches bien réparties autour du tronc à 45–60° d’ouverture. Raccourcissez l’axe d’un tiers et les branches d’un tiers aussi. Supprimez les branches trop verticales ou trop serrées.',
+      sol() + ln(150, 175, 150, 100, 5) + ln(150, 100, 150, 55, 4) + ln(150, 55, 150, 32, 3, 'c') + cut(150, 55) + ln(150, 95, 100, 75, 3.5) + ln(100, 75, 82, 62, 3, 'c') + cut(92, 70, 60) + ln(150, 88, 200, 68, 3.5) + ln(200, 68, 218, 55, 3, 'c') + cut(208, 62, -60) + ln(150, 78, 120, 52, 3, 'k') + ln(150, 100, 168, 60, 3, 'c') + tx(176, 50, 'trop verticale :', { c: '#d32f2f', s: 8.5 }) + tx(176, 60, 'supprimer', { c: '#d32f2f', s: 8.5 }) + tx(220, 100, 'angle 45–60°', { c: '#1565c0' })),
+    P('3. Étaler les branches', 'Les branches qui montent trop fructifient tard et mal. Ouvrez-les à 60° avec une baguette, une ficelle reliée à un piquet ou un petit poids, de mai à septembre : elles produisent plus vite et restent équilibrées.',
+      sol() + ln(150, 175, 150, 100, 5) + ln(150, 100, 150, 45, 4) + ln(150, 92, 105, 55, 3, 'g') + ln(150, 92, 205, 55, 3, 'g') + ln(150, 92, 85, 80, 4) + ln(150, 92, 215, 80, 4) + `<path d="M108 56 Q96 66 88 76" fill="none" stroke="#1565c0" stroke-width="1.4" marker-end="url(#ar)"/>` + `<path d="M192 56 Q204 66 212 76" fill="none" stroke="#1565c0" stroke-width="1.4"/>` + ln(85, 80, 72, 125, 1, 'g') + `<rect x="66" y="125" width="12" height="10" fill="#607d8b"/>` + ln(215, 80, 228, 125, 1, 'g') + `<rect x="222" y="125" width="12" height="10" fill="#607d8b"/>` + tx(88, 150, 'poids ou ficelle', { c: '#1565c0' }) + tx(10, 55, 'position de départ', { s: 8.5 }) + tx(10, 66, '(pointillés)', { s: 8.5 })),
+    P('4. Arbre adulte : entretenir en hiver' + (n === 'cerise' ? ' (ou en été)' : ''), n === 'cerise' ? 'Le cerisier se taille très peu, de préférence juste après la récolte (juillet-août) ; jamais en hiver : gommose. Supprimez le bois mort, les gourmands et les branches qui se croisent.' : n === 'noyer' ? 'Le noyer se taille à peine, uniquement en été (juillet) : il « pleure » s’il est taillé en hiver. Supprimez bois mort, branches basses gênantes et croisées.' : 'Chaque hiver : supprimez les gourmands verticaux, les branches croisées ou retombantes et le bois mort. Ne coupez jamais les lambourdes (petits rameaux courts à bourgeons à fruits ronds).',
+      sol() + ln(150, 175, 150, 75, 6) + ln(150, 75, 150, 28, 4.5) + ln(150, 125, 95, 100, 4) + ln(150, 105, 210, 82, 4) + ln(150, 85, 105, 62, 3.5) + ln(150, 65, 195, 48, 3.5) + ln(95, 100, 60, 110, 3, 'k') + bud(60, 110, 'f') + bud(80, 103, 'f') + bud(132, 72, 'f') + bud(118, 68, 'f') + bud(205, 84, 'f') + bud(182, 88, 'f') + ln(150, 120, 172, 60, 2.5, 'c') + cut(165, 85, 15) + ln(120, 120, 140, 100, 2.5, 'c') + ln(60, 110, 40, 135, 3, 'c') + cut(52, 123, 60) + ln(230, 70, 250, 50, 2.5, 'o') + tx(176, 38, 'gourmand', { c: '#d32f2f', s: 8.5 }) + tx(8, 150, 'retombante', { c: '#d32f2f', s: 8.5 }) + tx(200, 120, 'lambourdes', { c: '#ad1457', s: 8.5, b: 1 }) + tx(200, 131, '(à conserver)', { c: '#ad1457', s: 8.5 }) + tx(232, 44, 'bois mort', { s: 8.5 }))];
+
+  const cordon = [P('Cordon (pommier, poirier) : taille d’été et d’hiver', 'Le cordon oblique à 45° se palisse sur fils. Fin août, pincez les rameaux de l’année à 3 feuilles au-dessus de la rosette de base. En hiver, ramenez ces rameaux à 2 yeux (lambourdes) et raccourcissez la tige principale d’un tiers de sa pousse. Il produit dès la 3e année sur 1 m².',
+    sol() + ln(40, 175, 250, 60, 4.5) + ln(26, 175, 26, 60, 1.5, 'g') + ln(26, 60, 270, 60, 1, 'g') + ln(90, 148, 80, 122, 2.5) + ln(90, 148, 102, 124, 2.5, 'c') + cut(97, 134, 20) + ln(140, 124, 128, 98, 2.5) + ln(140, 124, 152, 100, 2.5, 'c') + cut(147, 111, 20) + ln(190, 96, 180, 70, 2.5) + bud(80, 122, 'f') + bud(128, 98, 'f') + bud(180, 70, 'f') + ln(250, 60, 268, 46, 3, 'c') + cut(258, 54, -40) + tx(110, 86, 'pincer à 3 feuilles (août)', { c: '#d32f2f', s: 8.5 }) + tx(110, 97, 'couper à 2 yeux (hiver)', { c: '#d32f2f', s: 8.5 }) + tx(10, 50, 'fil de fer', { s: 8.5 }))];
+
+  /* ---------- 4. Buissons : cassis, groseillier, myrtillier ---------- */
+  const tiges = (xs, hs, sts) => xs.map((x, i) => ln(x, 175, x + (i % 2 ? 6 : -6) * (1 + i % 3) / 2, 175 - hs[i], i < 8 ? 3.4 : 3, sts[i])).join('');
+  const cassis = [
+    P('Cassissier · plantation : recéper court', 'À la plantation, coupez toutes les tiges à 2 ou 3 yeux du sol. Le plant repart de la base avec de nombreuses tiges neuves, ce qui garantit un buisson dense et productif.',
+      sol() + ln(140, 175, 140, 150, 3) + ln(150, 175, 150, 150, 3) + ln(160, 175, 160, 150, 3) + ln(140, 150, 134, 100, 3, 'c') + ln(150, 150, 152, 90, 3, 'c') + ln(160, 150, 168, 105, 3, 'c') + cut(140, 150) + cut(150, 150) + cut(160, 150) + bud(137, 160) + bud(153, 162) + tx(176, 150, 'couper à 15 cm du sol', { c: '#d32f2f', b: 1 }) + tx(176, 162, '(2 à 3 yeux)', { c: '#d32f2f', s: 8.5 })),
+    P('Cassissier · chaque hiver : renouveler', 'Le cassis fructifie sur le bois de 1 à 3 ans. Chaque hiver, coupez au ras du sol un tiers des plus vieilles tiges (écorce foncée, rameaux courts et noirs) pour favoriser les tiges neuves. Gardez 10 à 12 tiges. Taille après la chute des feuilles, jusqu’en mars.',
+      sol() + ln(110, 175, 100, 70, 4, 'c') + ln(120, 175, 116, 60, 4, 'c') + cut(110, 168) + cut(120, 168) + ln(135, 175, 135, 55, 3) + ln(150, 175, 152, 45, 3) + ln(165, 175, 170, 50, 3) + ln(180, 175, 190, 58, 3) + ln(195, 175, 208, 68, 3) + ln(150, 175, 128, 75, 3) + ln(165, 175, 150, 80, 2.5, 'n') + ln(178, 175, 170, 90, 2.5, 'n') + tx(20, 40, 'vieilles tiges', { c: '#d32f2f', b: 1 }) + tx(20, 51, 'à couper au ras du sol', { c: '#d32f2f', s: 8.5 }) + tx(200, 40, 'tiges de 1 à 3 ans', { b: 1, c: '#5d4037' }) + tx(200, 51, 'à garder (10 à 12)', { s: 8.5 }))];
+  const groseille = [
+    P('Groseillier · formation en gobelet', 'Formez une courte « jambe » de 10 à 15 cm puis 6 à 8 branches en gobelet. Chaque hiver, raccourcissez d’un tiers les prolongements, et ramenez les rameaux latéraux à 2 yeux : ils deviennent des lambourdes qui portent les grappes.',
+      sol() + ln(150, 175, 150, 150, 5) + ln(150, 150, 100, 90, 3.5) + ln(150, 150, 200, 90, 3.5) + ln(150, 150, 150, 80, 3.5) + ln(100, 90, 85, 55, 3, 'c') + cut(92, 72, 55) + ln(200, 90, 215, 55, 3, 'c') + cut(208, 72, -55) + ln(150, 80, 150, 50, 3, 'c') + cut(150, 66) + ln(112, 110, 132, 100, 2.5) + ln(132, 100, 146, 94, 2, 'c') + bud(124, 105, 'f') + bud(182, 102, 'f') + tx(10, 60, 'prolongements : couper le tiers', { c: '#d32f2f', s: 8.5 }) + tx(10, 175 - 0, '', {}) + tx(200, 130, 'latérales à 2 yeux', { c: '#ad1457', s: 8.5, b: 1 })),
+    P('Groseillier · renouveler le vieux bois', 'Tous les 3 ou 4 ans, supprimez la plus vieille branche au ras de la jambe pour la remplacer par une jeune, et enlevez les branches basses qui touchent le sol. Gardez une charpente de 8 branches d’âges différents.',
+      sol() + ln(150, 175, 150, 150, 5) + ln(150, 150, 95, 85, 5, 'c') + cut(132, 130, 50) + ln(150, 150, 205, 85, 3.5) + ln(150, 150, 150, 75, 3.5) + ln(150, 150, 120, 110, 3) + ln(150, 150, 172, 168, 3, 'c') + cut(162, 160, 60) + ln(150, 150, 188, 128, 2.5, 'n') + tx(20, 70, 'vieille branche', { c: '#d32f2f', b: 1 }) + tx(20, 81, '(au ras de la jambe)', { c: '#d32f2f', s: 8.5 }) + tx(190, 172, 'branche basse', { c: '#d32f2f', s: 8.5 }) + tx(214, 124, 'jeune branche', { c: '#2e7d32', s: 8.5 }))];
+  const myrt = [P('Myrtillier : renouveler tous les ans', 'Supprimez à partir de la 4e année les plus vieilles branches au ras du sol, les rameaux bas qui touchent la terre et les brindilles faibles. Gardez 6 à 8 branches principales d’âges variés. Pas de taille avant 3 ans ; coupez en février. Sol acide : paillez d’écorce.',
+    sol() + ln(130, 175, 124, 75, 5, 'c') + cut(130, 167) + ln(145, 175, 145, 55, 3.5) + ln(158, 175, 165, 50, 3) + ln(172, 175, 185, 62, 3) + ln(185, 175, 205, 80, 3) + ln(150, 175, 172, 100, 2, 'n') + ln(118, 175, 96, 158, 2.5, 'c') + ln(165, 175, 150, 165, 1.6, 'c') + tx(10, 60, 'vieille branche > 4 ans', { c: '#d32f2f', b: 1 }) + tx(10, 71, 'couper au ras du sol', { c: '#d32f2f', s: 8.5 }) + tx(30, 150, 'rameaux bas', { c: '#d32f2f', s: 8.5 }) + tx(205, 45, '6 à 8 branches', { b: 1, c: '#5d4037' }) + tx(205, 56, 'à garder', { s: 8.5 }))];
+
+  /* ---------- 5. Framboisier, fraisier ---------- */
+  const framb = [
+    P('Framboisier remontant : tout couper en février', 'Les variétés remontantes (Héritage, Autumn Bliss) fructifient sur les tiges de l’année, en fin d’été. En février, coupez toutes les tiges au ras du sol : de nouvelles repartent au printemps. Supprimez les rejets qui s’échappent hors du rang.',
+      sol() + [60, 80, 100, 120, 140].map(x => ln(x, 175, x + 2, 70, 3, 'c') + cut(x, 168)).join('') + [200, 215, 230, 245].map(x => ln(x, 175, x - 2, 120, 2.5, 'n')).join('') + tx(40, 50, 'février : tiges coupées au sol', { c: '#d32f2f', b: 1 }) + tx(185, 100, 'nouvelles tiges', { c: '#2e7d32', b: 1 }) + tx(185, 111, 'du printemps', { c: '#2e7d32', s: 8.5 }) + ln(250, 175, 280, 170, 2, 'c') + tx(246, 162, 'rejet', { c: '#d32f2f', s: 8.5 })),
+    P('Framboisier non remontant : deux âges de tiges', 'Ces variétés fructifient en juin-juillet sur les tiges de l’an dernier. Juste après la récolte, coupez au sol les tiges qui ont fructifié (brunes). Gardez 8 à 10 tiges vertes de l’année par mètre, palissées sur un fil, et écimez-les à 1,6 m en février.',
+      sol() + ln(20, 60, 280, 60, 1, 'g') + ln(20, 100, 280, 100, 1, 'g') + [60, 85, 110].map(x => ln(x, 175, x, 55, 3, 'c') + cut(x, 167)).join('') + [150, 172, 194, 216, 238].map(x => ln(x, 175, x, 42, 2.8, 'n')).join('') + ln(216, 42, 216, 28, 2.5, 'c') + cut(216, 42) + tx(40, 38, 'tiges ayant fructifié', { c: '#d32f2f', b: 1 }) + tx(40, 49, 'couper au sol (juillet)', { c: '#d32f2f', s: 8.5 }) + tx(150, 24, 'tiges de l’année : garder 8 à 10', { c: '#2e7d32', b: 1 }) + tx(226, 40, 'écimer à 1,6 m', { c: '#d32f2f', s: 8.5 }))];
+  const fraise = [
+    P('Fraisier : après la récolte', 'Fin juillet, coupez les vieilles feuilles à 3 cm au-dessus du cœur (sans le blesser) et supprimez les stolons (filets) dont vous n’avez pas besoin : ils épuisent le pied. Aérez, paillez et apportez un peu de compost.',
+      sol() + `<ellipse cx="150" cy="168" rx="14" ry="6" fill="#6d4c41"/>` + [[-40, -40], [-20, -55], [0, -60], [20, -55], [40, -40]].map(([dx, dy]) => ln(150, 168, 150 + dx, 168 + dy, 3, 'c')).join('') + [[-10, -26], [12, -28]].map(([dx, dy]) => ln(150, 168, 150 + dx, 168 + dy, 3, 'n')).join('') + ln(150, 168, 80, 172, 1.5, 'c') + ln(150, 168, 220, 172, 1.5, 'c') + cut(108, 171) + cut(192, 171) + ln(110, 144, 190, 144, 1, 'g') + tx(112, 138, '3 cm', { c: '#1565c0' }) + tx(10, 40, 'couper les vieilles feuilles', { c: '#d32f2f', b: 1 }) + tx(10, 51, 'à 3 cm du cœur', { c: '#d32f2f', s: 8.5 }) + tx(50, 160, 'stolon inutile', { c: '#d32f2f', s: 8.5 })),
+    P('Fraisier : renouveler les pieds', 'Un pied produit bien 3 ans. Pour renouveler, gardez 2 ou 3 stolons par pied sain, laissez-les s’enraciner dans un godet, puis coupez le lien à la mère en août. Repiquez les jeunes plants en septembre sur un sol neuf (pas après des fraisiers).',
+      sol() + `<ellipse cx="80" cy="168" rx="14" ry="6" fill="#6d4c41"/>` + ln(80, 168, 80, 130, 3, 'o') + ln(80, 168, 200, 165, 1.6, 'k') + cut(150, 166, 0) + `<ellipse cx="220" cy="168" rx="9" ry="5" fill="#6d4c41"/>` + ln(220, 168, 220, 142, 2.5, 'n') + ln(220, 168, 206, 148, 2.5, 'n') + ln(220, 168, 232, 148, 2.5, 'n') + tx(30, 110, 'pied mère (3 ans)', { b: 1, c: '#455a64' }) + tx(140, 150, 'couper le lien', { c: '#d32f2f', b: 1 }) + tx(190, 120, 'jeune plant', { c: '#2e7d32', b: 1 }) + tx(190, 131, 'enraciné', { c: '#2e7d32', s: 8.5 }))];
+
+  /* ---------- 6. Vigne (Guyot simple) ---------- */
+  const fils = () => ln(20, 120, 280, 120, 1, 'g') + ln(20, 85, 280, 85, 1, 'g') + ln(20, 50, 280, 50, 1, 'g') + ln(22, 175, 22, 45, 3, 'o') + ln(278, 175, 278, 45, 3, 'o');
+  const vigne = [
+    P('Vigne · année de plantation', 'À la plantation, coupez la tige à 2 yeux au-dessus du sol. Laissez pousser la meilleure pousse et tuteurez-la toute la saison. L’hiver suivant, gardez la plus belle tige, coupée à 2 yeux.',
+      sol() + fils() + ln(150, 175, 150, 150, 3) + ln(150, 150, 150, 110, 3, 'c') + cut(150, 150) + bud(146, 160) + bud(154, 153) + tx(165, 150, 'couper à 2 yeux', { c: '#d32f2f', b: 1 })),
+    P('Vigne · Guyot simple : le bois de taille', 'En hiver (décembre à mars, hors gel), on garde deux bois : une baguette de 6 à 10 yeux arquée et attachée sur le fil du bas, qui portera les grappes, et un courson de 2 yeux près du pied, qui donnera la future baguette. On supprime tout le reste, dont l’ancienne baguette.',
+      sol() + fils() + ln(150, 175, 150, 125, 5) + ln(150, 125, 80, 118, 3) + ln(150, 125, 130, 90, 3, 'n') + ln(150, 125, 215, 118, 3, 'c') + ln(215, 118, 250, 100, 2.5, 'c') + cut(152, 125, 90) + ln(150, 125, 150, 100, 3) + ln(150, 100, 150, 85, 2, 'c') + cut(150, 100) + bud(100, 116, 'l') + bud(115, 117, 'l') + bud(60, 117, 'l') + bud(135, 108, 'l') + tx(35, 112, 'baguette 6 à 10 yeux', { b: 1, c: '#5d4037', s: 8.5 }) + tx(165, 110, 'courson', { b: 1, c: '#5d4037', s: 8.5 }) + tx(165, 120, '2 yeux', { s: 8.5 }) + tx(190, 145, 'ancienne baguette', { c: '#d32f2f', s: 8.5 }) + tx(190, 156, 'à couper', { c: '#d32f2f', s: 8.5 })),
+    P('Vigne · en été : ébourgeonner et rogner', 'Mai-juin : supprimez les pousses nées sur le vieux bois et gardez un rameau fruitier tous les 10 à 15 cm (ébourgeonnage). Juillet : rognez les extrémités qui dépassent du fil du haut, et effeuillez côté soleil levant pour aérer les grappes et éviter le mildiou.',
+      sol() + fils() + ln(150, 175, 150, 125, 5) + ln(150, 125, 70, 120, 3) + [80, 100, 120, 140, 160].map(x => ln(x, 119, x, 40 + (x % 3) * 6, 2, 'n') + (x === 120 ? cut(x, 44) : '')).join('') + ln(90, 123, 105, 140, 2, 'c') + ln(130, 122, 140, 140, 2, 'c') + `<circle cx="100" cy="90" r="4" fill="#7b1fa2"/><circle cx="106" cy="94" r="4" fill="#7b1fa2"/><circle cx="103" cy="100" r="4" fill="#7b1fa2"/>` + tx(165, 60, 'rogner au-dessus', { c: '#d32f2f', s: 8.5 }) + tx(165, 70, 'du fil du haut', { c: '#d32f2f', s: 8.5 }) + tx(150, 158, 'pousses inutiles : ébourgeonner', { c: '#d32f2f', s: 8.5 }) + tx(168, 100, 'grappes', { c: '#7b1fa2', b: 1, s: 8.5 }))];
+
+  /* ---------- 7. Figuier, noisetier, kiwi, pêcher (rameau), noyer ---------- */
+  const figue = [
+    P('Figuier · taille légère de printemps', 'Le figuier se taille très peu. En mars, après les fortes gelées, supprimez le bois mort ou gelé (noir à la coupe), les branches qui se croisent et celles du centre, et gardez 4 à 5 charpentières en gobelet. Les grosses coupes saignent : cicatrisant sur toute plaie > 3 cm.',
+      sol() + ln(150, 175, 150, 120, 6) + ln(150, 120, 90, 70, 4.5) + ln(150, 120, 210, 70, 4.5) + ln(150, 120, 150, 70, 4) + ln(90, 70, 65, 35, 3) + ln(90, 70, 108, 38, 3) + ln(210, 70, 236, 36, 3) + ln(150, 70, 130, 38, 2.5) + ln(150, 70, 170, 38, 2.5) + ln(65, 35, 48, 24, 2.5, 'o') + cut(57, 30, 50) + ln(150, 95, 120, 100, 2.5, 'c') + ln(210, 70, 190, 40, 2.5, 'c') + cut(200, 55, 20) + `<circle cx="236" cy="36" r="5" fill="#8e24aa"/><circle cx="108" cy="38" r="5" fill="#8e24aa"/>` + tx(8, 24, 'bois gelé ou mort', { s: 8.5 }) + tx(8, 90, 'centre et croisées', { c: '#d32f2f', s: 8.5 }) + tx(205, 118, 'charpentières à garder', { b: 1, c: '#5d4037', s: 8.5 })),
+    P('Figuier · pincement de juin', 'Début juin, pincez l’extrémité des jeunes pousses à 5 ou 6 feuilles : la sève se reporte sur les figues de l’année, qui ont alors le temps de mûrir avant l’automne. Fin de saison, retirez les petites figues non mûres (elles gèleront).',
+      sol() + ln(150, 175, 150, 120, 6) + ln(150, 120, 100, 80, 4.5) + ln(150, 120, 200, 80, 4.5) + ln(100, 80, 70, 55, 3, 'n') + ln(70, 55, 55, 40, 2.5, 'c') + cut(63, 48, 45) + ln(200, 80, 232, 56, 3, 'n') + ln(232, 56, 248, 42, 2.5, 'c') + cut(240, 49, -45) + ln(150, 95, 150, 45, 3, 'n') + ln(150, 45, 150, 28, 2.5, 'c') + cut(150, 45) + `<circle cx="92" cy="92" r="6" fill="#7b1fa2"/><circle cx="210" cy="92" r="6" fill="#7b1fa2"/><circle cx="150" cy="70" r="5" fill="#7b1fa2"/>` + tx(12, 40, 'pincer à 5–6 feuilles', { c: '#d32f2f', b: 1, s: 8.5 }) + tx(92, 115, 'figues de l’année', { c: '#7b1fa2', s: 8.5 }))];
+  const noisette = [
+    P('Noisetier · plantation : cépée', 'À la plantation, coupez la tige à 30 cm (3 yeux) : le noisetier repart de la base en plusieurs tiges. Laissez-en 5 à 7 bien réparties, qui formeront un vase ouvert. Plantez deux variétés pour la pollinisation.',
+      sol() + ln(150, 175, 150, 145, 4) + ln(150, 145, 150, 90, 3, 'c') + cut(150, 145) + bud(145, 155) + bud(155, 162) + tx(165, 140, 'couper à 30 cm', { c: '#d32f2f', b: 1 }) + ln(110, 175, 110, 145, 1, 'g') + tx(60, 162, '30 cm', { c: '#1565c0' })),
+    P('Noisetier · adulte : rajeunir chaque année', 'Après la floraison (février-mars, quand les chatons ont libéré le pollen), supprimez les rejets au pied, un tiers des plus vieilles tiges, et les branches qui ferment le centre. Gardez 6 à 8 tiges d’âges différents. Hauteur maîtrisée à 3 m.',
+      sol() + ln(110, 175, 100, 60, 4.5) + ln(135, 175, 130, 40, 4) + ln(165, 175, 172, 40, 4) + ln(190, 175, 205, 60, 4.5) + ln(150, 175, 150, 70, 3.5, 'c') + cut(150, 168) + ln(210, 175, 228, 140, 2, 'c') + ln(95, 175, 72, 140, 2, 'c') + ln(135, 120, 160, 90, 2.5, 'c') + `<circle cx="100" cy="60" r="3" fill="#ffb300"/><circle cx="106" cy="66" r="3" fill="#ffb300"/>` + tx(10, 40, 'gros bois de 6 à 8 tiges', { b: 1, c: '#5d4037', s: 8.5 }) + tx(168, 98, 'centre à dégager', { c: '#d32f2f', s: 8.5 }) + tx(200, 158, 'rejets', { c: '#d32f2f', s: 8.5 }))];
+  const kiwi = [
+    P('Kiwi · taille d’hiver', 'Le kiwi fructifie sur les rameaux nés l’an dernier. Chaque hiver, coupez les rameaux qui ont fructifié à 3 à 5 yeux au-dessus de la dernière zone de fruits, et supprimez les tiges emmêlées. Guidez la tige principale sur le fil de la pergola. Un pied mâle pour 5 femelles.',
+      sol() + ln(60, 175, 60, 60, 5) + ln(60, 60, 275, 60, 3.5) + ln(20, 55, 280, 55, 1, 'g') + [100, 150, 200].map(x => ln(x, 60, x + 6, 120, 2.2) + `<circle cx="${x + 7}" cy="95" r="4.5" fill="#8d6e63"/>` + ln(x + 6, 120, x + 8, 150, 2.2, 'c') + cut(x + 6, 120)).join('') + tx(70, 172, 'couper à 3–5 yeux après le dernier fruit', { c: '#d32f2f', s: 8.5, b: 1 }) + tx(100, 40, 'tige principale palissée', { s: 8.5 }) + tx(205, 90, 'fruits', { c: '#6d4c41', s: 8.5 })),
+    P('Kiwi · taille d’été', 'En juillet, pincez les pousses vigoureuses à 5 ou 6 feuilles au-dessus du dernier fruit, et supprimez les gourmands. La lumière atteint ainsi les fruits et la plante n’étouffe pas sa pergola.',
+      sol() + ln(60, 175, 60, 60, 5) + ln(60, 60, 275, 60, 3.5) + ln(20, 55, 280, 55, 1, 'g') + [110, 170, 230].map(x => ln(x, 60, x - 8, 110, 2.2, 'n') + `<circle cx="${x - 5}" cy="90" r="4.5" fill="#8d6e63"/>` + ln(x - 8, 110, x - 14, 140, 2, 'c') + cut(x - 8, 112, 20)).join('') + ln(140, 60, 150, 20, 2.5, 'c') + tx(145, 18, 'gourmand', { c: '#d32f2f', s: 8.5 }) + tx(22, 150, 'pincer à 5–6 feuilles après le dernier fruit', { c: '#d32f2f', s: 8.5, b: 1 }))];
+  const mixte = [P('Pêcher · le rameau mixte et son remplacement', 'Le pêcher fructifie sur le bois de l’an dernier. Au printemps, gardez, au pied de chaque rameau qui porte des fruits, un rameau de remplacement (près de la base). Après la récolte, coupez le rameau fructifère juste au-dessus de lui : ainsi les fruits viennent chaque année sans que l’arbre ne s’allonge.',
+    sol(175) + ln(40, 165, 150, 120, 4.5) + ln(150, 120, 235, 70, 3.5, 'c') + cut(152, 119, 30) + ln(150, 120, 190, 150, 3, 'n') + `<circle cx="180" cy="98" r="6" fill="#ffab91"/><circle cx="210" cy="82" r="6" fill="#ffab91"/><circle cx="230" cy="72" r="5" fill="#ffab91"/>` + bud(170, 140, 'l') + tx(135, 40, 'rameau ayant porté les pêches', { c: '#d32f2f', b: 1, s: 8.5 }) + tx(135, 51, 'couper après la récolte, au-dessus', { c: '#d32f2f', s: 8.5 }) + tx(135, 62, 'du rameau de remplacement', { c: '#d32f2f', s: 8.5 }) + tx(185, 168, 'rameau de remplacement', { c: '#2e7d32', b: 1, s: 8.5 }) + tx(8, 150, 'vieux bois', { s: 8.5 }))];
+
+  /* ---------- Attribution des panneaux par espèce ---------- */
+  const FORME = {
+    pommier: { f: 'Axe ou cordon', p: [coupes, ...axe('pomme'), ...cordon] }, poirier: { f: 'Axe ou cordon', p: [coupes, ...axe('poire'), ...cordon] },
+    cerisier: { f: 'Pyramide légère', p: [coupes, ...axe('cerise')] }, noyer: { f: 'Forme libre', p: [coupes, axe('noyer')[3]] },
+    pecher: { f: 'Gobelet', p: [coupes, ...gob('ete'), ...mixte] }, abricotier: { f: 'Gobelet', p: [coupes, ...gob('ete')] }, prunier: { f: 'Gobelet ou fuseau', p: [coupes, ...gob('ete')] },
+    figuier: { f: 'Gobelet léger', p: [coupes, ...figue] }, noisetier: { f: 'Buisson en vase', p: [coupes, ...noisette] }, kiwi: { f: 'Pergola', p: [coupes, ...kiwi] },
+    vigne: { f: 'Guyot simple', p: [coupes, ...vigne] }, framboisier: { f: 'Rang palissé', p: [...framb] }, cassissier: { f: 'Buisson', p: [coupes, ...cassis] },
+    groseillier: { f: 'Gobelet sur jambe', p: [coupes, ...groseille] }, myrtillier: { f: 'Buisson', p: [...myrt] }, fraisier: { f: 'Touffe', p: [...fraise] },
+    citronnier: { f: 'Gobelet léger', p: [coupes, gob('an')[3]] }, oranger: { f: 'Gobelet léger', p: [coupes, gob('an')[3]] }, mandarinier: { f: 'Gobelet léger', p: [coupes, gob('an')[3]] }, kumquat: { f: 'Gobelet léger', p: [coupes, gob('an')[3]] }
+  };
+
+  Schemas.tailleStrip = function (f) {
+    if (!f) f = FRUITS[0];
+    const cell = (i, col) => `<rect x="${10 + i * 26}" y="0" width="24" height="16" rx="3" fill="${col}"/>`;
+    const M = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    let s = `<svg viewBox="0 0 330 56" class="plan light" role="img" aria-label="Calendrier de taille de ${esc(f.nom)}">`;
+    for (let i = 0; i < 12; i++) { const m = i + 1; const t = (f.ta || []).includes(m), p = (f.pl || []).includes(m), r = (f.re || []).includes(m);
+      s += `<g transform="translate(0 4)">${cell(i, t ? '#ef5350' : '#eceff1')}<text x="${22 + i * 26}" y="12" font-size="9" text-anchor="middle" fill="${t ? '#fff' : '#546e7a'}" font-weight="700">${M[i]}</text>${p ? `<rect x="${10 + i * 26}" y="19" width="24" height="5" rx="2" fill="#ffa726"/>` : ''}${r ? `<rect x="${10 + i * 26}" y="26" width="24" height="5" rx="2" fill="#66bb6a"/>` : ''}</g>`; }
+    return s + '<text x="10" y="50" font-size="8.5" fill="#333">🟥 taille · 🟧 plantation · 🟩 récolte</text></svg>';
+  };
+
+  Views.tailleSchemas = function (id, forPrint) {
+    const f = (typeof FRUITS !== 'undefined' ? FRUITS : []).find(x => x.id === id), F = FORME[id]; if (!f || !F) return '';
+    const mois = a => (a || []).map(x => MOIS_NOMS[x - 1]).join(', ');
+    return `<h2>✂️ Schémas de taille : ${esc(f.nom)}</h2><p class="small">Forme conseillée : <b>${esc(F.f)}</b> · période de taille : <b>${esc(mois(f.ta))}</b></p>
+      <figure class="schema">${Schemas.tailleStrip(f)}</figure><p class="small muted">${esc(f.taille)}</p>` +
+      F.p.map((p, i) => `<figure class="schema"><figcaption><b>${esc(p.titre)}</b></figcaption>${p.svg}<p class="small">${esc(p.texte)}</p></figure>`).join('') +
+      `<p class="small muted">Schémas de principe : adaptez-les à la vigueur de votre arbre. Désinfectez le sécateur, coupez par temps sec et hors gel.</p>`;
+  };
+  Views.tailleSheet = function (id) { return Views.tailleSchemas(id) + '<div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>'; };
+  Views.tailleEspeces = () => Object.keys(FORME);
+
+  /* Fiche de l'arbre : schémas de taille à la suite de « Taille de l'arbre adulte » */
+  const oldAB = Views.arbreBlock;
+  Views.arbreBlock = function (c, forPrint) { const h = oldAB.call(this, c, forPrint); return h + (FORME[c.id] ? Views.tailleSchemas(c.id, forPrint) : ''); };
+
+  /* Boutons « ✂️ Schémas de taille » sur les structures du verger (haies, vergers, palissages) */
+  const oldMC = Views.moduleCard;
+  Views.moduleCard = function (g, m) {
+    const h = oldMC.call(this, g, m);
+    const ids = [...new Set((m.plants || []).filter(p => p.n > 0).map(p => p.cropId))].filter(id => FORME[id]);
+    if (!ids.length || !['haie', 'verger', 'treille'].includes(m.mod)) return h;
+    const btns = ids.map(id => { const c = Logic.byId(id); return `<button class="btn small" data-act="taille-schema" data-id="${esc(id)}">${c.emoji} ${esc(c.nom.split(' (')[0])}</button>`; }).join('');
+    const i = h.lastIndexOf('</div>');
+    return h.slice(0, i) + `<details><summary>✂️ Schémas de taille détaillés</summary><div class="btn-row">${btns}</div></details>` + h.slice(i);
+  };
+  const oldHG = Views.haieGuide;
+  Views.haieGuide = function (m) { return oldHG.call(this, m).replace(/<button class="btn small" data-act="fiche" data-id="([^"]+)">/g, (s, id) => (FORME[id] ? `<button class="btn small" data-act="taille-schema" data-id="${id}">✂️ Schémas de taille</button> ` : '') + s); };
+})();
+
+</script>
+  <script>
+/* Gros plans réalistes pour la taille : rameaux avec écorce, bourgeons à bois / à fruits, sécateur, loupes (zoom) et
+   repères de coupe. Chaque planche est un dessin vectoriel 340 × 250 affiché en grand. */
+(() => {
+  const F = n => Math.round(n * 10) / 10;
+  let uid = 0;
+  const DEFS = `<defs><linearGradient id="tgk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08968"/><stop offset=".55" stop-color="#8d6748"/><stop offset="1" stop-color="#6b4a33"/></linearGradient>
+    <linearGradient id="tgy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7a27a"/><stop offset=".5" stop-color="#a9784f"/><stop offset="1" stop-color="#8a5a3a"/></linearGradient>
+    <linearGradient id="tgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7a095"/><stop offset=".5" stop-color="#857d72"/><stop offset="1" stop-color="#5f584f"/></linearGradient>
+    <linearGradient id="tgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccc65"/><stop offset="1" stop-color="#558b2f"/></linearGradient>
+    <linearGradient id="tgs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceff1"/><stop offset="1" stop-color="#90a4ae"/></linearGradient>
+    <radialGradient id="tgb" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#efe6d3"/></radialGradient></defs>`;
+  const FILL = { k: 'url(#tgk)', y: 'url(#tgy)', o: 'url(#tgo)', g: 'url(#tgg)', c: 'url(#tgk)' };
+  const STROKE = { k: '#4e342e', y: '#5d4037', o: '#3e3a33', g: '#33691e', c: '#4e342e' };
+
+  /* échantillonnage Catmull-Rom d'une ligne médiane avec largeur : pts = [[x, y, largeur], …] */
+  function cr(pts, n) {
+    n = n || 10; const P = [pts[0]].concat(pts, [pts[pts.length - 1]]), out = [];
+    for (let i = 1; i < P.length - 2; i++) for (let t = 0; t < n; t++) {
+      const u = t / n, f = k => 0.5 * ((2 * P[i][k]) + (-P[i - 1][k] + P[i + 1][k]) * u + (2 * P[i - 1][k] - 5 * P[i][k] + 4 * P[i + 1][k] - P[i + 2][k]) * u * u + (-P[i - 1][k] + 3 * P[i][k] - 3 * P[i + 1][k] + P[i + 2][k]) * u * u * u);
+      out.push([f(0), f(1), Math.max(1, f(2))]);
+    }
+    out.push(pts[pts.length - 1].slice()); return out;
+  }
+  function frame(s, i) { const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return { tx: dx / l, ty: dy / l, nx: -dy / l, ny: dx / l, ang: Math.atan2(dy, dx) * 180 / Math.PI }; }
+  /* branche effilée avec écorce ; st : k gardé, y jeune, o vieux bois, g vert, c à couper (rouge) */
+  function limb(pts, st, o) {
+    st = st || 'k'; o = o || {}; const s = cr(pts), L = [], R = [];
+    s.forEach((p, i) => { const f = frame(s, i); L.push([p[0] + f.nx * p[2] / 2, p[1] + f.ny * p[2] / 2]); R.push([p[0] - f.nx * p[2] / 2, p[1] - f.ny * p[2] / 2]); });
+    const d = 'M' + L.map(q => F(q[0]) + ' ' + F(q[1])).join(' L') + ' L' + R.reverse().map(q => F(q[0]) + ' ' + F(q[1])).join(' L') + 'Z';
+    let h = `<path d="${d}" fill="${FILL[st]}" stroke="${STROKE[st]}" stroke-width="1"/>`;
+    if (st !== 'g') for (let i = 3; i < s.length - 2; i += 4) { const f = frame(s, i), p = s[i], k = Math.sin(i * 12.9898) * 0.5; h += `<ellipse cx="${F(p[0] + f.nx * p[2] * k * .5)}" cy="${F(p[1] + f.ny * p[2] * k * .5)}" rx="${F(Math.min(2.2, p[2] * .16))}" ry=".7" transform="rotate(${F(f.ang)} ${F(p[0])} ${F(p[1])})" fill="#f3e3cf" opacity=".65"/>`; }
+    if (st === 'c') h += `<path d="${d}" fill="#e53935" fill-opacity=".32" stroke="#d32f2f" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    return { svg: h, s };
+  }
+  const at = (s, fr) => { const i = Math.max(0, Math.min(s.length - 1, Math.round(fr * (s.length - 1)))), f = frame(s, i), p = s[i]; return { x: p[0], y: p[1], w: p[2], ang: f.ang, nx: f.nx, ny: f.ny, tx: f.tx, ty: f.ty }; };
+  /* bourgeon : kind b = à bois (pointu, plaqué), f = à fruit (gros, rond), p = floral duveteux (pêcher), g = œil de vigne */
+  function bud(x, y, ang, kind, k) {
+    k = k || 1; const A = { b: '<path d="M0 0 C2.2 -1 3 -4 0 -9 C-3 -4 -2.2 -1 0 0Z" fill="#7a5a43" stroke="#3e2723" stroke-width=".6"/><path d="M0 -3 C1 -5 .8 -7 0 -9" stroke="#c5e1a5" stroke-width=".9" fill="none"/>',
+      f: '<path d="M0 0 C6 -2 7 -9 0 -13 C-7 -9 -6 -2 0 0Z" fill="#a1887f" stroke="#4e342e" stroke-width=".7"/><path d="M-3 -4 C0 -6 3 -4 3 -4 M-4 -7 C0 -9 4 -7 4 -7" stroke="#5d4037" stroke-width=".6" fill="none"/><path d="M0 -13 C1.5 -12 1 -10 0 -9.5" stroke="#f48fb1" stroke-width="1.6" fill="none"/>',
+      p: '<ellipse cx="0" cy="-5.5" rx="5" ry="6.5" fill="#cfc6bd" stroke="#8d8378" stroke-width=".8"/><path d="M-4 -5 q4 -3 8 0 M-3 -9 q3 -2 6 0" stroke="#fff" stroke-width=".8" fill="none" opacity=".9"/><circle cx="0" cy="-11" r="1.2" fill="#f48fb1"/>',
+      g: '<ellipse cx="0" cy="-4" rx="4.6" ry="5.2" fill="#b98f66" stroke="#5d4037" stroke-width=".7"/><path d="M-3 -4 q3 -3 6 0 M-2 -7 q2 -1.6 4 0" stroke="#8d6e63" stroke-width=".6" fill="none"/><path d="M-4.5 -2 q-2 1 0 3 M4.5 -2 q2 1 0 3" stroke="#d7ccc8" stroke-width=".8" fill="none"/>' };
+    return `<g transform="translate(${F(x)} ${F(y)}) rotate(${F(ang + 90)}) scale(${k})">${A[kind]}</g>`;
+  }
+  const leaf = (x, y, ang, k, col) => `<g transform="translate(${F(x)} ${F(y)}) rotate(${F(ang)}) scale(${k || 1})"><path d="M0 0 C8 -7 22 -7 30 0 C22 7 8 7 0 0Z" fill="${col || '#7cb342'}" stroke="#33691e" stroke-width=".8"/><path d="M0 0 L29 0 M9 0 L15 -4 M9 0 L15 4 M18 0 L23 -3 M18 0 L23 3" stroke="#33691e" stroke-width=".6" fill="none" opacity=".8"/></g>`;
+  const cutFace = (x, y, ang, w) => `<g transform="translate(${F(x)} ${F(y)}) rotate(${F(ang)})"><ellipse cx="0" cy="0" rx="${F(w * .22)}" ry="${F(w / 2)}" fill="#f6e3bd" stroke="#a87b4a" stroke-width=".9"/><ellipse cx="0" cy="0" rx="${F(w * .13)}" ry="${F(w * .3)}" fill="none" stroke="#caa36b" stroke-width=".6"/><circle cx="0" cy="0" r="${F(Math.max(.8, w * .06))}" fill="#c7a26a"/></g>`;
+  const cutLine = (x1, y1, x2, y2) => `<line x1="${F(x1)}" y1="${F(y1)}" x2="${F(x2)}" y2="${F(y2)}" stroke="#d32f2f" stroke-width="2" stroke-dasharray="4 2.5"/>`;
+  const secateur = (x, y, rot, k) => `<g transform="translate(${F(x)} ${F(y)}) rotate(${rot}) scale(${k || 1})"><path d="M0 0 C10 -4 24 -3 34 5 L34 9 C24 3 10 1 0 4Z" fill="url(#tgs)" stroke="#455a64" stroke-width=".8"/><path d="M0 -1 C9 -9 22 -11 32 -5 L30 -2 C21 -7 9 -6 2 1Z" fill="#cfd8dc" stroke="#455a64" stroke-width=".8"/><path d="M30 4 L96 34" stroke="#c62828" stroke-width="7" stroke-linecap="round"/><path d="M28 -3 L94 -28" stroke="#263238" stroke-width="7" stroke-linecap="round"/><circle cx="31" cy="1" r="2.3" fill="#90a4ae" stroke="#37474f" stroke-width=".8"/></g>`;
+  const fit = (x, y, lines, size, anchor) => {
+    const w = Math.max(...lines.map(l => l.replace(/<[^>]+>/g, '').length)) * size * 0.52, h = (lines.length - 1) * (size + 2);
+    if (anchor === 'end') { if (x - w < 4) x = 4 + w; } else if (x + w > 336) x = Math.max(4, 336 - w);
+    if (y > 246 - h) y = 246 - h; if (y < size + 3) y = size + 3; return [x, y];
+  };
+  const T = (x, y, t, o) => { o = o || {}; const lines = Array.isArray(t) ? t : [t], sz = o.s || 9.5; [x, y] = fit(x, y, lines, sz, o.a); return `<text x="${F(x)}" y="${F(y)}" font-size="${sz}" fill="${o.c || '#263238'}" font-weight="${o.b ? 700 : 400}" text-anchor="${o.a || 'start'}" stroke="#fffdf7" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${lines.map((l, i) => `<tspan x="${F(x)}" dy="${i ? sz + 2 : 0}">${l}</tspan>`).join('')}</text>`; };
+  const lab = (px, py, tx, ty, t, o) => {
+    o = o || {}; const col = o.c || '#263238', lines = Array.isArray(t) ? t : [t], sz = o.s || 9.5;
+    let X = tx + (o.a === 'end' ? -3 : 3), Y = ty + (o.dy == null ? 3 : o.dy); [X, Y] = fit(X, Y, lines, sz, o.a);
+    return `<line x1="${px}" y1="${py}" x2="${F(X - 3)}" y2="${F(Y - 3)}" stroke="${col}" stroke-width="1"/><circle cx="${px}" cy="${py}" r="2.2" fill="#fff" stroke="${col}" stroke-width="1.2"/>` + T(X, Y, t, { c: col, a: o.a, b: o.b, s: o.s });
+  };
+  const num = (x, y, n, col) => `<circle cx="${x}" cy="${y}" r="7" fill="${col || '#1565c0'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y + 3.4}" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">${n}</text>`;
+  /* loupe : redessine la scène agrandie dans un cercle */
+  function zoom(cx, cy, r, k, sx, sy, draw) {
+    const id = 'tz' + (++uid);
+    return `<circle cx="${sx}" cy="${sy}" r="${F(r / k)}" fill="none" stroke="#1565c0" stroke-width="1.2" stroke-dasharray="3 2"/><line x1="${sx}" y1="${sy}" x2="${cx}" y2="${cy}" stroke="#1565c0" stroke-width=".9" stroke-dasharray="3 3" opacity=".6"/><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fffdf7"/><g clip-path="url(#${id})"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${-sx} ${-sy})">${draw()}</g></g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1565c0" stroke-width="2.4"/>`;
+  }
+  const plate = body => `<svg viewBox="0 0 340 250" class="plan light tgp" role="img" aria-label="Gros plan de taille">${DEFS}<rect width="340" height="250" fill="url(#tgb)"/>${body}</svg>`;
+  const soil = y => `<rect x="0" y="${y}" width="340" height="${250 - y}" fill="#8d6e63"/><rect x="0" y="${y}" width="340" height="5" fill="#6d4c41"/><g fill="#5d4037" opacity=".5">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 37) % 340}" cy="${y + 9 + (i * 17) % (240 - y)}" r="${1 + i % 3 * .6}"/>`).join('')}</g>`;
+
+  /* ============================ PLANCHES UNIVERSELLES ============================ */
+  const U = {};
+  U.anatomie = { titre: 'Lire un rameau : bois, fruits et âge', pts: ['Le rameau de l’année est lisse et plus clair ; le bois de 2 ans est plus gris et rugueux. La limite entre les deux est marquée par un anneau de petites cicatrices (les écailles du bourgeon de l’an passé).', 'Un bourgeon à bois est pointu et plaqué contre le rameau : il donnera une pousse. Un bourgeon à fruit est plus gros et rond : il donnera fleurs puis fruits.', 'On taille toujours au-dessus d’un bourgeon à bois, jamais sans bourgeon : le rameau sécherait jusqu’au bourgeon suivant.'],
+    draw() {
+      const o = limb([[-8, 206, 24], [60, 198, 22], [130, 182, 20], [184, 164, 17]], 'o'), y = limb([[182, 164, 13], [226, 142, 11], [272, 120, 9.5], [318, 96, 8]], 'y');
+      let s = o.svg + y.svg + `<path d="M176 152 q5 12 0 26 M181 151 q5 12 0 26 M186 150 q4 12 0 24" stroke="#4e342e" stroke-width="1" fill="none" opacity=".7"/>`;
+      const b1 = at(y.s, .28), b2 = at(y.s, .5), b3 = at(y.s, .72), b4 = at(y.s, 1);
+      s += bud(b1.x + b1.nx * -b1.w / 2, b1.y + b1.ny * -b1.w / 2, b1.ang - 38, 'b', 1.3) + bud(b2.x + b2.nx * b2.w / 2, b2.y + b2.ny * b2.w / 2, b2.ang + 38, 'b', 1.3) + bud(b3.x - b3.nx * b3.w / 2, b3.y - b3.ny * b3.w / 2, b3.ang - 38, 'f', 1.3) + bud(b4.x, b4.y, b4.ang, 'f', 1.5);
+      s += lab(b1.x - b1.nx * 6, b1.y - b1.ny * 8, 8, 96, ['Bourgeon à bois :', 'pointu, plaqué'], { c: '#33691e', b: 1 });
+      s += lab(b3.x - b3.nx * 8, b3.y - b3.ny * 14, 150, 44, ['Bourgeon à fruit : gros et rond', '(il donnera fleurs et fruits)'], { c: '#ad1457', b: 1 });
+      s += lab(b4.x + 6, b4.y - 5, 206, 22, 'Bourgeon terminal', { c: '#5d4037', b: 1 });
+      s += lab(230, 144, 232, 190, 'Rameau de l’année : lisse, clair', { c: '#5d4037', b: 1 });
+      s += lab(182, 176, 118, 236, ['Anneau de cicatrices =', 'limite du bois d’un an'], { c: '#c62828', b: 1 });
+      s += lab(50, 200, 6, 160, ['Bois de 2 ans :', 'gris, rugueux'], { c: '#455a64', b: 1 });
+      return s;
+    } };
+
+  U.coupe = { titre: 'La bonne coupe en gros plan', pts: ['Coupez à 5 mm environ au-dessus d’un bourgeon tourné vers l’extérieur : la pousse partira vers l’extérieur et le centre restera aéré.', 'Le biseau est incliné à l’opposé du bourgeon, de la pointe haute (côté opposé) vers le bas (côté bourgeon) : l’eau de pluie s’écoule sans mouiller le bourgeon.', 'Trop près, le bourgeon est abîmé ; trop loin, le chicot sèche et devient un point d’entrée pour les maladies.'],
+    draw() {
+      const scene = () => limb([[-6, 222, 11], [80, 196, 10], [150, 170, 9], [200, 148, 8.4]], 'y').svg + bud(168, 156, -120, 'b', 2.2) + cutFace(203, 146.5, 24, 9);
+      const rest = limb([[205, 146, 8], [250, 124, 7], [300, 100, 6.4], [342, 82, 6]], 'c').svg;
+      let s = scene() + rest + cutLine(192, 158, 214, 134) + secateur(205, 140, -130, 0.95);
+      s += lab(168, 152, 12, 140, ['Bourgeon tourné vers', 'l’extérieur'], { c: '#33691e', b: 1 });
+      s += T(16, 40, 'Coupe en biseau :', { b: 1, c: '#d32f2f', s: 10.5 }) + T(16, 53, 'inclinée à l’opposé du bourgeon', { c: '#d32f2f', s: 9.5 });
+      s += zoom(262, 188, 52, 3.2, 192, 141, () => limb([[-6, 222, 11], [80, 196, 10], [150, 170, 9], [200, 148, 8.4]], 'y').svg + bud(168, 156, -120, 'b', 2.2) + cutFace(203, 146.5, 24, 9) + limb([[205, 146, 8], [250, 124, 7]], 'c').svg);
+      s += T(12, 236, 'Coupe à ≈ 5 mm (l’épaisseur d’un crayon) au-dessus du bourgeon', { c: '#1565c0', b: 1, s: 9 });
+      return s;
+    } };
+
+  U.branche = { titre: 'Couper une grosse branche en 3 temps', pts: ['① À 30 cm du tronc, entaillez par‑dessous jusqu’au tiers de l’épaisseur : l’écorce ne se déchirera pas en retombant.', '② À 3 cm plus loin, sciez par‑dessus, jusqu’à ce que la branche tombe.', '③ Sciez le chicot juste à l’extérieur du bourrelet (le « collier ») à la base de la branche, sans l’entamer : la plaie se referme seule. Badigeonnez d’un cicatrisant les coupes de plus de 3 cm.'],
+    draw() {
+      const tr = limb([[50, 262, 64], [48, 170, 60], [56, 60, 54], [62, -10, 48]], 'o').svg;
+      const br = () => limb([[86, 150, 34], [132, 128, 28], [210, 100, 22], [290, 72, 17], [345, 55, 14]], 'k').svg;
+      let s = tr + `<path d="M76 102 C96 112 108 132 106 168 C94 164 82 160 72 160Z" fill="#8a7763" opacity=".55"/>` + br();
+      s += `<ellipse cx="96" cy="142" rx="11" ry="26" fill="#7a6a58" opacity=".75" transform="rotate(-18 96 142)"/>`;
+      s += limb([[86, 150, 34], [132, 128, 28]], 'k').svg;
+      s += cutLine(152, 108, 160, 150) + cutLine(178, 90, 184, 126) + cutLine(112, 100, 124, 170);
+      s += num(160, 160, 1) + num(188, 80, 2) + num(124, 182, 3);
+      s += lab(96, 143, 112, 206, ['Collier (bourrelet) :', 'ne jamais le couper'], { c: '#6d4c41', b: 1 });
+      s += T(176, 40, ['Entaille par dessous (1),', 'puis coupe par dessus (2)'], { c: '#d32f2f', b: 1 });
+      s += zoom(286, 196, 46, 2.6, 106, 140, () => tr + br() + `<ellipse cx="96" cy="142" rx="11" ry="26" fill="#7a6a58" opacity=".75" transform="rotate(-18 96 142)"/>` + cutLine(112, 100, 124, 170));
+      return s;
+    } };
+
+  /* ============================ POMMIER / POIRIER ============================ */
+  const PO = {};
+  PO.fruitiers = { titre: 'Pommier, poirier : reconnaître les organes fruitiers', pts: ['Le dard est un petit bourgeon à bois pointu : il deviendra lambourde. Ne le coupez pas.', 'La lambourde (rameau court à gros bourgeon rond) porte les fleurs : conservez-la.', 'La bourse est le renflement qui reste après la fructification : elle refleurira, ne la coupez jamais, et ne cassez pas les fruits en cueillant.', 'Une brindille longue et fine se raccourcit à 3 ou 4 yeux ; si elle est couronnée par un bourgeon à fruit, laissez‑la.'],
+    draw() {
+      const m = limb([[-8, 214, 17], [90, 196, 15], [190, 176, 13], [345, 150, 11]], 'o');
+      let s = m.svg;
+      const dard = limb([[64, 204, 7], [66, 178, 5.5], [67, 162, 4.6]], 'k'); s += dard.svg + bud(67, 162, -92, 'b', 1.5);
+      const lamb = limb([[126, 192, 8], [132, 168, 8], [138, 150, 8.5]], 'k'); s += lamb.svg + `<path d="M126 176 q6 -3 12 0 M127 166 q6 -3 12 0" stroke="#3e2723" stroke-width=".9" fill="none"/>` + bud(138, 148, -85, 'f', 1.7);
+      const bo = limb([[208, 174, 9], [212, 146, 12], [218, 120, 17]], 'k'); s += bo.svg + limb([[216, 118, 5.5], [204, 92, 4.5]], 'y').svg + limb([[222, 118, 5.5], [238, 90, 4.5]], 'y').svg + bud(204, 92, -110, 'b', 1.2) + bud(238, 90, -70, 'f', 1.4);
+      const br = limb([[282, 162, 5.5], [296, 126, 4.6], [292, 86, 4], [306, 50, 3.4], [322, 22, 3]], 'y'); s += br.svg + bud(296, 126, -30, 'b', 1) + bud(292, 88, 200, 'b', 1) + bud(322, 22, -70, 'f', 1.3);
+      s += lab(67, 162, 8, 120, ['DARD', 'à laisser'], { c: '#33691e', b: 1 });
+      s += lab(138, 148, 88, 64, ['LAMBOURDE', 'à conserver (fleurs)'], { c: '#ad1457', b: 1 });
+      s += lab(218, 120, 170, 40, ['BOURSE : ne jamais couper'], { c: '#6d4c41', b: 1 });
+      s += lab(292, 88, 168, 222, ['BRINDILLE longue : raccourcir', 'à 3–4 yeux (sauf si couronnée)'], { c: '#c62828', b: 1 });
+      s += cutLine(286, 60, 300, 72);
+      return s;
+    } };
+  PO.charpentiere = { titre: 'Raccourcir le prolongement d’une charpentière', pts: ['Repérez la pousse de l’année (lisse, plus claire) au bout de la charpentière : c’est le « prolongement ».', 'Raccourcissez‑la d’un tiers environ, au‑dessus d’un bourgeon tourné vers l’extérieur et vers le haut.', 'Vous obtenez des ramifications plus fournies, et la branche garde son angle d’ouverture.'],
+    draw() {
+      const m = limb([[-8, 232, 30], [70, 210, 26], [150, 182, 21], [206, 152, 16]], 'o');
+      const y1 = limb([[204, 152, 13], [246, 126, 11], [288, 102, 9]], 'y'), y2 = limb([[288, 102, 9], [318, 82, 7.4], [346, 60, 6]], 'c');
+      let s = m.svg + y1.svg + y2.svg;
+      const b1 = at(y1.s, .35), b2 = at(y1.s, .7), b3 = at(y1.s, 1);
+      s += bud(b1.x + b1.nx * b1.w / 2, b1.y + b1.ny * b1.w / 2, b1.ang + 40, 'b', 1.5) + bud(b2.x - b2.nx * b2.w / 2, b2.y - b2.ny * b2.w / 2, b2.ang - 40, 'b', 1.6) + bud(b3.x - b3.nx * 3, b3.y - b3.ny * 3, b3.ang - 42, 'b', 1.6);
+      s += cutFace(290, 101, 30, 9.5) + cutLine(280, 112, 302, 92) + secateur(292, 96, -140, .9);
+      s += T(8, 24, 'Prolongement de l’année', { b: 1, c: '#5d4037', s: 10.5 }) + T(8, 37, '(pousse lisse et claire)', { c: '#5d4037' });
+      s += lab(262, 116, 150, 160, ['Couper le dernier tiers', 'de la pousse'], { c: '#d32f2f', b: 1 });
+      s += lab(b3.x - b3.nx * 4, b3.y - b3.ny * 5, 120, 100, ['Couper au-dessus d’un', 'bourgeon extérieur ✔'], { c: '#2e7d32', b: 1 });
+      s += lab(b1.x + b1.nx * 6, b1.y + b1.ny * 8, 168, 222, ['Bourgeon vers l’intérieur ✘', 'à ne pas choisir'], { c: '#c62828', b: 1 });
+      s += lab(120, 196, 6, 118, ['Bois de plus de 1 an :', 'on n’y touche pas'], { c: '#455a64', b: 1 });
+      return s;
+    } };
+
+  /* ============================ PÊCHER ============================ */
+  const PE = {};
+  PE.mixte = { titre: 'Pêcher : rameau mixte et bourgeons triples', pts: ['Le pêcher porte ses fruits sur le bois de l’an dernier. Sur un rameau, repérez les « triplets » : 2 bourgeons à fleurs ronds et duveteux entourant 1 bourgeon à bois pointu.', 'Raccourcissez le rameau au‑dessus d’un triplet ou d’un bourgeon à bois : ne coupez jamais au‑dessus d’un bourgeon à fleur isolé, le rameau sécherait.', 'Après la récolte, coupez le rameau qui a fructifié juste au‑dessus du rameau de remplacement, près de sa base.'],
+    draw() {
+      const t = limb([[-8, 222, 10], [70, 196, 9.4], [150, 170, 8.6], [230, 140, 7.6], [300, 114, 6.6], [346, 96, 6]], 'y');
+      let s = t.svg;
+      const trip = (f, side) => { const p = at(t.s, f), nx = side * p.nx, ny = side * p.ny, ox = p.x + nx * p.w / 2, oy = p.y + ny * p.w / 2; return bud(ox + p.tx * -3, oy + p.ty * -3, p.ang + side * 70, 'p', .95) + bud(ox + p.tx * 4, oy + p.ty * 4, p.ang + side * 70, 'p', .95) + bud(ox + p.tx * 0.5, oy + p.ty * 0.5, p.ang + side * 30, 'b', 1.15); };
+      s += trip(.22, -1) + trip(.45, -1) + trip(.66, -1) + trip(.86, -1);
+      const c = at(t.s, .96); s += cutLine(c.x - 8, c.y + 8, c.x + 8, c.y - 8);
+      s += zoom(86, 90, 66, 3.6, at(t.s, .66).x, at(t.s, .66).y - 6, () => t.svg + trip(.66, -1) + trip(.45, -1));
+      s += lab(at(t.s, .45).x, at(t.s, .45).y - 10, 168, 44, ['Triplet : 2 bourgeons à fleurs', '+ 1 bourgeon à bois au milieu'], { c: '#ad1457', b: 1 });
+      s += lab(c.x, c.y, 236, 206, ['Couper juste au-dessus d’un', 'triplet ou d’un bourgeon à bois'], { c: '#d32f2f', b: 1 });
+      s += T(180, 238, 'Jamais au-dessus d’une fleur isolée ✘', { c: '#c62828', b: 1 });
+      return s;
+    } };
+
+  /* ============================ BOUQUET DE MAI (cerisier, prunier, abricotier) ============================ */
+  const BM = {};
+  BM.bouquet = { titre: 'Cerisier, prunier, abricotier : bouquets de mai', pts: ['Le « bouquet de mai » est un rameau très court (1 à 3 cm) qui porte une couronne de bourgeons à fleurs et un bourgeon à bois au centre. Il fructifie plusieurs années de suite : ne le coupez jamais.', 'Coupez plutôt les gourmands verticaux, les branches mortes ou croisées, et raccourcissez légèrement les prolongements.', 'Taillez juste après la récolte (juillet‑août) ou en été sec, jamais en hiver (gommose, chancre).'],
+    draw() {
+      const m = limb([[-8, 200, 24], [90, 178, 21], [200, 146, 17], [346, 100, 13]], 'o'); let s = m.svg;
+      const spur = (x, y, k, open) => { let g = limb([[x, y, 8 * k], [x + 2, y - 10 * k, 7 * k], [x + 3, y - 20 * k, 7 * k]], 'k').svg; const cx = x + 3, cy = y - 20 * k; for (let i = 0; i < 7; i++) { const a = -160 + i * 22; g += leaf(cx, cy, a, .22 * k, '#8bc34a'); } for (let i = 0; i < 6; i++) { const a = (-150 + i * 24) * Math.PI / 180, r = 9 * k; g += open ? `<g transform="translate(${F(cx + Math.cos(a) * r)} ${F(cy + Math.sin(a) * r)})"><circle r="${3.2 * k}" fill="#fff" stroke="#e1bee7" stroke-width=".8"/><circle r="${1 * k}" fill="#fbc02d"/></g>` : bud(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, -150 + i * 24 + 90 - 90, 'f', .8 * k); } return g; };
+      s += spur(70, 184, 1.3) + spur(150, 162, 1.3) + spur(238, 134, 1.3) + spur(300, 110, 1.2);
+      s += limb([[250, 130, 6], [262, 80, 5], [270, 40, 4]], 'c').svg + cutFace(270, 40, 0, 4);
+      s += lab(73, 154, 8, 100, ['Bouquet de mai :', 'ne jamais couper'], { c: '#ad1457', b: 1 });
+      s += lab(262, 80, 196, 30, ['Gourmand vertical :', 'à supprimer'], { c: '#d32f2f', b: 1 });
+      s += zoom(250, 200, 48, 2.3, 153, 140, () => m.svg + spur(150, 162, 1.3, true));
+      s += T(8, 236, 'Loupe : le même bouquet en fleurs', { c: '#1565c0', s: 9 });
+      return s;
+    } };
+
+  /* ============================ VIGNE ============================ */
+  const VI = {};
+  VI.baguette = { titre: 'Vigne : la baguette et ses yeux', pts: ['Au Guyot simple, on garde une baguette de 6 à 10 yeux (bourgeons), arquée et attachée sur le fil du bas : elle portera les grappes.', 'Comptez les yeux à partir de la base ; coupez 2 cm au‑dessus du dernier œil conservé.', 'À côté, un courson de 2 yeux produira les futures baguettes.'],
+    draw() {
+      const cane = limb([[4, 200, 11], [70, 160, 10], [150, 130, 9], [230, 120, 8], [300, 124, 7]], 'y'); let s = `<line x1="0" y1="150" x2="340" y2="150" stroke="#607d8b" stroke-width="2"/>` + cane.svg;
+      const pos = [.12, .24, .36, .48, .6, .72, .84, .95];
+      pos.forEach((f, i) => { const p = at(cane.s, f); s += `<ellipse cx="${F(p.x)}" cy="${F(p.y)}" rx="${p.w * .7}" ry="${p.w * .45}" transform="rotate(${F(p.ang)} ${F(p.x)} ${F(p.y)})" fill="#8d6748" stroke="#4e342e" stroke-width=".8"/>` + bud(p.x + (i % 2 ? 1 : -1) * p.nx * p.w / 2, p.y + (i % 2 ? 1 : -1) * p.ny * p.w / 2, p.ang + (i % 2 ? 1 : -1) * 75, 'g', 1.7) + num(F(p.x - (i % 2 ? 1 : -1) * p.nx * 18), F(p.y - (i % 2 ? 1 : -1) * p.ny * 18), i + 1, '#7b1fa2'); });
+      const e = at(cane.s, 1); s += limb([[296, 124, 6.6], [330, 128, 6], [350, 132, 5.6]], 'c').svg + cutLine(e.x + 14, e.y - 10, e.x + 12, e.y + 14);
+      s += `<path d="M76 146 l0 10 M200 120 l0 34" stroke="#2e7d32" stroke-width="2.4" opacity=".8"/>` + lab(200, 138, 176, 222, ['Attache sur le fil du bas', '(la baguette est arquée)'], { c: '#2e7d32', b: 1 });
+      s += lab(e.x + 13, e.y + 2, 196, 40, ['Couper à 2 cm au-dessus', 'du dernier œil (ici le 8e)'], { c: '#d32f2f', b: 1 });
+      s += lab(at(cane.s, .12).x - 4, at(cane.s, .12).y - 12, 8, 90, ['Œil n° 1 (le plus', 'proche du pied)'], { c: '#7b1fa2', b: 1 });
+      return s;
+    } };
+  VI.noeud = { titre: 'Vigne : couper entre deux nœuds', pts: ['Sur un sarment, les yeux sont portés par des nœuds renflés. Entre deux nœuds, le sarment est creux (la moelle), mais chaque nœud est fermé par une cloison pleine, le diaphragme.', 'Coupez 2 cm au‑dessus de l’œil, dans l’entre‑nœud : la cloison voisine protège l’œil du dessèchement.', 'Ne coupez jamais juste au‑dessus de l’œil : il sécherait et ne partirait pas.'],
+    draw() {
+      const cane = limb([[-8, 178, 16], [90, 156, 15], [190, 124, 14], [300, 90, 13]], 'y'); let s = cane.svg;
+      [.22, .62].forEach((f, i) => { const p = at(cane.s, f); s += `<ellipse cx="${F(p.x)}" cy="${F(p.y)}" rx="9" ry="${p.w * .7}" transform="rotate(${F(p.ang)} ${F(p.x)} ${F(p.y)})" fill="#8d6748" stroke="#4e342e" stroke-width="1"/>` + bud(p.x - p.nx * p.w * .5, p.y - p.ny * p.w * .5, p.ang - 70, 'g', 2.3); });
+      const n2 = at(cane.s, .62); s += cutLine(n2.x + 40, n2.y + 2, n2.x + 64, n2.y - 24) + secateur(n2.x + 52, n2.y - 10, -140, .8);
+      s += `<g transform="translate(16 206)"><rect x="0" y="-11" width="130" height="22" rx="3" fill="#f3e5c8" stroke="#8d6748" stroke-width="1.3"/><rect x="38" y="-11" width="7" height="22" fill="#8d6748"/><rect x="96" y="-11" width="7" height="22" fill="#8d6748"/><text x="20" y="3" font-size="8" fill="#6d4c41" text-anchor="middle">creux</text><text x="70" y="3" font-size="8" fill="#6d4c41" text-anchor="middle">moelle creuse</text></g>`;
+      s += T(16, 188, 'Coupe longitudinale d’un sarment', { c: '#1565c0', s: 9, b: 1 }) + lab(41, 206, 160, 232, ['Diaphragme : cloison pleine', 'qui protège l’œil'], { c: '#6d4c41', b: 1 });
+      s += lab(n2.x + 52, n2.y - 10, 190, 34, ['Couper à 2 cm au-dessus', 'de l’œil, dans l’entre-nœud'], { c: '#d32f2f', b: 1 });
+      return s;
+    } };
+
+  /* ============================ PETITS FRUITS ============================ */
+  const PF = {};
+  PF.framboisier = { titre: 'Framboisier : couper au ras du sol', pts: ['Les tiges qui ont fructifié (brun grisâtre, écorce qui s’écaille) se coupent au ras du sol, à 2 ou 3 cm, sans laisser de chicot.', 'Les tiges vertes de l’année se conservent : 8 à 10 par mètre, palissées. Supprimez les drageons qui s’échappent hors du rang.', 'Pour les variétés remontantes, on coupe toutes les tiges en février.'],
+    draw() {
+      let s = soil(168);
+      [60, 100].forEach(x => { s += limb([[x, 170, 9], [x - 3, 120, 8], [x - 5, 60, 7], [x - 8, 14, 6]], 'c').svg; });
+      [52, 92].forEach((x, i) => { s += limb([[x + 14, 170, 9], [x + 14, 158, 8.4]], 'o').svg + cutFace(x + 14, 157, 0, 8); });
+      s += limb([[150, 172, 9], [152, 120, 8], [150, 60, 7], [158, 16, 6]], 'g').svg + limb([[190, 172, 8], [188, 120, 7], [194, 70, 6], [190, 30, 5]], 'g').svg + limb([[230, 172, 7], [240, 150, 6.4], [262, 146, 5.6]], 'g').svg;
+      [[120, 150], [170, 100], [150, 80]].forEach(([x, y]) => { s += leaf(x, y, -40, .5, '#7cb342'); });
+      s += `<g stroke="#a1887f" stroke-width="1.4" fill="none" opacity=".85"><path d="M60 190 q-8 24 -26 40 M60 190 q10 24 22 44 M150 192 q-4 26 2 48 M150 192 q16 22 40 38 M200 192 q8 24 6 46"/></g>`;
+      s += secateur(118, 150, 200, .9) + cutLine(112, 160, 136, 150);
+      s += lab(60, 90, 10, 24, ['Tiges ayant fructifié :', 'couper à 2-3 cm du sol'], { c: '#d32f2f', b: 1 });
+      s += lab(190, 70, 226, 44, ['Tiges vertes de l’année :', 'à conserver et à palisser'], { c: '#2e7d32', b: 1 });
+      s += lab(246, 147, 214, 124, ['Drageon hors du rang :', 'à supprimer'], { c: '#c62828', b: 1 });
+      s += T(200, 216, 'racines traçantes', { c: '#f3e5d8', s: 9 });
+      return s;
+    } };
+  PF.cassis = { titre: 'Cassissier : supprimer les vieilles tiges à la base', pts: ['Les vieilles tiges sont épaisses, à l’écorce foncée, presque noire, et portent de courts rameaux. Les jeunes sont plus claires et lisses.', 'Chaque hiver, coupez au ras du sol un tiers des plus vieilles (scie d’élagage ou sécateur à deux mains).', 'Gardez 10 à 12 tiges de 1 à 3 ans, bien réparties, pour un buisson aéré.'],
+    draw() {
+      let s = soil(176);
+      [[70, 40, 'c'], [112, 30, 'c']].forEach(([x, w]) => { s += limb([[x, 178, 17], [x - 4, 130, 14], [x - 12, 70, 12], [x - 18, 10, 10]], 'c').svg; });
+      s += limb([[150, 178, 11], [152, 120, 9.4], [150, 60, 8.4], [146, 12, 7]], 'k').svg + limb([[190, 178, 10], [198, 120, 8.6], [206, 60, 7.4], [212, 14, 6.4]], 'k').svg + limb([[232, 178, 9], [246, 130, 7.6], [270, 86, 6.4]], 'y').svg + limb([[270, 178, 8], [290, 140, 6.4], [322, 112, 5.4]], 'y').svg;
+      [[66, 150], [104, 120]].forEach(([x, y]) => { s += leaf(x, y, 30, .5, '#558b2f'); });
+      s += cutFace(71, 175, 0, 16) + secateur(38, 168, 20, .9);
+      s += lab(70, 100, 8, 30, ['Vieille tige : écorce foncée,', 'grosse, ramifiée → couper au sol'], { c: '#d32f2f', b: 1 });
+      s += lab(206, 60, 190, 228, ['Tige de 1 à 3 ans : claire,', 'lisse → à conserver'], { c: '#2e7d32', b: 1 });
+      s += lab(270, 112, 214, 30, ['Jeunes tiges : le buisson', 'se renouvelle'], { c: '#2e7d32', b: 1 });
+      return s;
+    } };
+  PF.groseillier = { titre: 'Groseillier : lambourdes à 2 yeux', pts: ['Le groseillier fructifie sur des rameaux courts (lambourdes) implantés sur le bois de 2 ans et plus.', 'Raccourcissez chaque rameau latéral de l’année à 2 yeux : ils forment de nouvelles lambourdes.', 'Raccourcissez les prolongements d’un tiers et supprimez les branches qui retombent.'],
+    draw() {
+      const m = limb([[-8, 196, 22], [90, 176, 19], [200, 146, 16], [346, 108, 13]], 'o'); let s = m.svg;
+      const lat = (x, y, dx, dy, st) => limb([[x, y, 7], [x + dx * .5, y + dy * .5, 6], [x + dx, y + dy, 5]], st);
+      const L1 = lat(70, 176, 10, -70, 'c'), keep1 = limb([[70, 176, 7], [72, 158, 6.4], [74, 144, 6]], 'k');
+      s += L1.svg + keep1.svg + bud(73, 150, -88, 'b', 1.4) + bud(72, 160, -120, 'b', 1.3);
+      s += limb([[160, 156, 7], [162, 134, 6.5], [163, 122, 6]], 'k').svg + bud(163, 124, -88, 'f', 1.4) + bud(162, 134, -130, 'b', 1.3) + limb([[160, 156, 7], [176, 100, 5.4], [182, 50, 4.6]], 'c').svg;
+      s += limb([[250, 134, 7], [252, 112, 6.4], [254, 100, 6]], 'k').svg + bud(254, 102, -88, 'f', 1.4) + bud(252, 112, -30, 'b', 1.2);
+      const grap = (x, y) => { let g = `<path d="M${x} ${y} q4 10 0 22" stroke="#6b8e23" stroke-width="1.2" fill="none"/>`; for (let i = 0; i < 6; i++) g += `<circle cx="${x + (i % 2 ? 3.5 : -3.5)}" cy="${y + 6 + i * 3.6}" r="3.6" fill="#e53935" stroke="#8e0000" stroke-width=".5"/><circle cx="${x + (i % 2 ? 2.4 : -4.6)}" cy="${y + 5 + i * 3.6}" r="1" fill="#fff" opacity=".6"/>`; return g; };
+      s += grap(166, 146) + grap(260, 126) + leaf(75, 146, -20, .6) + leaf(255, 108, -40, .55);
+      s += cutLine(178, 66, 192, 72) + secateur(178, 68, -150, .75);
+      s += lab(73, 150, 8, 70, ['Lambourde : rameau court', 'à 2 yeux'], { c: '#ad1457', b: 1 });
+      s += lab(176, 98, 190, 20, ['Rameau trop long :', 'couper à 2 yeux'], { c: '#d32f2f', b: 1 });
+      s += lab(163, 156, 100, 232, ['Les grappes poussent', 'sur le bois de 2 ans'], { c: '#455a64', b: 1 });
+      return s;
+    } };
+  PF.myrtillier = { titre: 'Myrtillier : bourgeons à fleurs et renouvellement', pts: ['Au bout des rameaux, les gros bourgeons ronds sont des bourgeons à fleurs ; les plus fins et pointus sont des bourgeons à bois.', 'Éclaircissez si trop de bourgeons à fleurs (on garde 2 à 3 par rameau les 2 premières années).', 'À partir de 4 ans, coupez au ras du sol les plus vieilles branches (écorce grise et rugueuse) pour les remplacer par des tiges rouges et lisses.'],
+    draw() {
+      const tw = limb([[160, 120, 8], [200, 96, 6.4], [250, 70, 5.4], [300, 46, 4.6]], 'y'); let s = tw.svg;
+      [.3, .55, .8, 1].forEach((f, i) => { const p = at(tw.s, f); s += `<g transform="translate(${F(p.x + p.nx * (i % 2 ? -3 : 3))} ${F(p.y + p.ny * (i % 2 ? -3 : 3))}) rotate(${F(p.ang + (i % 2 ? -50 : 50) + 90)})"><ellipse cx="0" cy="-8" rx="6" ry="8" fill="#e57373" stroke="#8e2f2f" stroke-width=".8"/><path d="M-3 -6 q3 -3 6 0 M-4 -11 q4 -3 8 0" stroke="#8e2f2f" stroke-width=".6" fill="none"/></g>`; });
+      const p2 = at(tw.s, .42); s += bud(p2.x + p2.nx * -3, p2.y + p2.ny * -3, p2.ang - 40, 'b', 1.5);
+      s += lab(at(tw.s, .8).x, at(tw.s, .8).y - 8, 210, 24, ['Bourgeons à fleurs : gros, ronds', '(les fruits de cet été)'], { c: '#ad1457', b: 1 });
+      s += lab(p2.x - 4, p2.y - 6, 100, 66, ['Bourgeon à bois : fin, pointu'], { c: '#33691e', b: 1 });
+      s += soil(200);
+      s += limb([[60, 204, 24], [58, 170, 22], [52, 120, 18], [40, 72, 14]], 'c').svg + limb([[120, 204, 14], [124, 170, 12], [132, 130, 10], [146, 100, 8]], 'g').svg + limb([[190, 204, 12], [196, 176, 10], [206, 150, 8]], 'g').svg;
+      s += cutFace(60, 200, 0, 22) + secateur(22, 194, 20, .8);
+      s += lab(52, 140, 6, 104, ['Vieille branche > 4 ans :', 'couper au ras du sol'], { c: '#d32f2f', b: 1 });
+      s += lab(124, 170, 150, 188, ['Jeune tige rouge et lisse ✔'], { c: '#2e7d32', b: 1 });
+      return s;
+    } };
+  PF.fraisier = { titre: 'Fraisier : collet, cœur et stolons', pts: ['Le collet est la base ligneuse de la touffe : ne l’entaillez jamais. Le cœur est le centre d’où sortent les jeunes feuilles.', 'Après la récolte, coupez les vieilles feuilles à 3 cm au‑dessus du collet, en épargnant le cœur.', 'Supprimez les stolons (filets) inutiles ; gardez 2 ou 3 jeunes plants par pied pour renouveler la fraiseraie.'],
+    draw() {
+      let s = soil(150);
+      s += `<g stroke="#d7b58a" stroke-width="1.4" fill="none">` + Array.from({ length: 12 }, (_, i) => `<path d="M${168 + (i - 6) * 3} 152 q${(i - 6) * 9} ${30 + (i % 3) * 16} ${(i - 6) * 7} ${70 + (i % 4) * 10}"/>`).join('') + '</g>';
+      s += `<path d="M150 152 C150 136 186 136 186 152 Z" fill="#7b5a3c" stroke="#3e2723" stroke-width="1.2"/><path d="M156 150 h24" stroke="#4e342e" stroke-width="1"/>`;
+      [[-62, -70, '#558b2f'], [-38, -86, '#558b2f'], [38, -86, '#558b2f'], [62, -70, '#558b2f'], [-50, -52, '#8d6e63'], [50, -52, '#8d6e63']].forEach(([dx, dy, col], i) => { s += `<path d="M168 146 Q${168 + dx / 2} ${146 + dy / 2 - 10} ${168 + dx} ${146 + dy}" stroke="${col}" stroke-width="2.4" fill="none"/><g transform="translate(${168 + dx} ${146 + dy}) rotate(${dx < 0 ? -150 + i * 4 : -30 - i * 4}) scale(.9)"><path d="M0 0 C6 -9 22 -9 26 0 C22 9 6 9 0 0Z" fill="${col === '#558b2f' ? '#66a33a' : '#a1887f'}" stroke="#33691e" stroke-width=".8"/></g>`; });
+      s += `<path d="M162 144 q6 -16 6 -30 M174 144 q-2 -14 6 -26" stroke="#9ccc65" stroke-width="2" fill="none"/>` + `<g transform="translate(168 112)"><path d="M0 0 C-4 -8 -12 -10 -16 -6 C-10 -4 -6 -2 0 0Z" fill="#aed581" stroke="#558b2f" stroke-width=".7"/><path d="M0 0 C4 -8 12 -10 16 -6 C10 -4 6 -2 0 0Z" fill="#aed581" stroke="#558b2f" stroke-width=".7"/></g>`;
+      s += `<path d="M186 146 q60 -10 120 6" stroke="#8bc34a" stroke-width="1.6" fill="none"/><path d="M306 152 l0 10 M296 152 q10 -20 22 -4" stroke="#558b2f" stroke-width="2" fill="none"/><g transform="translate(306 146)">${leaf(0, 0, -120, .4, '#7cb342')}${leaf(0, 0, -60, .4, '#7cb342')}</g>`;
+      s += `<line x1="70" y1="114" x2="270" y2="114" stroke="#d32f2f" stroke-width="2" stroke-dasharray="5 3"/>` + `<line x1="82" y1="114" x2="82" y2="150" stroke="#1565c0" stroke-width="1.4"/><text x="88" y="134" font-size="9.5" fill="#1565c0" font-weight="700" stroke="#fffdf7" stroke-width="3" paint-order="stroke">3 cm</text>`;
+      s += lab(168, 146, 12, 224, ['Collet (base ligneuse) :', 'ne pas entailler'], { c: '#6d4c41', b: 1 }) + lab(168, 116, 200, 30, ['Cœur : jeunes feuilles', 'à préserver'], { c: '#2e7d32', b: 1 });
+      s += T(16, 86, ['Couper les vieilles feuilles', 'à 3 cm du collet'], { c: '#d32f2f', b: 1 }) + lab(250, 144, 232, 190, ['Stolon : couper ou', 'enraciner en godet'], { c: '#455a64', b: 1 });
+      return s;
+    } };
+
+  /* ============================ FIGUIER, NOISETIER, KIWI ============================ */
+  const DV = {};
+  DV.figuier = { titre: 'Figuier : le pincement de juin', pts: ['Les figues de l’année se forment à l’aisselle des feuilles (les plus proches de la base mûriront les premières).', 'Début juin, pincez le bourgeon terminal de la pousse à 5 ou 6 feuilles, entre le pouce et l’index ou au sécateur.', 'La sève se reporte sur les figues, et celles qui n’auront pas mûri avant l’automne sont retirées.'],
+    draw() {
+      const sh = limb([[-8, 226, 16], [80, 196, 14], [160, 158, 12], [236, 116, 10], [296, 78, 8.4]], 'y'); let s = sh.svg;
+      const fl = (x, y, a, k) => `<g transform="translate(${F(x)} ${F(y)}) rotate(${a}) scale(${k})"><path d="M0 0 C-4 -16 -20 -26 -30 -22 C-26 -16 -34 -10 -30 -4 C-22 -6 -20 4 -26 10 C-14 10 -6 6 0 0Z M0 0 C4 -16 20 -26 30 -22 C26 -16 34 -10 30 -4 C22 -6 20 4 26 10 C14 10 6 6 0 0Z" fill="#5fa033" stroke="#2e5d1a" stroke-width="1.1" transform="rotate(-90)"/><path d="M0 0 l0 -28" stroke="#2e5d1a" stroke-width=".9"/></g>`;
+      const figue = (x, y) => `<g transform="translate(${F(x)} ${F(y)})"><path d="M0 0 C6 -2 8 8 4 14 C1 17 -1 17 -4 14 C-8 8 -6 -2 0 0Z" fill="#8bc34a" stroke="#33691e" stroke-width=".9"/><circle cx="0" cy="-1" r="1.6" fill="#33691e"/></g>`;
+      [.2, .38, .56, .74, .9].forEach((f, i) => { const p = at(sh.s, f); s += fl(p.x, p.y - 4, -50 - i * 6 + (i % 2) * 70, 0.85) + figue(p.x + p.nx * -4 + 4, p.y + p.ny * -4 + 6); s += num(F(p.x + (i % 2 ? 22 : -22)), F(p.y + 26), i + 1, '#2e7d32'); });
+      const tp = at(sh.s, 1); s += `<path d="M${F(tp.x)} ${F(tp.y)} q8 -10 6 -24 q-6 6 -6 24Z" fill="#9ccc65" stroke="#33691e" stroke-width=".9"/>` + cutLine(tp.x - 9, tp.y - 14, tp.x + 13, tp.y - 10);
+      s += lab(tp.x + 4, tp.y - 14, 206, 22, ['Pincer ici, au-dessus', 'de la 5e–6e feuille'], { c: '#d32f2f', b: 1 });
+      s += lab(at(sh.s, .38).x + 4, at(sh.s, .38).y + 10, 30, 166, ['Jeune figue à l’aisselle', 'de la feuille'], { c: '#33691e', b: 1 });
+      s += zoom(86, 70, 52, 2.8, tp.x + 2, tp.y - 10, () => sh.svg + `<path d="M${F(tp.x)} ${F(tp.y)} q8 -10 6 -24 q-6 6 -6 24Z" fill="#9ccc65" stroke="#33691e" stroke-width=".9"/>` + cutLine(tp.x - 9, tp.y - 14, tp.x + 13, tp.y - 10));
+      return s;
+    } };
+  DV.noisetier = { titre: 'Noisetier : chatons, fleurs femelles et drageons', pts: ['Les chatons (fleurs mâles) pendent en longues grappes jaune‑vert ; la fleur femelle est minuscule, enfermée dans un bourgeon dont sortent des pistils rouges.', 'Ne taillez qu’après la floraison (février–mars), quand les chatons ont libéré leur pollen : tailler avant supprime noisettes et pollinisation.', 'Les rejets (drageons) qui poussent à la base se coupent au ras du pied, sans laisser de chicot, pour garder 6 à 8 tiges.'],
+    draw() {
+      const tw = limb([[-8, 120, 13], [80, 100, 11], [170, 84, 9.4], [260, 70, 8], [346, 64, 7]], 'y'); let s = tw.svg;
+      const chat = (x, y, l) => { let g = `<path d="M${x} ${y} l0 ${l}" stroke="#a5a15a" stroke-width="5" stroke-linecap="round"/>`; for (let i = 0; i < l / 5; i++) g += `<ellipse cx="${x}" cy="${y + 4 + i * 5}" rx="3.6" ry="2.4" fill="${i % 2 ? '#cdc56a' : '#b7b24f'}"/>`; return g; };
+      [[110, 100, 44], [130, 98, 52], [200, 86, 48], [222, 84, 38], [280, 72, 46]].forEach(([x, y, l]) => { s += chat(x, y + 2, l); });
+      const fb = at(tw.s, .5); s += `<g transform="translate(${F(fb.x)} ${F(fb.y - 6)})"><ellipse cx="0" cy="-5" rx="5" ry="7" fill="#8d6e63" stroke="#4e342e" stroke-width=".8"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${(i - 2.5) * 1.3} -11 l${(i - 2.5) * 1.5} -8" stroke="#d81b60" stroke-width="1.4" stroke-linecap="round"/>`).join('')}</g>`;
+      s += zoom(280, 190, 52, 4.2, fb.x, fb.y - 16, () => tw.svg + `<g transform="translate(${F(fb.x)} ${F(fb.y - 6)})"><ellipse cx="0" cy="-5" rx="5" ry="7" fill="#8d6e63" stroke="#4e342e" stroke-width=".8"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${(i - 2.5) * 1.3} -11 l${(i - 2.5) * 1.5} -8" stroke="#d81b60" stroke-width="1.4" stroke-linecap="round"/>`).join('')}</g>`);
+      s += lab(fb.x, fb.y - 16, 100, 22, ['Fleur femelle : pistils rouges', '(ne pas tailler avant)'], { c: '#ad1457', b: 1 }) + lab(200, 128, 8, 40, ['Chatons mâles : le pollen', 'tombe en février-mars'], { c: '#6d6a20', b: 1 });
+      s += soil(212) + limb([[40, 214, 22], [38, 190, 20], [30, 160, 16]], 'k').svg + limb([[100, 214, 9], [106, 196, 7.6], [122, 172, 6.4]], 'c').svg + cutFace(100, 211, 0, 9) + secateur(66, 207, 12, .7);
+      s += lab(106, 198, 10, 240, ['Drageon : couper au ras du pied'], { c: '#d32f2f', b: 1 });
+      return s;
+    } };
+  DV.kiwi = { titre: 'Kiwi : couper après le dernier fruit', pts: ['Les fruits naissent sur des rameaux de l’année issus du bois de l’an dernier, à l’aisselle des feuilles. Sur le rameau, les cicatrices des fruits marquent l’endroit où ils étaient.', 'En hiver, recoupez le rameau à 3 à 5 yeux au‑delà de la dernière cicatrice de fruit.', 'En été, pincez à 5 ou 6 feuilles au‑dessus du dernier fruit pour que la lumière arrive jusqu’aux kiwis.'],
+    draw() {
+      let s = `<line x1="0" y1="40" x2="340" y2="40" stroke="#607d8b" stroke-width="2.4"/>` + limb([[-8, 46, 15], [100, 44, 14], [210, 40, 13], [346, 42, 12]], 'o').svg;
+      const lat = limb([[110, 48, 9], [116, 80, 8.4], [122, 108, 7.6], [134, 138, 6.8], [152, 168, 6]], 'y'); s += lat.svg;
+      const kiwi = (x, y, a) => `<g transform="translate(${F(x)} ${F(y)}) rotate(${a})"><ellipse cx="0" cy="0" rx="9" ry="13" fill="#a1825f" stroke="#5d4037" stroke-width="1"/><path d="M-5 -6 l2 -2 M2 -7 l2 -2 M-3 2 l2 -2 M4 3 l2 -2 M-4 8 l2 -2" stroke="#6d4c41" stroke-width=".7"/></g>`;
+      [[.3, 1], [.52, -1]].forEach(([f, sd]) => { const p = at(lat.s, f); s += `<path d="M${F(p.x)} ${F(p.y)} q${sd * 10} 6 ${sd * 10} 16" stroke="#6d4c41" stroke-width="2" fill="none"/>` + kiwi(p.x + sd * 12, p.y + 26, sd * -10); s += `<ellipse cx="${F(p.x)}" cy="${F(p.y)}" rx="5" ry="3" fill="#6d4c41" opacity=".8"/>`; });
+      const lastSc = at(lat.s, .62); s += `<g stroke="#5d4037" stroke-width="1.6"><line x1="${F(lastSc.x - 7)}" y1="${F(lastSc.y)}" x2="${F(lastSc.x + 7)}" y2="${F(lastSc.y)}"/></g>`;
+      [.7, .78, .86, .93].forEach((f, i) => { const p = at(lat.s, f); s += `<ellipse cx="${F(p.x)}" cy="${F(p.y)}" rx="6" ry="4" fill="#8d6748" stroke="#4e342e" stroke-width=".8"/>` + bud(p.x + (i % 2 ? 1 : -1) * p.w / 2, p.y, (i % 2 ? 0 : 180), 'g', 1.2) + num(F(p.x + (i % 2 ? 22 : -22)), F(p.y), i + 2, '#7b1fa2'); });
+      const e = at(lat.s, .94); s += limb([[152, 168, 6], [162, 186, 5.6], [170, 204, 5.2]], 'c').svg + cutLine(e.x - 10, e.y + 8, e.x + 12, e.y + 2);
+      s += lab(lastSc.x + 6, lastSc.y, 200, 100, ['Cicatrice du dernier fruit', '(rien ne repart avant)'], { c: '#6d4c41', b: 1 });
+      s += lab(e.x + 10, e.y + 6, 196, 196, ['Couper à 3-5 yeux', 'au-delà du dernier fruit'], { c: '#d32f2f', b: 1 });
+      s += T(14, 22, 'Fil de palissage de la pergola', { c: '#455a64', s: 9 });
+      return s;
+    } };
+
+  /* ============================ FIGURES PAR ESPÈCE ============================ */
+  const BASE = [U.anatomie, U.coupe], LIG = [U.branche];
+  const MAP = {
+    pommier: [...BASE, PO.fruitiers, PO.charpentiere, ...LIG], poirier: [...BASE, PO.fruitiers, PO.charpentiere, ...LIG],
+    pecher: [...BASE, PE.mixte, ...LIG], abricotier: [...BASE, BM.bouquet, ...LIG], prunier: [...BASE, BM.bouquet, ...LIG], cerisier: [...BASE, BM.bouquet, ...LIG],
+    noyer: [...BASE, ...LIG], figuier: [...BASE, DV.figuier, ...LIG], noisetier: [...BASE, DV.noisetier, ...LIG], kiwi: [...BASE, DV.kiwi],
+    vigne: [U.coupe, VI.baguette, VI.noeud], framboisier: [U.coupe, PF.framboisier], cassissier: [...BASE, PF.cassis], groseillier: [...BASE, PF.groseillier],
+    myrtillier: [PF.myrtillier, U.coupe], fraisier: [PF.fraisier],
+    citronnier: [...BASE, ...LIG], oranger: [...BASE, ...LIG], mandarinier: [...BASE, ...LIG], kumquat: [...BASE, ...LIG]
+  };
+  Schemas.tailleGrosPlan = p => plate(p.draw());
+  Views.tailleGrosPlans = function (id) {
+    const L = MAP[id]; if (!L) return '';
+    return `<h3>🔍 Gros plans réalistes</h3>` + L.map(p => `<figure class="schema big"><figcaption><b>${esc(p.titre)}</b></figcaption>${Schemas.tailleGrosPlan(p)}<ul class="tip-list small">${p.pts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></figure>`).join('');
+  };
+  Views.tailleGrosPlansIds = () => Object.keys(MAP);
+  Views.tailleGrosPlansAll = () => [U.anatomie, U.coupe, U.branche, PO.fruitiers, PO.charpentiere, PE.mixte, BM.bouquet, VI.baguette, VI.noeud, PF.framboisier, PF.cassis, PF.groseillier, PF.myrtillier, PF.fraisier, DV.figuier, DV.noisetier, DV.kiwi];
+
+  /* insertion dans les schémas de taille, avant les schémas pas à pas */
+  const oldTS = Views.tailleSchemas;
+  Views.tailleSchemas = function (id, forPrint) {
+    const h = oldTS.call(this, id, forPrint); if (!h || !MAP[id]) return h;
+    const k = h.indexOf('<figure class="schema"><figcaption>'); const gp = Views.tailleGrosPlans(id);
+    return k < 0 ? h + gp : h.slice(0, k) + gp + '<h3>Schémas pas à pas</h3>' + h.slice(k);
   };
 })();
 
@@ -11175,6 +11816,7 @@ const Notice = (() => {
   const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
   const RG = (cx, cy, r, z, s, more) => Object.assign({ t: 'ringl', cx, cy, r, z, s }, more);
   const find = id => FAB.find(f => f.id === id);
+  const norm = sc => { const m = Math.min(...sc.filter(i => !i.bg && i.s != null).map(i => i.s)); if (m > 0) sc.forEach(i => { if (!i.bg && i.s != null) i.s -= m; }); return sc; };
   const ACHAT_TXT = 'Prix indicatifs, à vérifier en magasin.';
 
   /* ================= GOUTTE-À-GOUTTE PAR GRAVITÉ ================= */
@@ -11211,7 +11853,7 @@ const Notice = (() => {
       { titre: 'Poser les lignes', texte: 'Raccordez une ligne de culture D par rang (té sur la ligne principale), goutteurs au pied de chaque plante (tous les 30 à 50 cm). Bouchez la fin de chaque ligne et fixez avec des piquets en U tous les mètres.', pieces: ['D × 1'], astuce: 'Gardez les lignes à 15 m maximum : au-delà, la pression de gravité ne suffit plus.' },
       { titre: 'Pailler', texte: 'Recouvrez les lignes de 5 à 8 cm de paillage E : l’eau reste au sol et l’arrosage baisse d’un tiers.', pieces: ['E × 1'], attention: 'Gardez le paillage à 5 cm des tiges.' },
       { titre: 'Régler et tester', texte: 'Ouvrez le robinet et vérifiez que chaque goutteur coule. Arrosez 30 à 60 minutes deux à trois fois par semaine en été, et contrôlez l’humidité à 5 cm de profondeur.', pieces: [], verif: 'Tous les goutteurs coulent de façon régulière, sans fuite.' }],
-    scene: g, fin: 'Votre potager s’arrose sans robinet ni pompe, uniquement avec l’eau de pluie et la gravité.'
+    scene: norm(g), fin: 'Votre potager s’arrose sans robinet ni pompe, uniquement avec l’eau de pluie et la gravité.'
   };
 
   /* ================= TUNNEL VÉGÉTAL ================= */
@@ -11247,7 +11889,7 @@ const Notice = (() => {
       { titre: 'Semer ou planter', texte: 'Au pied de chaque jambe, semez ou plantez C tous les 30 à 40 cm (haricots, concombres, capucines, courges…). Arrosez bien après semis.', pieces: ['C × 1'], astuce: 'Alternez une légumineuse (haricot) et une plante qui aime la fraîcheur (concombre).' },
       { titre: 'Guider', texte: 'Dès que les premières tiges font 20 cm, guidez-les vers le treillis avec un lien souple D, sans les serrer.', pieces: ['D × 1'] },
       { titre: 'Récolter', texte: 'Cueillez souvent pour relancer la production. Les fruits pendent à hauteur de main au-dessus du passage ; soutenez les courges avec un filet.', pieces: [], fin: 1 }],
-    scene: t, fin: 'Votre tunnel donne de l’ombre l’été et vous récoltez sans vous baisser.'
+    scene: norm(t), fin: 'Votre tunnel donne de l’ombre l’été et vous récoltez sans vous baisser.'
   };
 
   const reg = (id, key) => { Schemas[key] = () => Notice.scene(NOTICES[id].scene, null, 340, 230, find(id).nom); FAB_SCHEMAS[id] = [['Vue 3D', key]]; };
@@ -11264,6 +11906,7 @@ const Notice = (() => {
   const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
   const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
   const find = id => FAB.find(f => f.id === id);
+  const norm = sc => { const m = Math.min(...sc.filter(i => !i.bg && i.s != null).map(i => i.s)); if (m > 0) sc.forEach(i => { if (!i.bg && i.s != null) i.s -= m; }); return sc; };
 
   FAB.push({ id: 'biochar-fosse', nom: 'Biochar en fosse conique (amender la terre)', emoji: '⚫', niveau: 'Moyen', duree: '2 h de feu + 1 à 2 semaines de chargement', cout: '0 à 20 €', schema: null,
     resume: 'Transformer des branches et tailles non traitées en charbon végétal (biochar) dans une fosse en cône : on brûle le bois par le haut, donc avec très peu de fumée, puis on éteint à l’eau. Chargé de compost, il améliore durablement la terre.',
@@ -11280,8 +11923,8 @@ const Notice = (() => {
   g.push(B(32, 32, 0, 56, 36, 8, 'brick', 2));
   g.push(B(24, 26, 8, 72, 8, 8, 'wood', 3), B(24, 46, 8, 72, 8, 8, 'wood', 3), B(24, 66, 8, 72, 8, 8, 'wood', 3));
   g.push(B(28, 36, 16, 64, 8, 8, 'wood', 3), B(28, 56, 16, 64, 8, 8, 'wood', 3));
-  g.push(B(160, 10, 0, 40, 30, 22, 'metal', 4), B(160, 60, 0, 40, 30, 14, 'straw', 5));
-  g.push(TG([60, 50, 26], 'A', 3), TG([60, 50, -2], 'B', 2), TG([180, 25, 26], 'C', 4), TG([180, 75, 18], 'D', 5));
+  g.push(B(160, 10, 0, 40, 30, 22, 'metal', 5), B(160, 60, 0, 40, 30, 14, 'straw', 6), AR([60, 50, 60], [60, 50, 30], 4), TG([60, 50, 68], 'eau', 4));
+  g.push(TG([60, 50, 26], 'A', 3), TG([60, 50, -2], 'B', 2), TG([180, 25, 26], 'C', 5), TG([180, 75, 18], 'D', 6));
   g.push(DM([0, -8, 0], [120, -8, 0], '≈ 80 cm', 1), AR([60, 50, 50], [60, 50, 30], 3));
   NOTICES['biochar-fosse'] = {
     duree: '2 h de feu, puis chargement 1 à 2 semaines', personnes: '1 à 2 personnes', niveau: 'Moyen',
@@ -11297,10 +11940,279 @@ const Notice = (() => {
       { titre: 'Sécher et concasser', texte: 'Laissez égoutter une nuit puis concassez en morceaux de 2 à 10 mm avec un maillet dans un sac solide. Portez le masque : la poussière de charbon est irritante.', pieces: ['C × 1'], verif: 'Les morceaux sont noirs, légers et sonores.' },
       { titre: 'Charger le biochar', texte: 'Mélangez-le avec 1 à 2 fois son volume de compost mûr D (ou arrosez de purin dilué) et laissez reposer 1 à 2 semaines à l’abri de la pluie.', pieces: ['D × 1'], attention: 'Sans chargement, le biochar absorbe l’azote du sol la première année.' },
       { titre: 'Épandre', texte: 'Étalez 0,5 à 1 L/m² et incorporez dans les 5 à 10 cm de surface (ou 5 à 10 % du terreau des carrés surélevés).', pieces: [], fin: 1 }],
-    scene: g, fin: 'Votre sol retient mieux l’eau et les nutriments, pour des dizaines d’années.'
+    scene: norm(g), fin: 'Votre sol retient mieux l’eau et les nutriments, pour des dizaines d’années.'
   };
   Schemas.biochar3d = () => Notice.scene(NOTICES['biochar-fosse'].scene, null, 340, 230, find('biochar-fosse').nom);
   FAB_SCHEMAS['biochar-fosse'] = [['Vue 3D', 'biochar3d']];
+})();
+
+</script>
+  <script>
+/* Notices illustrées pour les autres styles de culture : planche en pleine terre (avec liste de bois), haie, verger mixte,
+   serre adossée, mare, oya, allées, bassin à poissons, aquaponie, hydroponie (NFT, DWC, Kratky, tour). Dimensions en cm.
+   Le texte de chaque étape reprend celui de la fiche de fabrication (FAB) pour rester cohérent. */
+(() => {
+  const B = (x, y, z, w, d, h, m, s, more) => Object.assign({ t: 'box', x, y, z, w, d, h, m, s }, more);
+  const AR = (a, b, s) => ({ t: 'arrow', a, b, s });
+  const TG = (at, text, s) => ({ t: 'tag', at, text, s });
+  const DM = (a, b, text, s) => ({ t: 'dim', a, b, text, s });
+  const LN = (a, b, s, more) => Object.assign({ t: 'line', a, b, s }, more);
+  const PO = (p, m, s, more) => Object.assign({ t: 'poly', p, m, s }, more);
+  const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
+  const find = id => FAB.find(f => f.id === id);
+  const rect = (x, y, w, d, s, c) => [LN([x, y, 0], [x + w, y, 0], s, { c: c || '#555', w: 1.4, dash: 1 }), LN([x + w, y, 0], [x + w, y + d, 0], s, { c: c || '#555', w: 1.4, dash: 1 }), LN([x + w, y + d, 0], [x, y + d, 0], s, { c: c || '#555', w: 1.4, dash: 1 }), LN([x, y + d, 0], [x, y, 0], s, { c: c || '#555', w: 1.4, dash: 1 })];
+
+  /* Construit la notice : steps = [titre, [index d'étapes de la fiche], options] */
+  function mk(id, meta, steps, scene, fin) {
+    const f = find(id);
+    NOTICES[id] = Object.assign({}, meta, {
+      etapes: steps.map(([titre, idx, o]) => Object.assign({ titre, texte: idx.map(i => f.etapes[i]).join(' ') }, o || {})),
+      scene, fin
+    });
+    const key = id.replace(/[^a-z0-9]/gi, '') + '3d';
+    Schemas[key] = () => Notice.scene(scene, null, 340, 230, f.nom);
+    FAB_SCHEMAS[id] = (FAB_SCHEMAS[id] || []).filter(x => x[1] !== key).concat([['Vue 3D', key]]);
+  }
+
+  /* ============ PLANCHE DE CULTURE EN PLEINE TERRE (bordure en bois) ============ */
+  FAB.push({ id: 'planche-culture', nom: 'Planche de culture en pleine terre (bordure en bois)', emoji: '🟩', niveau: 'Facile', duree: '3 à 4 h', cout: '30 à 80 €', schema: null,
+    resume: 'Une planche permanente de 1,20 m de large : on ne marche jamais dessus, le sol reste souple. Ici avec une bordure en planches qui retient le paillage et les plants (facultative).',
+    dims: 'Planche de 120 cm de large × 300 cm (adaptable) · bordure en planches de 20 cm de haut, épaisseur 25 mm · piquets de 35 cm tous les 1 m',
+    materiel: ['2 planches de 300 cm (ép. 25 mm, haut. 20 cm), bois brut non traité : mélèze, douglas ou châtaignier', '2 planches de 120 cm (mêmes dimensions)', '6 piquets de 5 × 5 × 35 cm (un à chaque angle et un au milieu des longs côtés)', '24 vis inox 5 × 50 mm', '4 piquets et cordeau pour tracer', 'Carton brut, compost mûr (≈ 4 kg/m²), paillage de 5 cm', 'Grelinette ou fourche-bêche, râteau, niveau, visseuse'],
+    etapes: ['Tracer le rectangle avec 4 piquets et un cordeau : 120 cm de large pour atteindre le milieu depuis l’allée (60 cm de portée).', 'Ameublir le sol à la grelinette sans le retourner, retirer les racines et les pierres.', 'Fixer les planches de bordure sur des piquets de 35 cm enfoncés aux angles et tous les 1 m, en les mettant de niveau.', 'Couvrir le sol de carton brun mouillé (recouvrement de 10 cm) pour étouffer les herbes.', 'Étaler 5 à 8 cm de compost mûr, puis griffer légèrement.', 'Pailler de 5 cm (paille, foin, tonte séchée) en laissant le sol nu là où on sème.', 'Semer ou planter. Ne plus jamais marcher sur la planche : tout se fait depuis les allées.'],
+    conseils: ['Sans bordure, la planche fonctionne aussi : redressez simplement les bords à la râteau.', 'Pour une planche plus longue, ajoutez un piquet tous les 1 m.', 'Le bois non traité dure 8 à 12 ans ; évitez le bois traité autoclave.', 'Liste de bois pour une autre longueur : 2 planches de la longueur, 2 planches de 120 cm, 1 piquet par mètre et par côté.'] });
+  { const g = [GR(-40, -40, 340, 160)];
+    [[-3, -3], [297, -3], [-3, 123], [297, 123]].forEach(([x, y]) => g.push(B(x, y, 0, 5, 5, 35, 'dark', 0)));
+    g.push(...rect(0, 0, 300, 120, 0), DM([0, -15, 0], [300, -15, 0], '300 cm', 0), DM([-15, 0, 0], [-15, 120, 0], '120 cm', 0));
+    g.push(B(0, 0, 0, 300, 120, 6, 'soil', 1, { o: 10 }), AR([150, -30, 20], [150, 10, 10], 1));
+    g.push(B(0, -2.5, 0, 300, 2.5, 20, 'wood', 2), B(0, 120, 0, 300, 2.5, 20, 'wood', 2), B(-2.5, -2.5, 0, 2.5, 125, 20, 'wood', 2), B(300, -2.5, 0, 2.5, 125, 20, 'wood', 2), TG([150, -2, 26], 'A', 2), TG([-3, 60, 26], 'B', 2));
+    [100, 200].forEach(x => g.push(B(x, -6, 0, 5, 3.5, 35, 'dark', 2), B(x, 122.5, 0, 5, 3.5, 35, 'dark', 2)));
+    g.push(TG([100, -8, 40], 'C', 2), B(0, 0, 6, 300, 120, 0.8, 'carton', 3, { o: 11 }));
+    g.push(B(0, 0, 6.8, 300, 120, 7, 'dark', 4, { o: 12 }), B(0, 0, 13.8, 300, 120, 4, 'straw', 5, { o: 13 }));
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) g.push(B(30 + i * 60, 22 + j * 38, 17.8, 8, 8, 12, 'green', 6, { o: 3000 + i * 5 + j }));
+    mk('planche-culture', { duree: '3 à 4 heures', personnes: '1 à 2 personnes', niveau: 'Facile', avant: 'Liste de bois pour une planche de 120 × 300 cm : 2 planches de 300 cm et 2 de 120 cm (ép. 25 mm, haut. 20 cm) + 6 piquets de 35 cm. Pour une autre longueur, gardez 2 planches de 120 cm, 2 de la longueur voulue et 1 piquet par mètre et par côté.',
+      pieces: [{ k: 'A', nom: 'Planche longue, bois brut non traité (ép. 25 mm)', qte: 2, box: [300, 2.5, 20] }, { k: 'B', nom: 'Planche courte, bois brut non traité (ép. 25 mm)', qte: 2, box: [120, 2.5, 20] }, { k: 'C', nom: 'Piquet 5 × 5 cm', qte: 6, box: [5, 5, 35], m: 'dark' }],
+      quincaillerie: [{ ico: '🔩', nom: 'Vis inox 5 × 50', qte: 24 }, { ico: '📏', nom: 'Piquets et cordeau de traçage', qte: 4 }],
+      outils: ['📏 Mètre et cordeau', '🔩 Visseuse', '🔨 Maillet', '🧰 Niveau', '🪏 Grelinette', '🧹 Râteau'] },
+      [['Tracer', [0], { pieces: [] }], ['Ameublir le sol', [1], { pieces: [] }], ['Poser la bordure', [2], { pieces: ['A × 2', 'B × 2', 'C × 6'], verif: 'La bordure est de niveau et les angles sont d’équerre.' }], ['Poser le carton', [3], { pieces: [] }], ['Ajouter le compost', [4], { pieces: [] }], ['Pailler', [5], { pieces: [] }], ['Semer ou planter', [6], { pieces: [] }]], g,
+      'Votre planche est prête : on cultive depuis les allées, sans jamais marcher sur la terre.'); }
+
+  /* ============ HAIE CHAMPÊTRE FRUITIÈRE ============ */
+  { const g = [GR(-40, -40, 560, 140)];
+    [0, 250, 500].forEach(x => { g.push(B(x, 22, 0, 4, 4, 30, 'dark', 0), B(x, 72, 0, 4, 4, 30, 'dark', 0)); });
+    g.push(LN([0, 25, 0], [500, 25, 0], 0, { c: '#555', w: 1.4, dash: 1 }), LN([0, 75, 0], [500, 75, 0], 0, { c: '#555', w: 1.4, dash: 1 }), DM([0, 120, 0], [500, 120, 0], '5 m (plants tous les 1 m)', 0), DM([-15, 25, 0], [-15, 75, 0], '50 cm', 0));
+    g.push(B(0, -5, 0, 505, 110, 0.8, 'carton', 1, { o: 10 }));
+    for (let i = 0; i < 5; i++) { g.push(B(45 + i * 100, 22, 0, 10, 10, 50, 'green', 2, { o: 3000 + i * 2 }), B(95 + i * 100, 72, 0, 10, 10, 50, 'green', 2, { o: 3000 + i * 2 + 1 })); }
+    g.push(TG([50, 15, 58], 'A', 2), B(0, -5, 0.8, 505, 110, 3, 'straw', 3, { o: 20, op: 0.5 }), TG([250, 110, 8], 'B', 3), B(25, 40, 0, 3, 3, 90, 'dark', 3, { o: 3100 }), B(475, 40, 0, 3, 3, 90, 'dark', 3, { o: 3100 }), TG([25, 40, 96], 'C', 3));
+    g.push(DM([45, 27, 0], [45, 27, 30], '30 cm', 4), AR([250, 50, 70], [250, 50, 40], 4));
+    g.push(B(150, 22, 0, 12, 12, 200, 'green', 5, { o: 3500, op: 0.55 }), DM([160, 20, 0], [160, 20, 200], '≤ 2 m', 5));
+    mk('haie', { duree: '1 journée pour 10 m', personnes: '1 à 2 personnes', niveau: 'Moyen', avant: 'Plantez de novembre à mars, hors gel. Deux rangs décalés espacés de 50 cm, un plant tous les 1 m (60 cm pour les arbustes) : en quinconce, ils font une haie dense qui abrite la faune.',
+      pieces: [{ k: 'A', nom: 'Plant à racines nues (noisetier, cassis, sureau…)', qte: '1 par mètre et par rang', box: [10, 10, 50], m: 'green' }, { k: 'B', nom: 'Paillage (paille, BRF) sur carton', qte: 1, box: [100, 100, 3], m: 'straw' }, { k: 'C', nom: 'Piquet de protection (chevreuils)', qte: 2, box: [4, 4, 90], m: 'dark' }],
+      quincaillerie: [{ ico: '🧵', nom: 'Toile ou gaine de protection', qte: 'lot' }, { ico: '💧', nom: 'Arrosoir', qte: 1 }],
+      outils: ['🪏 Bêche', '⛏️ Pioche', '✂️ Sécateur', '📏 Cordeau', '🪣 Arrosoir'] },
+      [['Tracer les deux lignes', [0], { pieces: [] }], ['Poser le carton', [1], { pieces: [] }], ['Planter en quinconce', [2], { pieces: ['A × 10'], astuce: 'Mélangez les espèces : une maladie ou un ravageur ne touchera pas toute la haie.' }], ['Arroser et pailler', [3], { pieces: ['B × 1', 'C × 2'] }], ['Tailler la 1re année', [4], { pieces: [] }], ['Entretenir', [5], { pieces: [] }]], g,
+      'Votre haie se densifie en 3 ans et nourrit oiseaux, insectes et famille.'); }
+
+  /* ============ VERGER MIXTE ============ */
+  { const g = [GR(-60, -60, 900, 500)];
+    const P = []; [0, 400, 800].forEach(x => [0, 400].forEach(y => P.push([x, y])));
+    P.forEach(([x, y]) => g.push(B(x - 2, y - 2, 0, 4, 4, 14, 'dark', 0)));
+    g.push(DM([0, -30, 0], [400, -30, 0], '4 m', 0), DM([-30, 0, 0], [-30, 400, 0], '4 m', 0), TG([0, 0, 22], 'A', 0));
+    P.forEach(([x, y], i) => { g.push(B(x - 60, y - 60, 0, 120, 120, 2, 'straw', 1, { o: i * 10 }), B(x - 4, y - 4, 2, 8, 8, 130, 'dark', 1, { o: 1000 + i * 10 }), B(x + 12, y - 3, 2, 3, 3, 150, 'wood', 1, { o: 1001 + i * 10 }), B(x - 35, y - 35, 110, 70, 70, 60, 'green', 1, { o: 2000 + i * 10, op: 0.85 })); });
+    g.push(TG([0, 70, 6], 'B', 1), TG([60, -60, 6], 'C', 1));
+    P.forEach(([x, y], i) => [[-45, 20], [40, -30], [30, 45]].forEach(([dx, dy], j) => g.push(B(x + dx - 6, y + dy - 6, 2, 12, 12, 22, 'green', 2, { o: 2500 + i * 10 + j }))));
+    g.push(TG([-45, 20, 30], 'D', 2), B(-35, -95, 2, 30, 30, 50, 'green', 3, { o: 2600, m: 'green' }), AR([-20, -95, 70], [-20, -95, 50], 3), TG([-20, -95, 78], 'faucher', 3));
+    g.push(DM([810, 0, 0], [810, 0, 180], '≈ 2 m', 4), AR([860, 60, 160], [860, 60, 130], 4));
+    mk('verger-mixte', { duree: '1 journée pour 6 arbres', personnes: '2 personnes', niveau: 'Moyen', avant: 'Plantez de novembre à mars hors gel. Choisissez au moins 2 variétés compatibles pour la pollinisation, et orientez les arbres les plus hauts au nord.',
+      pieces: [{ k: 'A', nom: 'Arbre fruitier demi-tige (racines nues)', qte: 6, box: [8, 8, 130], m: 'dark' }, { k: 'B', nom: 'Tuteur et protection', qte: 6, box: [3, 3, 150] }, { k: 'C', nom: 'Disque de paillis de 1,2 m', qte: 6, box: [120, 120, 2], m: 'straw' }, { k: 'D', nom: 'Plantes compagnes (consoude, ciboulette, souci, lavande)', qte: 18, box: [12, 12, 22], m: 'green' }],
+      quincaillerie: [{ ico: '🧵', nom: 'Lien souple pour tuteurs', qte: 6 }, { ico: '🥕', nom: 'Protections contre lapins', qte: 6 }],
+      outils: ['🪏 Bêche', '⛏️ Pioche', '🔨 Maillet', '✂️ Sécateur', '🪣 Arrosoir'] },
+      [['Marquer les arbres', [0], { pieces: ['A × 6'] }], ['Planter, tuteurer, pailler', [1], { pieces: ['A × 6', 'B × 6', 'C × 6'] }], ['Planter les compagnes', [2], { pieces: ['D × 18'] }], ['Faucher la consoude', [3], { pieces: [] }], ['Tailler en hiver', [4], { pieces: [] }]], g,
+      'Votre verger associe arbres, aromatiques et fleurs qui protègent et nourrissent le sol.'); }
+
+  /* ============ SERRE ADOSSÉE ============ */
+  { const g = [GR(-40, -60, 460, 260)];
+    g.push(B(0, -15, 0, 400, 15, 240, 'stone', 0, { o: -500 }), TG([200, -16, 248], 'Mur sud', 0));
+    g.push(B(0, 0, 0, 400, 5, 8, 'wood', 1), B(0, 195, 0, 400, 5, 8, 'wood', 1), B(0, 0, 0, 5, 200, 8, 'wood', 1), B(395, 0, 0, 5, 200, 8, 'wood', 1), TG([200, 198, 14], 'E', 1));
+    [0, 133, 267, 395].forEach(x => g.push(B(x, 193, 8, 5, 5, 112, 'wood', 2, { o: 900 + x }), LN([x + 2, 1, 236], [x + 2, 195, 122], 2, { c: '#8d6e63', w: 3 })));
+    g.push(B(0, 0, 236, 400, 5, 8, 'dark', 2, { o: -400 }), TG([0, 5, 250], 'D', 2), TG([0, 195, 125], 'B', 2), TG([70, 100, 190], 'C', 2));
+    g.push(PO([[0, 1, 240], [400, 1, 240], [400, 195, 120], [0, 195, 120]], 'glass', 3, { op: 0.4 }), PO([[0, 198, 8], [400, 198, 8], [400, 198, 120], [0, 198, 120]], 'glass', 3, { op: 0.4 }), PO([[400, 0, 8], [400, 198, 8], [400, 198, 120], [400, 0, 240]], 'glass', 3, { op: 0.4 }), PO([[0, 0, 8], [0, 198, 8], [0, 198, 120], [0, 0, 240]], 'glass', 3, { op: 0.35 }), TG([300, 100, 190], 'F', 3));
+    g.push(B(150, 199, 8, 100, 3, 105, 'wood', 4, { o: 1500, op: 0.7 }), TG([200, 203, 116], 'porte', 4), B(60, 100, 228, 80, 60, 5, 'metal', 4, { o: 1600 }), TG([100, 130, 240], 'ouvrant', 4), B(330, 199, 8, 50, 3, 25, 'metal', 4, { o: 1501 }), TG([355, 203, 40], 'aération basse', 4));
+    g.push(B(0, -1, 0, 400, 1, 240, 'foil', 5, { o: -300 }), TG([200, -2, 120], 'Mur blanc', 5));
+    mk('serre-adossee', { duree: '3 à 5 jours', personnes: '2 personnes', niveau: 'Difficile', avant: 'Le mur doit être sain, porteur et orienté sud ou sud-est. Prévoyez des aérations haute et basse (10 % de la surface) : une serre mal ventilée brûle les plants en été.',
+      pieces: [{ k: 'A', nom: 'Poteau avant 6 × 6 cm (1,2 m)', qte: 4, box: [6, 6, 120] }, { k: 'B', nom: 'Chevron 5 × 8 cm (2,4 m)', qte: 5, box: [5, 8, 240] }, { k: 'C', nom: 'Panneau polycarbonate alvéolaire 10 mm', qte: 5, box: [100, 1, 200], m: 'glass' }, { k: 'D', nom: 'Lisse murale (4 m)', qte: 1, box: [400, 5, 8], m: 'dark' }, { k: 'E', nom: 'Lisse basse d’assise (4 m)', qte: 2, box: [400, 5, 8] }, { k: 'F', nom: 'Vitrage de côté', qte: 2, box: [200, 1, 150], m: 'glass' }],
+      quincaillerie: [{ ico: '🔩', nom: 'Vis inox et chevilles pour le mur', qte: 'lot' }, { ico: '🧷', nom: 'Joints et capuchons d’étanchéité', qte: 'lot' }, { ico: '🚪', nom: 'Porte vitrée et ouvrant de toit', qte: 1 }],
+      outils: ['🔩 Visseuse', '🧰 Niveau', '📏 Mètre', '🪜 Escabeau', '🔨 Marteau', '🪚 Scie'] },
+      [['Contrôler le mur', [0], { pieces: [] }], ['Faire l’assise', [1], { pieces: ['E × 2'] }], ['Monter la structure', [2], { pieces: ['A × 4', 'B × 5', 'D × 1'], pers: 'À deux pour poser les chevrons.' }], ['Poser le vitrage', [3], { pieces: ['C × 5', 'F × 2'] }], ['Porte et aérations', [4], { pieces: [] }], ['Peindre le mur', [5], { pieces: [] }]], g,
+      'Votre serre adossée prolonge la saison et protège du gel les cultures fragiles.'); }
+
+  /* ============ MARE NATURELLE ============ */
+  { const g = [GR(-100, -100, 400, 300)];
+    g.push(...rect(0, 0, 300, 200, 0, '#2d62b8'), TG([150, -6, 6], 'Mare', 0), DM([0, 215, 0], [300, 215, 0], '3 m', 0));
+    g.push(B(-40, -30, 0, 40, 260, 10, 'soil', 1, { o: 1 }), B(300, -30, 0, 40, 260, 10, 'soil', 1, { o: 1 }), B(0, 200, 0, 300, 30, 10, 'soil', 1, { o: 2 }), B(0, -30, 0, 300, 30, 10, 'soil', 1, { o: 0 }));
+    g.push(B(0, 0, 0, 300, 200, 0.6, 'green', 1, { o: 20 }), B(0, 70, 0.6, 300, 130, 0.6, 'soil', 1, { o: 21 }), B(60, 90, 1.2, 180, 90, 0.6, 'black', 1, { o: 22 }), TG([20, 20, 4], 'marais 10 cm', 1), TG([20, 120, 4], '30 cm', 1), TG([150, 135, 6], 'profond 60–80 cm', 1));
+    g.push(B(0, 0, 1.8, 300, 200, 2, 'straw', 2, { o: 30 }), B(0, 0, 3.8, 300, 200, 0.6, 'foil', 2, { o: 31 }), TG([150, 100, 10], 'sable + feutre', 2));
+    g.push(B(-20, -20, 4.4, 340, 240, 0.8, 'black', 3, { o: 32 }), B(0, 0, 4.6, 300, 200, 0.8, 'black', 3, { o: 33 }), TG([-10, 110, 10], 'bâche EPDM', 3), DM([-20, 230, 0], [0, 230, 0], '30 cm', 3));
+    g.push(B(0, 0, 5.4, 300, 200, 1.5, 'glass', 4, { o: 34, op: 0.6 }));
+    for (let i = 0; i < 9; i++) g.push(B(4 + i * 32, -8, 0, 18, 12, 9, 'stone', 4, { o: 3500 + i }), B(4 + i * 32, 196, 0, 18, 12, 9, 'stone', 4, { o: 3600 + i }));
+    [[40, 30], [220, 40], [250, 150], [60, 160], [120, 20]].forEach(([x, y], i) => g.push(B(x, y, 5.5, 10, 10, 30, 'green', 5, { o: 3700 + i })));
+    g.push(TG([150, 100, 16], 'pas de poissons', 5));
+    mk('mare', { duree: '1 à 2 jours', personnes: '2 personnes', niveau: 'Avancé', avant: 'Choisissez un endroit semi-ombragé, loin des arbres à feuilles tombantes. Les berges en pente douce (1/3) permettent aux animaux d’entrer et de sortir : prévoyez une zone très peu profonde.',
+      pieces: [{ k: 'A', nom: 'Bâche EPDM 1 mm (taille du trou + 1 m)', qte: 1, box: [450, 350, 1], m: 'black' }, { k: 'B', nom: 'Feutre géotextile', qte: 1, box: [450, 350, 0.5], m: 'foil' }, { k: 'C', nom: 'Sable fin (100 L)', qte: 1, box: [300, 200, 5], m: 'straw' }, { k: 'D', nom: 'Pierres de bordure', qte: 18, box: [18, 12, 9], m: 'stone' }, { k: 'E', nom: 'Plantes aquatiques locales', qte: 5, box: [10, 10, 30], m: 'green' }],
+      quincaillerie: [{ ico: '📏', nom: 'Cordeau et piquets', qte: 'lot' }, { ico: '🧰', nom: 'Niveau à bulle', qte: 1 }],
+      outils: ['🪏 Pelle', '⛏️ Pioche', '🧰 Niveau', '🧤 Gants', '🛒 Brouette'] },
+      [['Choisir et tracer', [0], { pieces: [] }], ['Creuser les paliers', [1], { pieces: [] }], ['Sable et feutre', [2], { pieces: ['C × 1', 'B × 1'] }], ['Poser la bâche', [3], { pieces: ['A × 1'] }], ['Remplir et border', [4], { pieces: ['D × 18'] }], ['Planter et attendre', [5], { pieces: ['E × 5'] }]], g,
+      'Votre mare attire grenouilles, libellules et auxiliaires, sans aucun poisson.'); }
+
+  /* ============ OYA ============ */
+  { const g = [GR(-40, -40, 160, 160)];
+    g.push(B(0, 0, 0, 120, 120, 1, 'soil', 0, { o: -10 }), B(140, 20, 0, 16, 16, 20, 'brick', 0, { o: 50 }), TG([148, 28, 26], 'A', 0), B(140, 60, 0, 6, 6, 1, 'stone', 0, { o: 51 }), TG([143, 63, 6], 'trou bouché', 0));
+    g.push(B(140, 20, 20, 16, 16, 20, 'brick', 1, { o: 52 }), B(142, 38, 0, 12, 4, 2, 'black', 1, { o: 53 }), TG([148, 46, 6], 'silicone', 1));
+    g.push(B(50, 50, 0, 20, 20, 1.6, 'black', 2, { o: 60 }), TG([60, 60, 8], 'trou', 2), AR([60, 60, 40], [60, 60, 6], 2));
+    g.push(B(50, 50, 0, 20, 20, 42, 'brick', 3, { o: 61 }), TG([60, 60, 48], 'dépasse de 2 cm', 3));
+    g.push(B(55, 55, 42, 10, 10, 3, 'stone', 4, { o: 62 }), B(20, 20, 1, 80, 80, 3, 'straw', 4, { o: 40, op: 0.55 }), AR([60, 25, 60], [60, 45, 50], 4), TG([60, 20, 66], 'eau', 4));
+    [[20, 20], [90, 20], [20, 90], [90, 90], [60, 100], [60, 15]].forEach(([x, y], i) => g.push(B(x, y, 1, 9, 9, 14, 'green', 5, { o: 3000 + i })));
+    mk('oya', { duree: '30 minutes', personnes: '1 personne', niveau: 'Facile', avant: 'Prenez de la terre cuite non vernie, poreuse : l’eau suinte lentement vers les racines. Une oya de 2 à 4 L arrose environ 1 m² et divise la consommation d’eau par 3.',
+      pieces: [{ k: 'A', nom: 'Pot en terre cuite non verni (2 à 4 L)', qte: 2, box: [16, 16, 20], m: 'brick' }, { k: 'B', nom: 'Bouchon ou soucoupe de couverture', qte: 1, box: [10, 10, 3], m: 'stone' }],
+      quincaillerie: [{ ico: '🧴', nom: 'Silicone ou colle étanche', qte: 1 }],
+      outils: ['🪏 Pelle', '🪣 Arrosoir'] },
+      [['Boucher le fond', [0], { pieces: ['A × 1'] }], ['Assembler les deux pots', [1], { pieces: ['A × 2'] }], ['Creuser le trou', [2], { pieces: [] }], ['Enterrer l’oya', [3], { pieces: ['A × 2'] }], ['Remplir, couvrir et pailler', [4], { pieces: ['B × 1'] }], ['Recharger', [5], { pieces: [] }]], g,
+      'Votre oya arrose les racines à la demande, avec très peu d’eau.'); }
+
+  /* ============ ALLÉES ET CHEMINS ============ */
+  { const g = [GR(-60, -40, 560, 460)];
+    const beds = [0, 170, 340];
+    beds.forEach(x => g.push(B(x, 0, 0, 120, 400, 6, 'soil', 0, { o: x })));
+    beds.forEach(x => g.push(...rect(x, 0, 120, 400, 0, '#444')));
+    [[-5, -5], [485, -5], [-5, 405], [485, 405]].forEach(([x, y]) => g.push(B(x, y, 0, 5, 5, 30, 'dark', 0, { o: 9000 })));
+    g.push(DM([0, -20, 0], [120, -20, 0], '120 cm', 0), DM([120, -20, 0], [170, -20, 0], '50 cm', 1), DM([0, 415, 0], [460, 415, 0], 'allée principale 80 à 100 cm', 1));
+    g.push(DM([520, 0, 0], [520, 400, 0], '5 à 6 m maxi', 2), B(0, 190, 0, 460, 20, 0.5, 'carton', 2, { o: 5, op: 0.6 }), TG([230, 200, 8], 'passage', 2));
+    g.push(AR([530, 440, 0], [530, 340, 0], 3), TG([530, 455, 6], 'N', 3), TG([530, 330, 6], 'Nord', 3));
+    [120, 290].forEach((x, i) => g.push(B(x, 0, 0, 50, 400, 0.8, 'carton', 4, { o: 100 + i }), B(x, 0, 0.8, 50, 400, 8, 'straw', 4, { o: 200 + i })));
+    g.push(AR([145, 200, 40], [145, 200, 10], 4), TG([145, 200, 48], 'A', 4), TG([315, 200, 48], 'B', 4));
+    g.push(TG([60, 200, 20], '🚫 ne pas marcher', 5), TG([145, 100, 28], 'marcher ici', 5));
+    g.push(B(120, 0, 8.8, 50, 400, 3, 'straw', 6, { o: 300 }), B(290, 0, 8.8, 50, 400, 3, 'straw', 6, { o: 301 }), TG([145, 300, 40], 'chaque année', 6));
+    mk('allees', { duree: '1 à 3 heures', personnes: '1 à 2 personnes', niveau: 'Facile', avant: 'Les allées se tracent avant les planches : 40 à 50 cm entre planches, 80 à 100 cm pour l’allée principale où passe la brouette.',
+      pieces: [{ k: 'A', nom: 'Carton brun sans impression', qte: '1 m² par m² d’allée', box: [120, 100, 1], m: 'carton' }, { k: 'B', nom: 'Copeaux, paille ou broyat (8 à 10 cm)', qte: '0,1 m³ par m²', box: [100, 100, 8], m: 'straw' }],
+      quincaillerie: [{ ico: '📏', nom: 'Piquets et cordeau', qte: 'lot' }, { ico: '🧱', nom: 'Bordures en planches, pierres ou briques (facultatif)', qte: 'lot' }],
+      outils: ['📏 Cordeau', '🧹 Râteau', '🛒 Brouette', '✂️ Cutter'] },
+      [['Tracer les planches', [0], { pieces: [] }], ['Prévoir les allées', [1], { pieces: [] }], ['Limiter la longueur', [2], { pieces: [] }], ['Orienter nord-sud', [3], { pieces: [] }], ['Carton et copeaux', [4], { pieces: ['A × 1', 'B × 1'] }], ['Ne plus marcher sur les planches', [5], { pieces: [] }], ['Renouveler chaque année', [6], { pieces: [] }]], g,
+      'Vos allées restent propres, sans mauvaises herbes, et nourrissent vos planches.'); }
+
+  /* ============ BASSIN À POISSONS ============ */
+  { const g = [GR(-100, -100, 400, 300)];
+    g.push(...rect(0, 0, 300, 200, 0, '#2d62b8'), TG([150, -6, 6], 'Mi-ombre · 30 mA', 0), AR([-60, 100, 60], [-10, 100, 10], 0));
+    g.push(B(0, 0, 0, 300, 200, 0.6, 'green', 1, { o: 20 }), B(0, 0, 0.6, 300, 60, 0.6, 'soil', 1, { o: 21 }), B(80, 70, 1.2, 100, 100, 0.6, 'black', 1, { o: 22 }), TG([20, 20, 4], 'étagère 20 cm', 1), TG([20, 120, 4], 'palier 50 cm', 1), TG([130, 120, 6], '0,9 m', 1));
+    g.push(LN([0, 0, 25], [300, 0, 25], 2, { c: '#d32f2f', w: 2 }), LN([0, 200, 25], [300, 200, 25], 2, { c: '#d32f2f', w: 2 }), TG([150, 0, 32], 'niveau', 2));
+    g.push(B(0, 0, 1.2, 300, 200, 3, 'straw', 3, { o: 30 }), B(-20, -20, 4.2, 340, 240, 0.8, 'black', 3, { o: 31 }), TG([-10, 110, 10], 'bâche EPDM', 3));
+    g.push(B(0, 0, 5, 300, 200, 1.5, 'glass', 4, { o: 32, op: 0.6 }));
+    for (let i = 0; i < 9; i++) g.push(B(4 + i * 32, -8, 0, 18, 12, 9, 'stone', 4, { o: 3500 + i }), B(4 + i * 32, 196, 0, 18, 12, 9, 'stone', 4, { o: 3600 + i }));
+    g.push(B(120, 90, 6, 16, 16, 12, 'black', 5, { o: 3700 }), B(150, 100, 6, 8, 8, 6, 'metal', 5, { o: 3701 }), LN([128, 98, 18], [128, 98, 60], 5, { c: '#222', w: 3 }), TG([128, 98, 66], 'pompe', 5), TG([154, 104, 16], 'air', 5));
+    g.push(B(0, 0, 6.6, 300, 200, 0.8, 'metal', 6, { o: 3800, op: 0.35 }), TG([150, 100, 14], 'grille', 6));
+    [[40, 30], [230, 30], [250, 150]].forEach(([x, y], i) => g.push(B(x, y, 6.5, 10, 10, 30, 'green', 7, { o: 3900 + i })));
+    [[100, 100], [140, 120], [110, 130]].forEach(([x, y], i) => g.push(B(x, y, 7, 18, 6, 5, 'red', 8, { o: 4000 + i })));
+    mk('bassin-poissons', { duree: '2 à 3 jours', personnes: '2 personnes', niveau: 'Avancé', avant: 'Branchez la pompe sur une prise protégée par un disjoncteur différentiel 30 mA. Le bassin doit avoir une zone profonde de 0,9 m et une sortie en pente pour les animaux, sinon l’eau gèle jusqu’au fond.',
+      pieces: [{ k: 'A', nom: 'Bâche EPDM 1,0 à 1,2 mm', qte: 1, box: [450, 350, 1], m: 'black' }, { k: 'B', nom: 'Sable de lit 5 cm', qte: 1, box: [300, 200, 5], m: 'straw' }, { k: 'C', nom: 'Pierres plates de bordure', qte: 18, box: [18, 12, 9], m: 'stone' }, { k: 'D', nom: 'Pompe immergée avec préfiltre', qte: 1, box: [16, 16, 12], m: 'black' }, { k: 'E', nom: 'Diffuseur d’air', qte: 1, box: [8, 8, 6], m: 'metal' }, { k: 'F', nom: 'Grille de sécurité', qte: 1, box: [300, 200, 1], m: 'metal' }],
+      quincaillerie: [{ ico: '🔌', nom: 'Câble extérieur + disjoncteur 30 mA', qte: 1 }, { ico: '🧪', nom: 'Test pH et ammoniaque', qte: 1 }],
+      outils: ['🪏 Pelle', '🧰 Niveau', '📏 Cordeau', '🧤 Gants', '🛒 Brouette'] },
+      [['Choisir l’emplacement', [0], { pieces: [] }], ['Creuser en étages', [1], { pieces: [] }], ['Mettre de niveau', [2], { pieces: [] }], ['Sable, feutre et bâche', [3], { pieces: ['B × 1', 'A × 1'] }], ['Remplir et border', [4], { pieces: ['C × 18'] }], ['Pompe et air', [5], { pieces: ['D × 1', 'E × 1'] }], ['Sécuriser', [6], { pieces: ['F × 1'] }], ['Planter', [7], { pieces: [] }], ['Introduire les poissons', [8], { pieces: [], attention: 'Un poisson introduit trop vite dans une eau instable meurt souvent.' }]], g,
+      'Votre bassin est prêt à accueillir poissons et plantes d’eau.'); }
+
+  /* ============ AQUAPONIE À MÉDIA ============ */
+  { const g = [GR(-60, -60, 400, 300)];
+    g.push(B(0, 0, 0, 100, 120, 100, 'glass', 0, { o: 100 }), TG([50, 60, 108], 'Cuve 1 000 L', 0));
+    const lits = [[160, 0], [160, 120]];
+    lits.forEach(([x, y]) => [[x + 2, y + 2], [x + 112, y + 2], [x + 2, y + 92], [x + 112, y + 92]].forEach(([px, py]) => g.push(B(px, py, 0, 6, 6, 100, 'wood', 1, { o: 500 + px + py }))));
+    lits.forEach(([x, y], i) => g.push(B(x, y, 100, 120, 100, 6, 'wood', 1, { o: 800 + i })));
+    lits.forEach(([x, y], i) => g.push(B(x, y, 106, 120, 100, 30, 'stone', 2, { o: 900 + i, op: 0.9 }), B(x + 6, y + 6, 136, 108, 88, 0.4, 'straw', 5, { o: 1700 + i })));
+    lits.forEach(([x, y], i) => g.push(B(x + 100, y + 80, 106, 8, 8, 32, 'metal', 2, { o: 1000 + i })));
+    g.push(TG([164, 50, 112], 'lit 30 cm', 2), TG([212, 88, 150], 'siphon', 2));
+    g.push(B(100, 90, 0, 12, 12, 8, 'black', 3, { o: 1100 }), LN([106, 96, 8], [106, 96, 100], 3, { c: '#1565c0', w: 3 }), LN([106, 96, 100], [220, 96, 110], 3, { c: '#1565c0', w: 3 }), TG([106, 96, 106], 'pompe', 3));
+    g.push(LN([280, 190, 100], [280, 190, 40], 4, { c: '#444', w: 4 }), LN([280, 190, 40], [50, 130, 40], 4, { c: '#444', w: 4 }), LN([50, 130, 40], [50, 120, 40], 4, { c: '#444', w: 4 }), TG([200, 160, 48], 'retour', 4));
+    g.push(B(166, 6, 106, 108, 88, 30, 'brick', 5, { o: 1200, op: 0.5 }), B(166, 126, 106, 108, 88, 30, 'brick', 5, { o: 1201, op: 0.5 }), B(2, 2, 2, 96, 116, 60, 'glass', 5, { o: 101, op: 0.35 }), TG([50, 60, 70], 'eau déchlorée', 5));
+    g.push(TG([60, 60, 40], '4 à 6 semaines', 6), AR([60, 60, 96], [60, 60, 70], 6));
+    [[20, 20], [60, 40], [90, 70], [30, 70]].forEach(([x, y], i) => [0, 1].forEach(j => g.push(B(lits[j][0] + x, lits[j][1] + y, 136, 10, 10, 16, 'green', 7, { o: 5000 + i * 2 + j }))));
+    [[20, 30], [50, 60], [30, 80]].forEach(([x, y], i) => g.push(B(x, y, 70, 16, 6, 5, 'red', 8, { o: 6000 + i })));
+    mk('aquaponie-media', { duree: '2 à 3 jours + 6 semaines de cyclage', personnes: '2 personnes', niveau: 'Avancé', avant: 'L’aquaponie associe poissons et plantes en circuit fermé : les déjections des poissons nourrissent les plantes, qui purifient l’eau. Les lits de culture pèsent environ 400 kg chacun : la structure doit être très solide.',
+      pieces: [{ k: 'A', nom: 'Cuve IBC de 1 000 L propre', qte: 1, box: [100, 120, 100], m: 'glass' }, { k: 'B', nom: 'Poteau 6 × 6 cm (1 m)', qte: 8, box: [6, 6, 100] }, { k: 'C', nom: 'Lit de culture (IBC coupé, 30 cm)', qte: 2, box: [120, 100, 30], m: 'stone' }, { k: 'D', nom: 'Siphon à cloche', qte: 2, box: [8, 8, 32], m: 'metal' }, { k: 'E', nom: 'Pompe immergée 800 à 1 200 L/h', qte: 1, box: [12, 12, 8], m: 'black' }],
+      quincaillerie: [{ ico: '🔩', nom: 'Tuyaux et raccords 40 mm', qte: 'lot' }, { ico: '⚪', nom: 'Billes d’argile 8–16 mm (0,7 m³)', qte: 1 }, { ico: '🧪', nom: 'Tests pH, ammoniaque, nitrites, nitrates', qte: 1 }],
+      outils: ['🔩 Visseuse', '🧰 Niveau', '🪚 Scie', '🔧 Clé plate', '🧤 Gants'] },
+      [['Poser la cuve', [0], { pieces: ['A × 1'] }], ['Construire la structure', [1], { pieces: ['B × 8'], attention: 'Chaque lit plein pèse ≈ 400 kg.' }], ['Poser les lits et siphons', [2], { pieces: ['C × 2', 'D × 2'] }], ['Relier la pompe', [3], { pieces: ['E × 1'] }], ['Brancher le retour', [4], { pieces: [] }], ['Remplir billes et eau', [5], { pieces: [] }], ['Cycler', [6], { pieces: [] }], ['Planter', [7], { pieces: [] }], ['Introduire les poissons', [8], { pieces: [] }]], g,
+      'Votre système aquaponique produit poissons et légumes avec très peu d’eau.'); }
+
+  /* ============ HYDROPONIE : NFT ============ */
+  { const g = [GR(-60, -60, 380, 200)];
+    [[0, 0], [290, 0], [0, 100], [290, 100]].forEach(([x, y]) => g.push(B(x, y, 0, 6, 6, 90, 'wood', 0, { o: 100 + x + y })));
+    g.push(B(0, 0, 90, 300, 6, 4, 'wood', 0, { o: 800 }), B(0, 100, 90, 300, 6, 4, 'wood', 0, { o: 801 }), B(0, 0, 90, 6, 106, 4, 'wood', 0, { o: 802 }), B(294, 0, 90, 6, 106, 4, 'wood', 0, { o: 803 }), DM([-20, 0, 0], [-20, 0, 90], '90 cm', 0), TG([150, 53, 98], 'pente 1–2 %', 0));
+    [0, 1, 2, 3].forEach(i => g.push(B(-5, 12 + i * 25, 94, 310, 10, 7, 'metal', 0, { o: 1000 + i })));
+    [0, 1, 2, 3].forEach(i => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(j => g.push(B(20 + j * 23, 14 + i * 25, 101, 5, 5, 0.6, 'black', 1, { o: 2000 + i * 20 + j }))));
+    g.push(TG([150, 5, 108], 'trous de 5 cm', 1));
+    [0, 1, 2, 3].forEach(i => g.push(LN([5, 17 + i * 25, 102], [5, 60, 102], 2, { c: '#1565c0', w: 2 })));
+    g.push(LN([5, 60, 102], [5, 110, 102], 2, { c: '#1565c0', w: 3 }), TG([5, 115, 108], 'arrivée 16 mm', 2), B(295, 40, 90, 10, 60, 4, 'metal', 2, { o: 2600 }));
+    g.push(B(255, 120, 0, 60, 40, 30, 'black', 3, { o: 3000 }), B(270, 130, 0, 12, 12, 8, 'metal', 3, { o: 3001 }), LN([276, 136, 8], [276, 136, 20], 3, { c: '#1565c0', w: 3 }), TG([285, 140, 36], 'bac + pompe', 3));
+    g.push(B(257, 122, 20, 56, 36, 6, 'glass', 4, { o: 3002, op: 0.6 }), AR([20, 20, 120], [60, 20, 104], 4), TG([290, 170, 6], 'EC 1,2 · pH 6', 4));
+    [0, 1, 2, 3].forEach(i => [0, 3, 6, 9].forEach(j => g.push(B(20 + j * 23 - 1, 14 + i * 25 - 1, 101, 7, 7, 14, 'green', 5, { o: 4000 + i * 20 + j }))));
+    g.push(TG([150, 60, 125], '1 à 2 L/min', 6), TG([150, 80, 125], 'contrôle quotidien', 7));
+    mk('hydro-nft', { duree: '1 à 2 jours', personnes: '2 personnes', niveau: 'Moyen', avant: 'Le NFT fait couler un film d’eau nutritive dans des gouttières légèrement inclinées. Une panne de pompe de plus de 2 heures en été peut faire sécher les plants : prévoyez une alarme ou un minuteur.',
+      pieces: [{ k: 'A', nom: 'Poteau de structure 6 × 6 cm (90 cm)', qte: 4, box: [6, 6, 90] }, { k: 'B', nom: 'Gouttière PVC Ø 100 ou NFT (3 m)', qte: 4, box: [300, 10, 7], m: 'metal' }, { k: 'C', nom: 'Bac opaque de 40 L', qte: 1, box: [60, 40, 30], m: 'black' }, { k: 'D', nom: 'Pompe 600 à 1 000 L/h', qte: 1, box: [12, 12, 8], m: 'metal' }],
+      quincaillerie: [{ ico: '🔧', nom: 'Tuyau 16 mm, raccords et robinets', qte: 'lot' }, { ico: '🧪', nom: 'Testeur EC et pH', qte: 1 }, { ico: '🧊', nom: 'Cubes de laine de roche ou de coco', qte: 'lot' }],
+      outils: ['🔩 Perceuse', '⭕ Scie cloche Ø 50 mm', '🧰 Niveau', '📏 Mètre', '✂️ Coupe-tube'] },
+      [['Construire le support', [0], { pieces: ['A × 4'] }], ['Percer les gouttières', [1], { pieces: ['B × 4'] }], ['Bouchons et arrivées', [2], { pieces: [] }], ['Bac et pompe', [3], { pieces: ['C × 1', 'D × 1'] }], ['Solution et débit', [4], { pieces: [] }], ['Repiquer', [5], { pieces: [] }], ['Régler le film d’eau', [6], { pieces: [] }], ['Contrôler', [7], { pieces: [] }]], g,
+      'Votre système NFT produit des salades et des herbes toute l’année sous abri.'); }
+
+  /* ============ HYDROPONIE : DWC ============ */
+  { const g = [GR(-60, -60, 200, 200)];
+    g.push(TG([60, -10, 6], 'Ombre l’après-midi', 0), AR([-30, 60, 40], [0, 60, 10], 0));
+    g.push(B(0, 0, 0, 120, 4, 28, 'wood', 1, { o: 100 }), B(0, 116, 0, 120, 4, 28, 'wood', 1, { o: 101 }), B(0, 4, 0, 4, 112, 28, 'wood', 1, { o: 102 }), B(116, 4, 0, 4, 112, 28, 'wood', 1, { o: 103 }), B(4, 4, 0, 112, 112, 1, 'black', 1, { o: 104 }), TG([60, 120, 34], 'cadre + bâche', 1));
+    g.push(B(4, 4, 1, 112, 112, 20, 'glass', 2, { o: 105, op: 0.55 }), DM([125, 0, 0], [125, 0, 20], '20 cm', 2));
+    g.push(B(5, 5, 21, 110, 110, 3, 'foil', 3, { o: 200 }));
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) g.push(B(13 + i * 19, 13 + j * 19, 24, 6, 6, 0.5, 'black', 3, { o: 300 + i * 6 + j }));
+    g.push(TG([60, 60, 30], '36 trous de 5 cm', 3));
+    g.push(B(130, 40, 0, 16, 16, 12, 'black', 4, { o: 1100 }), LN([138, 48, 12], [138, 48, 24], 4, { c: '#222', w: 2 }), LN([138, 48, 24], [60, 60, 24], 4, { c: '#222', w: 2, dash: 1 }), TG([138, 48, 30], 'pompe à air', 4));
+    g.push(TG([60, 60, 46], 'EC 1,2 à 1,6 · pH 5,8 à 6,3', 5));
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) g.push(B(12 + i * 19, 12 + j * 19, 24, 8, 8, 10, 'green', 6, { o: 4000 + i * 6 + j }));
+    g.push(TG([60, 60, 60], 'contrôle hebdomadaire', 7));
+    mk('hydro-dwc', { duree: '1 journée', personnes: '1 à 2 personnes', niveau: 'Moyen', avant: 'Le DWC (culture en eau profonde) fait flotter les plantes sur un radeau dont les racines baignent dans une solution oxygénée par un bulleur. Couvrez toujours l’eau : la lumière fait pousser des algues.',
+      pieces: [{ k: 'A', nom: 'Cadre en bois 1,2 × 1,2 m, haut. 28 cm', qte: 4, box: [120, 4, 28] }, { k: 'B', nom: 'Bâche étanche EPDM', qte: 1, box: [112, 112, 1], m: 'black' }, { k: 'C', nom: 'Radeau polystyrène extrudé 3 cm', qte: 1, box: [110, 110, 3], m: 'foil' }, { k: 'D', nom: 'Pompe à air 5 à 10 W + 2 diffuseurs', qte: 1, box: [16, 16, 12], m: 'black' }, { k: 'E', nom: 'Panier de culture 50 mm', qte: 36, box: [5, 5, 6], m: 'green' }],
+      quincaillerie: [{ ico: '🧪', nom: 'Engrais hydroponique + testeur EC et pH', qte: 1 }, { ico: '🧊', nom: 'Cubes de laine de roche ou de coco', qte: 'lot' }],
+      outils: ['🔩 Visseuse', '⭕ Scie cloche Ø 50 mm', '🧰 Niveau', '✂️ Cutter'] },
+      [['Choisir l’emplacement', [0], { pieces: [] }], ['Cadre et bâche', [1], { pieces: ['A × 4', 'B × 1'] }], ['Remplir d’eau', [2], { pieces: [] }], ['Découper le radeau', [3], { pieces: ['C × 1', 'E × 36'] }], ['Installer l’aération', [4], { pieces: ['D × 1'] }], ['Ajouter la solution', [5], { pieces: [] }], ['Repiquer', [6], { pieces: [] }], ['Contrôler', [7], { pieces: [] }]], g,
+      'Votre DWC produit des salades et des aromates en 4 à 6 semaines.'); }
+
+  /* ============ HYDROPONIE : KRATKY ============ */
+  { const g = [GR(-40, -40, 120, 100)];
+    g.push(B(0, 0, 0, 60, 40, 20, 'stone', 0, { o: 100 }), B(0, 0, 20, 60, 40, 2, 'dark', 0, { o: 101 }));
+    [0, 1, 2].forEach(i => [0, 1].forEach(j => g.push(B(10 + i * 18, 10 + j * 18, 22, 5, 5, 0.5, 'black', 0, { o: 200 + i * 2 + j }))));
+    g.push(TG([30, 20, 30], '6 trous de 5 cm', 0), DM([5, -10, 22], [50, -10, 22], '15 cm', 0));
+    g.push(B(-0.4, -0.4, -0.4, 60.8, 40.8, 20.8, 'black', 1, { o: 100, op: 0.9 }), TG([30, 44, 10], 'opaque', 1));
+    g.push(B(4, 4, 0.5, 52, 32, 18, 'glass', 2, { o: 102, op: 0.25 }), TG([30, 20, 6], 'EC 1,0 à 1,4 · pH 6', 2));
+    [0, 1, 2].forEach(i => [0, 1].forEach(j => g.push(B(9 + i * 18, 9 + j * 18, 22, 7, 7, 14, 'green', 3, { o: 1000 + i * 2 + j }))));
+    g.push(TG([30, 20, 50], '15 à 22 °C · lumineux', 4));
+    g.push(LN([5, 20, 12], [55, 20, 12], 5, { c: '#1565c0', w: 1.4, dash: 1 }), TG([30, 20, 14], 'lame d’air', 5), TG([30, 30, 58], 'Récolte à 5–6 sem.', 6));
+    mk('hydro-kratky', { duree: '1 heure', personnes: '1 personne', niveau: 'Facile', avant: 'La méthode Kratky ne demande ni pompe ni électricité : le niveau d’eau descend peu à peu et laisse une lame d’air aux racines. Idéale pour commencer avec des salades et des herbes.',
+      pieces: [{ k: 'A', nom: 'Bac opaque avec couvercle (60 × 40 × 20)', qte: 3, box: [60, 40, 20], m: 'stone' }, { k: 'B', nom: 'Panier de culture 50 mm', qte: 18, box: [5, 5, 6], m: 'green' }],
+      quincaillerie: [{ ico: '🧪', nom: 'Solution nutritive + bandelettes pH', qte: 1 }, { ico: '🎨', nom: 'Peinture ou ruban noir opaque', qte: 1 }],
+      outils: ['⭕ Scie cloche Ø 50 mm', '🎨 Pinceau', '📏 Mètre'] },
+      [['Percer le couvercle', [0], { pieces: ['A × 3'] }], ['Rendre le bac opaque', [1], { pieces: [] }], ['Préparer la solution', [2], { pieces: [] }], ['Installer les plants', [3], { pieces: ['B × 18'] }], ['Choisir l’endroit', [4], { pieces: [] }], ['Ne plus remplir', [5], { pieces: [] }], ['Récolter', [6], { pieces: [] }]], g,
+      'Votre Kratky fonctionne tout seul, sans pompe ni électricité.'); }
+
+  /* ============ HYDROPONIE : TOUR VERTICALE ============ */
+  { const g = [GR(-60, -60, 140, 140)];
+    g.push(B(22, 22, 8, 16, 16, 160, 'foil', 0, { o: 1000 }), TG([30, 22, 176], '6 étages tous les 22 cm', 0), DM([50, 30, 8], [50, 30, 30], '22 cm', 0));
+    for (let e = 0; e < 6; e++) for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180 + e * 0.4, cx = 30 + Math.cos(a) * 8.5, cy = 30 + Math.sin(a) * 8.5; g.push(B(cx - 3, cy - 3, 22 + e * 22, 6, 6, 5, 'black', 1, { o: 2000 + e * 10 + k })); }
+    g.push(TG([30, 22, 0], 'trous inclinés de 20°', 1));
+    g.push(B(0, 0, 0, 60, 60, 8, 'black', 2, { o: 10 }), B(22, 22, 8, 16, 16, 0.5, 'black', 2, { o: 11 }), TG([0, 62, 10], 'bac 40 L', 2));
+    g.push(B(8, 8, 1, 10, 10, 6, 'metal', 3, { o: 12 }), LN([13, 13, 7], [13, 13, 176], 3, { c: '#1565c0', w: 3 }), LN([13, 13, 176], [30, 30, 176], 3, { c: '#1565c0', w: 3 }), TG([13, 13, 186], 'pompe + tube', 3));
+    g.push(B(52, 28, 0, 4, 4, 190, 'dark', 4, { o: 9000 }), LN([54, 30, 150], [38, 30, 150], 4, { c: '#6d4c41', w: 3 }), TG([54, 30, 196], 'poteau', 4));
+    g.push(B(1, 1, 2, 58, 58, 5, 'glass', 5, { o: 13, op: 0.6 }), TG([30, 64, 10], 'pH 5,8 à 6,3 · EC 1,2', 5));
+    for (let e = 0; e < 6; e++) for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180 + e * 0.4, cx = 30 + Math.cos(a) * 10, cy = 30 + Math.sin(a) * 10; g.push(B(cx - 3, cy - 3, 26 + e * 22, 6, 6, 12, 'green', 6, { o: 3000 + e * 10 + k })); }
+    g.push(TG([30, 22, 206], '15 min / heure', 7));
+    mk('hydro-tour', { duree: '1 journée', personnes: '1 à 2 personnes', niveau: 'Moyen', avant: 'La tour verticale produit 30 plants sur moins de 0,4 m² au sol. Fixez-la solidement : pleine et garnie, elle prend le vent comme une voile.',
+      pieces: [{ k: 'A', nom: 'Tuyau PVC Ø 125 à 160, longueur 1,6 m', qte: 1, box: [16, 16, 160], m: 'foil' }, { k: 'B', nom: 'Bac opaque 40 L avec couvercle', qte: 1, box: [60, 60, 8], m: 'black' }, { k: 'C', nom: 'Pompe 600 à 1 000 L/h avec réducteur', qte: 1, box: [10, 10, 6], m: 'metal' }, { k: 'D', nom: 'Panier de culture 50 mm', qte: 30, box: [5, 5, 6], m: 'green' }, { k: 'E', nom: 'Poteau de soutien', qte: 1, box: [4, 4, 190], m: 'dark' }],
+      quincaillerie: [{ ico: '🔧', nom: 'Tube 16 mm et pommeau de distribution', qte: 1 }, { ico: '⏱️', nom: 'Minuteur programmable', qte: 1 }, { ico: '🧪', nom: 'Engrais hydroponique + testeur EC et pH', qte: 1 }],
+      outils: ['🔩 Perceuse', '⭕ Scie cloche Ø 50 mm', '📏 Mètre', '✏️ Crayon'] },
+      [['Tracer les étages', [0], { pieces: ['A × 1'] }], ['Percer les trous', [1], { pieces: ['D × 30'] }], ['Poser dans le bac', [2], { pieces: ['B × 1'] }], ['Pompe et tube', [3], { pieces: ['C × 1'] }], ['Fixer au support', [4], { pieces: ['E × 1'] }], ['Remplir et tester', [5], { pieces: [] }], ['Repiquer', [6], { pieces: [] }], ['Programmer la pompe', [7], { pieces: [] }]], g,
+      'Votre tour verticale produit herbes, salades et fraises dans un tout petit espace.'); }
 })();
 
 </script>
@@ -11338,7 +12250,9 @@ const Materiel = (() => {
     Object.entries(parDim).forEach(([k, l]) => {
       const n = l.length, w = l[0].largeur, ln = l[0].longueur, S = n * w * ln;
       groupes.push({ titre: `🟩 ${n} planche${n > 1 ? 's' : ''} de ${virg(w)} × ${virg(ln)} m`, nb: n, detail: `${noms(l)} · ${virg(S)} m² de culture`,
-        lignes: [`${r0(S * 4)} kg de compost mûr (≈ ${Math.max(1, Math.ceil(S * 4 / 60))} brouettes), 4 kg par m²`, `${virg(S)} m² de carton brut (sans scotch ni encre)`, `${virg(S * 0.05)} m³ de paillage (paille, foin ou BRF, 5 cm)`, 'Grelinette ou fourche-bêche, râteau, cordeau', 'Bordures facultatives : ' + `${virg(n * 2 * (w + ln))} m de planches ou de rondins`] });
+        lignes: [`${r0(S * 4)} kg de compost mûr (≈ ${Math.max(1, Math.ceil(S * 4 / 60))} brouettes), 4 kg par m²`, `${virg(S)} m² de carton brut (sans scotch ni encre)`, `${virg(S * 0.05)} m³ de paillage (paille, foin ou BRF, 5 cm)`, 'Grelinette ou fourche-bêche, râteau, cordeau', 'Bordures en bois (facultatives) : ' + `${virg(n * 2 * (w + ln))} m de planches ou de rondins`,
+          `🪵 LISTE DE BOIS (bordure, ép. 25 mm, haut. 20 cm, bois brut non traité) : ${2 * n} planches de ${r0(ln * 100)} cm + ${2 * n} planches de ${r0(w * 100)} cm`, `${n * (4 + 2 * Math.max(0, Math.ceil(ln) - 1))} piquets de 5 × 5 × 35 cm (aux angles et tous les 1 m), ${n * (16 + 4 * Math.max(0, Math.ceil(ln) - 1))} vis inox 5 × 50`], plan: 'planche-culture' });
+      addPlan('planche-culture');
     });
     // 3. Carrés surélevés (un seul plan)
     if (carres.length) {
@@ -11957,6 +12871,7 @@ const Web = (() => {
         st.innerHTML = '✅ Fiche pré-remplie depuis Wikipédia (« ' + esc(info.nomWeb) + ' »). <b>Vérifiez les mois et les écarts</b> avant d’enregistrer.' + (!info.sa.length && !info.st.length && !info.pl.length && !info.re.length ? ' Aucun mois trouvé dans l’article : à remplir à la main.' : '');
       } catch (e) { st.textContent = 'Pas de connexion internet (ou site injoignable) : remplissez la fiche à la main.'; }
     },
+    'graine-toggle'(el) { const st = Store.get(); st.settings.graines = st.settings.graines || {}; if (el.checked) st.settings.graines[el.dataset.id] = true; else delete st.settings.graines[el.dataset.id]; Store.save(); const p = $('.sheet-panel'), top = p.scrollTop, g = Planning.gid; if (g) { $('#sheet-body').innerHTML = Views.planningSheet(g); p.scrollTop = top; } },
     'outil-toggle'(el) { const st = Store.get(); st.settings.outils = st.settings.outils || {}; if (el.checked) st.settings.outils[el.dataset.id] = true; else delete st.settings.outils[el.dataset.id]; Store.save(); render(true); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
@@ -12006,6 +12921,7 @@ const Web = (() => {
     },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
+    'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
     'print-previsionnel'(el) { openPrint(Views.printPrevisionnel(el.dataset.gid), 'Prévisionnel des semis'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
@@ -12280,7 +13196,7 @@ const Web = (() => {
         const t = HYDRO_BY[m.mod], free = true;
         m.nom = String(fd.get('nom')).trim() || m.nom; m.note = String(fd.get('note') || '').trim();
         if (free) { m.largeur = clampNum(fd.get('largeur'), 0.5, 100, m.largeur); if (!m.cote) m.longueur = clampNum(fd.get('longueur'), 0.5, 200, m.longueur); }
-        if (m.mod === 'haie') { const c = String(fd.get('cote') || ''); if (c) m.cote = c; else delete m.cote; }
+        if (m.mod === 'haie') { const c = String(fd.get('cote') || ''); if (c) m.cote = c; else delete m.cote; m.fleurs = fd.getAll('fleur').filter(i => Logic.byId(i)); }
         if (t.cap) {
           const np = []; for (const [k, v] of fd.entries()) if (k.startsWith('n_')) { const n = Math.round(clampNum(v, 0, 500, 0)); if (n > 0) np.push({ cropId: k.slice(2), n }); }
           const ac = String(fd.get('addc') || ''); if (ac && Logic.byId(ac)) { const n = Math.round(clampNum(fd.get('addn'), 1, 500, 4)); const e = np.find(p => p.cropId === ac); if (e) e.n += n; else np.push({ cropId: ac, n }); }
@@ -12291,7 +13207,7 @@ const Web = (() => {
       }
       case 'hedge-add': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
-        const specs = fd.getAll('cote').map(c => ({ cote: c, ids: fd.getAll('f_' + c).filter(i => Logic.byId(i)), rangs: Number(fd.get('r_' + c)) || 1 }));
+        const specs = fd.getAll('cote').map(c => ({ cote: c, ids: fd.getAll('f_' + c).filter(i => Logic.byId(i)), rangs: Number(fd.get('r_' + c)) || 1, fleurs: fd.getAll('fleur').filter(i => Logic.byId(i)) }));
         if (!specs.length) { toast('Cochez au moins un côté.'); break; }
         if (specs.some(sp => !sp.ids.length)) { toast('Choisissez au moins une espèce pour chaque côté coché.'); break; }
         const n = Hydro.makeHedges(g, specs).length; Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast(n + ' haie' + (n > 1 ? 's placées' : ' placée') + ' en limite du terrain.'); break;

@@ -171,6 +171,7 @@
         st.innerHTML = '✅ Fiche pré-remplie depuis Wikipédia (« ' + esc(info.nomWeb) + ' »). <b>Vérifiez les mois et les écarts</b> avant d’enregistrer.' + (!info.sa.length && !info.st.length && !info.pl.length && !info.re.length ? ' Aucun mois trouvé dans l’article : à remplir à la main.' : '');
       } catch (e) { st.textContent = 'Pas de connexion internet (ou site injoignable) : remplissez la fiche à la main.'; }
     },
+    'graine-toggle'(el) { const st = Store.get(); st.settings.graines = st.settings.graines || {}; if (el.checked) st.settings.graines[el.dataset.id] = true; else delete st.settings.graines[el.dataset.id]; Store.save(); const p = $('.sheet-panel'), top = p.scrollTop, g = Planning.gid; if (g) { $('#sheet-body').innerHTML = Views.planningSheet(g); p.scrollTop = top; } },
     'outil-toggle'(el) { const st = Store.get(); st.settings.outils = st.settings.outils || {}; if (el.checked) st.settings.outils[el.dataset.id] = true; else delete st.settings.outils[el.dataset.id]; Store.save(); render(true); },
     'custom-new'() { openSheet(Views.customForm()); },
     'custom-new-fruit'() { openSheet(Views.customFruitForm()); },
@@ -220,6 +221,7 @@
     },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
+    'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
     'print-previsionnel'(el) { openPrint(Views.printPrevisionnel(el.dataset.gid), 'Prévisionnel des semis'); },
     'print-planning'(el) { openPrint(Views.printPlanning(el.dataset.gid), 'Planning du jardin'); },
@@ -494,7 +496,7 @@
         const t = HYDRO_BY[m.mod], free = true;
         m.nom = String(fd.get('nom')).trim() || m.nom; m.note = String(fd.get('note') || '').trim();
         if (free) { m.largeur = clampNum(fd.get('largeur'), 0.5, 100, m.largeur); if (!m.cote) m.longueur = clampNum(fd.get('longueur'), 0.5, 200, m.longueur); }
-        if (m.mod === 'haie') { const c = String(fd.get('cote') || ''); if (c) m.cote = c; else delete m.cote; }
+        if (m.mod === 'haie') { const c = String(fd.get('cote') || ''); if (c) m.cote = c; else delete m.cote; m.fleurs = fd.getAll('fleur').filter(i => Logic.byId(i)); }
         if (t.cap) {
           const np = []; for (const [k, v] of fd.entries()) if (k.startsWith('n_')) { const n = Math.round(clampNum(v, 0, 500, 0)); if (n > 0) np.push({ cropId: k.slice(2), n }); }
           const ac = String(fd.get('addc') || ''); if (ac && Logic.byId(ac)) { const n = Math.round(clampNum(fd.get('addn'), 1, 500, 4)); const e = np.find(p => p.cropId === ac); if (e) e.n += n; else np.push({ cropId: ac, n }); }
@@ -505,7 +507,7 @@
       }
       case 'hedge-add': {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
-        const specs = fd.getAll('cote').map(c => ({ cote: c, ids: fd.getAll('f_' + c).filter(i => Logic.byId(i)), rangs: Number(fd.get('r_' + c)) || 1 }));
+        const specs = fd.getAll('cote').map(c => ({ cote: c, ids: fd.getAll('f_' + c).filter(i => Logic.byId(i)), rangs: Number(fd.get('r_' + c)) || 1, fleurs: fd.getAll('fleur').filter(i => Logic.byId(i)) }));
         if (!specs.length) { toast('Cochez au moins un côté.'); break; }
         if (specs.some(sp => !sp.ids.length)) { toast('Choisissez au moins une espèce pour chaque côté coché.'); break; }
         const n = Hydro.makeHedges(g, specs).length; Store.save(); closeSheet(); UI.gardenSub = 'verger'; render(true); toast(n + ' haie' + (n > 1 ? 's placées' : ' placée') + ' en limite du terrain.'); break;

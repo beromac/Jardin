@@ -281,3 +281,19 @@ Pages est réglé sur « Deploy from a branch » : un `index.html` à la racine 
 - **Biochar** : fiche dans les conseils d'engrais (fabrication, chargement obligatoire, doses, précautions) et plan « Biochar en fosse conique » (onglet Fabriquer) avec notice pas à pas et vue 3D.
 - **Nombre de fleurs / aromates** : dans la fiche d'une culture en bordure ou intercalée, le champ « Nombre » et les boutons − / ＋ permettent de choisir combien de plants mettre. En intercalé, le maximum dépend du nombre de pieds voisins.
 - **Planning › Semis prévus** : tous les semis (sous abri, en place) et plantations de vos planches et structures, classés par mois, avec planche, nombre de plants, graines à prévoir, première récolte, et la liste « Graines à prévoir ». Impression possible.
+
+## Mise à jour : semis cochables, matériel complet, haies du verger
+
+- **Semis dans les tâches** : tous les semis (sous abri, en place) et plantations, y compris ceux des serres et structures, apparaissent dans le Planning › Tâches et se cochent. Les fleurs et aromates qu'on peut faire germer soi-même ont leur semis sous abri (« à faire germer vous-même »). L'onglet « Semis prévus » garde le récapitulatif par parcelle et la liste des graines.
+- **Matériel** : les planches en pleine terre ont maintenant une liste de bois (planches et piquets à la bonne longueur) et un plan avec notice illustrée. Toutes les structures (haie, verger, serre adossée, mare, oya, allées, bassin, aquaponie, hydroponie NFT/DWC/Kratky/tour) ont leur notice pas à pas avec vue 3D, comme les carrés.
+- **Haies fruitières** : schéma réel vu de dessus (espèces choisies, distances entre plants, fleurs bénéfiques à 40 cm), choix des fleurs dans les formulaires, guide de culture et de taille espèce par espèce, et rappels (taille, récolte, paillage, compost, pucerons, semis des fleurs). Les rappels s'appliquent aussi aux vergers et palissages.
+- **Mise à jour de l'application web** : le cache hors ligne essaie d'abord le réseau (3 s), puis le cache : une nouvelle version s'affiche dès la prochaine ouverture.
+
+## Schémas de taille par plante
+
+Fiche de chaque arbre ou petit fruit (pommier, poirier, cerisier, pêcher, abricotier, prunier, figuier, noyer, noisetier, kiwi, vigne, framboisier, cassissier, groseillier, myrtillier, fraisier, agrumes) : calendrier de taille et 2 à 8 schémas pas à pas (plantation, formation, arbre adulte, taille d'été) qui montrent ce qu'on garde, ce qu'on coupe et quand. Accessibles aussi depuis les cartes du verger (haies, vergers, palissages) par « ✂️ Schémas de taille détaillés ».
+
+## Gros plans de taille et suivi des graines
+
+- **Gros plans réalistes** (17 planches) : rameau avec écorce, bourgeons à bois / à fruits, sécateur, loupes, repères de coupe, pour le pommier, poirier, pêcher, cerisier, prunier, abricotier, vigne (baguette, œil, nœud), framboisier, cassis, groseillier, myrtillier, fraisier, figuier, noisetier, kiwi. Ils s'affichent en tête des schémas de taille de chaque espèce.
+- **Graines** : dans Planning › Semis prévus, une case « j'ai déjà ces graines » par variété ; le reste forme la liste « À commander ».

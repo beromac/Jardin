@@ -8,6 +8,7 @@
   const GR = (x0, y0, x1, y1) => ({ t: 'ground', x0, y0, x1, y1, z: 0, s: 0, bg: 1 });
   const RG = (cx, cy, r, z, s, more) => Object.assign({ t: 'ringl', cx, cy, r, z, s }, more);
   const find = id => FAB.find(f => f.id === id);
+  const norm = sc => { const m = Math.min(...sc.filter(i => !i.bg && i.s != null).map(i => i.s)); if (m > 0) sc.forEach(i => { if (!i.bg && i.s != null) i.s -= m; }); return sc; };
   const ACHAT_TXT = 'Prix indicatifs, à vérifier en magasin.';
 
   /* ================= GOUTTE-À-GOUTTE PAR GRAVITÉ ================= */
@@ -44,7 +45,7 @@
       { titre: 'Poser les lignes', texte: 'Raccordez une ligne de culture D par rang (té sur la ligne principale), goutteurs au pied de chaque plante (tous les 30 à 50 cm). Bouchez la fin de chaque ligne et fixez avec des piquets en U tous les mètres.', pieces: ['D × 1'], astuce: 'Gardez les lignes à 15 m maximum : au-delà, la pression de gravité ne suffit plus.' },
       { titre: 'Pailler', texte: 'Recouvrez les lignes de 5 à 8 cm de paillage E : l’eau reste au sol et l’arrosage baisse d’un tiers.', pieces: ['E × 1'], attention: 'Gardez le paillage à 5 cm des tiges.' },
       { titre: 'Régler et tester', texte: 'Ouvrez le robinet et vérifiez que chaque goutteur coule. Arrosez 30 à 60 minutes deux à trois fois par semaine en été, et contrôlez l’humidité à 5 cm de profondeur.', pieces: [], verif: 'Tous les goutteurs coulent de façon régulière, sans fuite.' }],
-    scene: g, fin: 'Votre potager s’arrose sans robinet ni pompe, uniquement avec l’eau de pluie et la gravité.'
+    scene: norm(g), fin: 'Votre potager s’arrose sans robinet ni pompe, uniquement avec l’eau de pluie et la gravité.'
   };
 
   /* ================= TUNNEL VÉGÉTAL ================= */
@@ -80,7 +81,7 @@
       { titre: 'Semer ou planter', texte: 'Au pied de chaque jambe, semez ou plantez C tous les 30 à 40 cm (haricots, concombres, capucines, courges…). Arrosez bien après semis.', pieces: ['C × 1'], astuce: 'Alternez une légumineuse (haricot) et une plante qui aime la fraîcheur (concombre).' },
       { titre: 'Guider', texte: 'Dès que les premières tiges font 20 cm, guidez-les vers le treillis avec un lien souple D, sans les serrer.', pieces: ['D × 1'] },
       { titre: 'Récolter', texte: 'Cueillez souvent pour relancer la production. Les fruits pendent à hauteur de main au-dessus du passage ; soutenez les courges avec un filet.', pieces: [], fin: 1 }],
-    scene: t, fin: 'Votre tunnel donne de l’ombre l’été et vous récoltez sans vous baisser.'
+    scene: norm(t), fin: 'Votre tunnel donne de l’ombre l’été et vous récoltez sans vous baisser.'
   };
 
   const reg = (id, key) => { Schemas[key] = () => Notice.scene(NOTICES[id].scene, null, 340, 230, find(id).nom); FAB_SCHEMAS[id] = [['Vue 3D', key]]; };

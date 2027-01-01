@@ -29,8 +29,8 @@ const Planning = (() => {
     const temp = tab ? tab.t : '18 à 22 °C', levee = tab ? Math.max(3, parseInt(String(tab.j).replace(/[^\d]/g, ''), 10) || 8) : 8;
     const nom = `${c.emoji} ${c.nom}`, lieu = b.nom;
     const push = (date, kind, k, title, detail) => { let d = date, d2 = detail; if (d < today) { d = today; d2 += ' (date idéale dépassée : faites-le dès que possible, ou achetez des plants)'; } out.push({ date: d, kind, key: `${p.id}|${k}`, title, detail: d2, fait: !!faits[`${p.id}|${k}`] }); return d; };
-    if (c.sa && c.sa.length) {
-      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
+    if (Planning.maison(c)) {
+      const sem = push(Logic.addDays(plant, -7 * (SEM_AVANT[c.id] || 6)), 'germination', 'sem', `🌱 Semer sous abri : ${nom}`, `${lieu} · ${(c.sa && c.sa.length) ? '' : 'à faire germer vous-même (sinon acheter des plants) · '}${temp}, terreau fin, ${GERM_METHODES[1].etapes[2].toLowerCase()} Lumière dès la levée.`);
       push(Logic.addDays(sem, levee), 'germination', 'lev', `👀 Vérifier la levée : ${nom}`, `Mettre en pleine lumière, aérer, arroser en brumisant. Levée en ${tab ? tab.j : '5 à 10 jours'}.`);
       if (REPIQUE.test(c.id)) { const rep = Logic.addDays(sem, 21); if (rep < Logic.addDays(plant, -12)) push(rep, 'germination', 'rep', `🪴 Repiquer en godet : ${nom}`, 'Quand 2 vraies feuilles sont sorties : soulever à la cuillère, tenir par une feuille, enterrer jusqu’aux premières feuilles dans un godet de 8 à 10 cm.'); }
       push(Logic.addDays(plant, -10), 'germination', 'end', `🌤️ Endurcir (acclimater) : ${nom}`, 'Sortir les plants 2 h à l’ombre, allonger chaque jour jusqu’à laisser dehors la nuit : 7 à 10 jours avant la plantation.');
@@ -68,13 +68,21 @@ const Planning = (() => {
       mk(Logic.addDays(d, 14), 'l', `👀 Contrôler la levée : ${nom}`, 'Ressemer les zones nues ; garder le sol légèrement humide.');
       mk(f, 'f', `✂️ Faucher l’engrais vert : ${nom}`, e.fauche);
     }
+    /* semis et plantations des serres, haies et autres structures (dates idéales), à cocher comme les autres tâches */
+    if (Planning.previsionnel) Planning.previsionnel(g).filter(r => r.mod).forEach(r => {
+      if (r.date < d0 || r.date > to) return; const key = `prev|${r.mod}|${r.c.id}|${r.kind}`;
+      const T = { abri: ['germination', '🌱 Semer sous abri'], place: ['semis', '🌾 Semer en place'], plant: ['plantation', '🪴 Planter'] }[r.kind];
+      out.push({ date: r.date < today && r.kind !== 'plant' ? today : r.date, kind: T[0], key, title: `${T[1]} : ${r.c.emoji} ${r.c.nom}`, detail: `${r.lieu} · ${r.n} plant${r.n > 1 ? 's' : ''}${r.graines ? ' · ≈ ' + r.graines + ' graines' : ''}${r.kind === 'abri' && !(r.c.sa || []).length ? ' · à faire germer vous-même' : ''}`, fait: !!faits[key] });
+    });
     (g.setup || []).filter(t => /Mettre en culture/.test(t.titre)).forEach((t, i) => {
       const k = `${t.key}|sem`, d = Logic.addDays(Logic.parseYmd(t.date), -21);
       out.push({ date: d < today ? today : d, kind: 'germination', key: k, title: '🧊 Semer en cubes de laine de roche ou de coco', detail: `Pour ${t.titre.replace('Mettre en culture : ', '')} : ${t.detail}. Repiquer dans les paniers quand les racines sortent du cube.`, fait: !!faits[k] });
     });
     return out.sort((a, z) => a.date - z.date);
   }
-  return { setup, items, avant, moisAnnee };
+  /** Plante qu'on peut faire germer soi-même avant la plantation (semis sous abri) */
+  const maison = c => !!c && c.id !== 'pomme-de-terre' && c.id !== 'patate-douce' && c.cat !== 'fruit' && !(typeof isFruit === 'function' && isFruit(c)) && (((c.sa || []).length > 0) || ((c.st || []).length > 0));
+  return { setup, items, avant, moisAnnee, maison };
 })();
 
 Object.assign(Views, {

@@ -7,15 +7,15 @@ Object.assign(Planning, {
     const rows = [];
     const nbOf = (b, p) => { try { const lay = Layout.compute(b, Layout.yearOf(p) || Layout.getYear()); const sg = lay.segs.concat(lay.bords).find(x => x.p.id === p.id); return sg ? sg.count : 0; } catch (e) { return 0; } };
     const seeds = (kind, n, p) => !n ? 0 : kind === 'abri' ? Math.ceil(n * 1.3) : (p && p.dispo === 'volee' ? n : Math.ceil(n * 2));
-    const add = (date, kind, c, lieu, n, p, plantDate) => {
+    const add = (date, kind, c, lieu, n, p, plantDate, mod) => {
       const j = Logic.joursRecolte(c, kind === 'place' ? 'semis' : 'plantation');
-      rows.push({ date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
+      rows.push({ mod, date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
     };
     for (const b of g.planches || []) for (const p of b.cultures || []) {
       const c = Logic.byId(p.cropId); if (!c || !p.date) continue;
       const d = Logic.parseYmd(p.date), n = nbOf(b, p);
       if (p.mode === 'semis') { add(d, 'place', c, b.nom, n, p); continue; }
-      if (c.sa && c.sa.length && c.id !== 'pomme-de-terre' && c.id !== 'patate-douce') add(Logic.addDays(d, -7 * (SEM_AVANT[c.id] || 6)), 'abri', c, b.nom, n, p, d);
+      if (Planning.maison(c)) add(Logic.addDays(d, -7 * (SEM_AVANT[c.id] || 6)), 'abri', c, b.nom, n, p, d);
       add(d, 'plant', c, b.nom, n, p, d);
     }
     /* plantes des serres, haies et autres structures : dates idéales à partir du mois de départ */
@@ -25,9 +25,9 @@ Object.assign(Planning, {
       const c = Logic.byId(pl.cropId); if (!c || c.cat === 'fruit' || (typeof isFruit === 'function' && isFruit(c))) continue;
       const n = pl.n || 1;
       const da = nextMonth(c.sa), ds = nextMonth(c.st), dp = nextMonth(c.pl);
-      if (da && (dp || !ds)) { const plantD = dp || Logic.addDays(da, 7 * (SEM_AVANT[c.id] || 6)); add(da, 'abri', c, mo.nom, n, null, plantD); add(plantD, 'plant', c, mo.nom, n, null, plantD); }
-      else if (ds) add(ds, 'place', c, mo.nom, n, null);
-      else if (dp) add(dp, 'plant', c, mo.nom, n, null, dp);
+      if (da && (dp || !ds)) { const plantD = dp || Logic.addDays(da, 7 * (SEM_AVANT[c.id] || 6)); add(da, 'abri', c, mo.nom, n, null, plantD, mo.id); add(plantD, 'plant', c, mo.nom, n, null, plantD, mo.id); }
+      else if (ds) add(ds, 'place', c, mo.nom, n, null, null, mo.id);
+      else if (dp) add(dp, 'plant', c, mo.nom, n, null, dp, mo.id);
     }
     return rows.sort((a, z) => a.date - z.date);
   },
@@ -51,12 +51,18 @@ Object.assign(Views, {
     for (const r of rows) {
       const k = `${r.date.getFullYear()}-${r.date.getMonth()}`;
       if (k !== cur) { if (cur) h += '</tbody></table>'; cur = k; h += `<h2>${esc(MOIS_NOMS[r.date.getMonth()])} ${r.date.getFullYear()}</h2><table class="plrv"><tbody>`; }
-      const det = [r.n ? `${r.n} plant${r.n > 1 ? 's' : ''}` : '', r.graines ? `≈ ${r.graines} graines` : '', r.plantation ? `planté vers le ${fm(r.plantation)}` : '', r.recolte ? `1re récolte ≈ ${fm(r.recolte)}/${r.recolte.getFullYear()}` : ''].filter(Boolean).join(' · ');
+      const det = [r.n ? `${r.n} plant${r.n > 1 ? 's' : ''}` : '', r.graines ? `≈ ${r.graines} graines` : '', r.kind === 'abri' && !(r.c.sa || []).length ? 'à faire germer vous-même' : '', r.plantation ? `planté vers le ${fm(r.plantation)}` : '', r.recolte ? `1re récolte ≈ ${fm(r.recolte)}/${r.recolte.getFullYear()}` : ''].filter(Boolean).join(' · ');
       h += `<tr><td class="d">${fm(r.date)}</td><td>${esc(LAB[r.kind])} : ${r.c.emoji} <b>${esc(r.c.nom)}</b></td><td class="l">${esc(r.lieu)}</td><td class="small">${esc(det)}</td></tr>`;
     }
     h += '</tbody></table>';
     const ach = Planning.grainesAchat(rows);
-    if (ach.length) h += `<h2>🛒 Graines à prévoir</h2><table class="plrv"><tbody>${ach.map(o => `<tr><td>${o.c.emoji} <b>${esc(o.c.nom)}</b></td><td>≈ ${o.n} graines</td><td class="small">${esc([...o.lieux].join(', '))}</td></tr>`).join('')}</tbody></table><p class="small muted">Prévoyez un sachet de plus pour les resemis. Les graines gardées de l’an dernier se testent avant : 10 graines sur du coton humide.</p>`;
+    if (ach.length) {
+      const have = Store.get().settings.graines || {}, aCom = ach.filter(o => !have[o.c.id]);
+      h += `<h2>🛒 Graines à prévoir</h2><p class="small muted">Cochez les graines que vous avez déjà : le reste forme votre liste de courses.</p>` + (forPrint ? '' : `<p><b>${aCom.length}</b> variété${aCom.length > 1 ? 's' : ''} à commander sur ${ach.length}.</p>`) +
+        `<table class="plrv"><tbody>${ach.map(o => `<tr><td>${forPrint ? (have[o.c.id] ? '☑' : '☐') : `<input type="checkbox" data-act="graine-toggle" data-id="${esc(o.c.id)}" ${have[o.c.id] ? 'checked' : ''} aria-label="J’ai déjà ces graines">`}</td><td>${o.c.emoji} <b>${esc(o.c.nom)}</b></td><td>≈ ${o.n} graines</td><td class="small">${have[o.c.id] ? '<b style="color:#2e7d32">✔ j’en ai</b>' : '<b style="color:#c62828">à commander</b>'} · ${esc([...o.lieux].join(', '))}</td></tr>`).join('')}</tbody></table>` +
+        (aCom.length ? `<h3>🧾 À commander</h3><p class="small">${aCom.map(o => `${o.c.emoji} ${esc(o.c.nom)} (≈ ${o.n})`).join(' · ')}</p>` : '<p class="small">✔ Vous avez toutes les graines nécessaires.</p>') +
+        `<p class="small muted">Prévoyez un sachet de plus pour les resemis. Les graines gardées d’une année sur l’autre se testent : 10 graines sur du coton humide.</p>`;
+    }
     return h;
   },
   printPrevisionnel(gid) {
@@ -69,7 +75,7 @@ Object.assign(Views, {
 (() => {
   const old = Views.planningSheet;
   Views.planningSheet = function (gid) {
-    const h = old.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
+    Planning.gid = gid; const h = old.call(this, gid); const g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
     const tab = Planning.tab, e = esc(gid);
     const tabs = `<div class="btn-row"><button class="btn ${tab === 'taches' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="taches">📋 Tâches</button><button class="btn ${tab === 'semis' ? 'primary' : ''}" data-act="plan-tab" data-gid="${e}" data-tab="semis">🌱 Semis prévus</button></div>`;
     if (tab !== 'semis') return h.replace('<h1>', tabs + '<h1>');

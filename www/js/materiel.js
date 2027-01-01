@@ -31,7 +31,9 @@ const Materiel = (() => {
     Object.entries(parDim).forEach(([k, l]) => {
       const n = l.length, w = l[0].largeur, ln = l[0].longueur, S = n * w * ln;
       groupes.push({ titre: `🟩 ${n} planche${n > 1 ? 's' : ''} de ${virg(w)} × ${virg(ln)} m`, nb: n, detail: `${noms(l)} · ${virg(S)} m² de culture`,
-        lignes: [`${r0(S * 4)} kg de compost mûr (≈ ${Math.max(1, Math.ceil(S * 4 / 60))} brouettes), 4 kg par m²`, `${virg(S)} m² de carton brut (sans scotch ni encre)`, `${virg(S * 0.05)} m³ de paillage (paille, foin ou BRF, 5 cm)`, 'Grelinette ou fourche-bêche, râteau, cordeau', 'Bordures facultatives : ' + `${virg(n * 2 * (w + ln))} m de planches ou de rondins`] });
+        lignes: [`${r0(S * 4)} kg de compost mûr (≈ ${Math.max(1, Math.ceil(S * 4 / 60))} brouettes), 4 kg par m²`, `${virg(S)} m² de carton brut (sans scotch ni encre)`, `${virg(S * 0.05)} m³ de paillage (paille, foin ou BRF, 5 cm)`, 'Grelinette ou fourche-bêche, râteau, cordeau', 'Bordures en bois (facultatives) : ' + `${virg(n * 2 * (w + ln))} m de planches ou de rondins`,
+          `🪵 LISTE DE BOIS (bordure, ép. 25 mm, haut. 20 cm, bois brut non traité) : ${2 * n} planches de ${r0(ln * 100)} cm + ${2 * n} planches de ${r0(w * 100)} cm`, `${n * (4 + 2 * Math.max(0, Math.ceil(ln) - 1))} piquets de 5 × 5 × 35 cm (aux angles et tous les 1 m), ${n * (16 + 4 * Math.max(0, Math.ceil(ln) - 1))} vis inox 5 × 50`], plan: 'planche-culture' });
+      addPlan('planche-culture');
     });
     // 3. Carrés surélevés (un seul plan)
     if (carres.length) {

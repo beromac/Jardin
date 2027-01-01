@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'previsionnel', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'notices-data5', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'previsionnel', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'haie-guide', 'taille-schemas', 'taille-details', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'notices-data5', 'notices-data6', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -693,7 +693,7 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
 { /* biochar, nombre de fleurs, prévisionnel */
   ok(X.FERTILISANTS.some(f => f.id === 'biochar' && f.comment.join(' ').includes('CHARGER')), 'biochar : fiche engrais');
   ok(X.NOTICES['biochar-fosse'] && X.FAB.some(f => f.id === 'biochar-fosse') && X.Schemas.biochar3d().includes('<svg'), 'biochar : plan + notice + 3D');
-  const bed = { id: 'bn', nom: 'Pn', largeur: 1.2, longueur: 5, type: 'planche', cultures: [{ id: 'a', cropId: 'tomate', mode: 'plantation', date: '2027-05-10' }, { id: 'f', cropId: 'oeillet-inde', mode: 'plantation', date: '2027-05-10', dispo: 'bordure' }, { id: 'h', cropId: 'basilic', mode: 'plantation', date: '2027-05-10' }] };
+  const bed = { id: 'bn', nom: 'Pn', largeur: 1.2, longueur: 5, type: 'planche', cultures: [{ id: 'a', cropId: 'tomate', mode: 'plantation', date: '2027-05-10' }, { id: 'f', cropId: 'oeillet-inde', mode: 'plantation', date: '2027-05-10', dispo: 'bordure' }, { id: 'h', cropId: 'basilic', mode: 'plantation', date: '2027-05-10' }, { id: 'sv', cropId: 'souci', mode: 'plantation', date: '2027-05-10', dispo: 'bordure' }] };
   const cnt = id => { const l = X.Layout.compute(bed, 2027); const s = l.segs.concat(l.bords).find(x => x.p.id === id); return s.count; };
   const auto = cnt('f'); bed.cultures[1].nb = 4; ok(cnt('f') === 4 && auto !== 4, 'bordure : nombre de fleurs choisi (' + auto + ' → 4)');
   bed.cultures[1].nb = 12; ok(cnt('f') === 12, 'bordure : 12 fleurs');
@@ -703,8 +703,29 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
   ok(rows.some(r => r.kind === 'abri' && r.c.id === 'tomate' && r.date < new Date(2027, 4, 10) && r.graines >= 1 && r.n >= 1), 'prévisionnel : semis sous abri tomate avant plantation');
   ok(rows.some(r => r.c.id === 'poivron' && r.lieu === 'Serre'), 'prévisionnel : plantes de serre'); ok(rows.every((r, i) => !i || rows[i - 1].date <= r.date), 'prévisionnel trié');
   ok(X.Planning.grainesAchat(rows).some(o => o.c.id === 'tomate' && o.n > 0), 'graines à acheter');
+  { const it = X.Planning.items(g); ok(it.some(t => t.key === 'prev|m1|poivron|abri' && t.kind === 'germination'), 'tâches : semis des plantes de serre cochables'); ok(it.some(t => t.title.includes('Semer sous abri') && /Œillet|illet/.test(t.title)) || it.some(t => /souci|Souci|illet|Basilic/.test(t.title) && t.kind === 'germination'), 'tâches : semis de fleurs et aromates'); }
+  { const fl = X.Logic.byId('souci'); ok(X.Planning.maison(fl) && X.Planning.maison(X.Logic.byId('persil')) && !X.Planning.maison(X.Logic.byId('pomme-de-terre')), 'plantes germables soi-même'); }
   X.Store.get().jardins.push(g); X.Planning.tab = 'semis'; const sh = X.Views.planningSheet('gp'); ok(sh.includes('Semis prévus') && sh.includes('Graines à prévoir') && sh.includes('Tomate'), 'feuille prévisionnel'); X.Planning.tab = 'taches'; ok(X.Views.planningSheet('gp').includes('data-tab="semis"'), 'onglets planning'); ok(X.Views.printPrevisionnel('gp').includes('Prévisionnel'), 'impression prévisionnel');
 }
+{ /* haies : schéma réel, guide, rappels */
+  const m = { id: 'hz', mod: 'haie', nom: 'Haie nord', largeur: 1, longueur: 9, cote: 'N', plants: [{ cropId: 'framboisier', n: 6 }, { cropId: 'cassissier', n: 3 }], fleurs: ['souci', 'lavande'] };
+  const g = { id: 'ghaie', nom: 'GH', forme: 'rect', largeur: 10, longueur: 10, allee: .5, planches: [], modules: [m] };
+  const sv = X.Schemas.haieReelle(m); ok(sv.includes('<svg') && sv.includes('🍓') && sv.includes('0,5 m') && sv.includes('40 cm') && sv.includes('Framboisier'), 'schéma de haie : plants, distances, fleurs');
+  ok(X.Hydro.haieSeq(m).length === 9 && X.Hydro.haieSeq(m)[0] === 'framboisier' && X.Hydro.haieSeq(m)[1] === 'cassissier', 'séquence alternée');
+  X.Store.get().jardins.push(g); const card = X.Views.moduleCard(g, m); ok(card.includes('Guide de culture et de taille') && card.includes('Vue de dessus') && card.includes('Souci') && card.includes('Tailler') === false, 'carte de haie : schéma + guide');
+  ok(X.Views.moduleForm('ghaie', 'hz').includes('name="fleur"') && X.Views.hedgeForm('ghaie').includes('name="fleur"'), 'formulaires : fleurs bénéfiques');
+  const tk = X.Logic.tachesJardin({ jardins: [g], settings: X.Store.get().settings, faits: {} }, new Date(2027, 1, 1, 12), new Date(2027, 2, 31, 12), false);
+  ok(tk.some(t => /Tailler : .*Framboisier/.test(t.title)) && tk.some(t => /Pailler la haie/.test(t.title)) && tk.some(t => /Semer : .*Souci/.test(t.title)) , 'rappels de haie : taille, paillage, fleurs (' + tk.length + ')');
+  ok(X.Views.moduleCard(g, { id: 'vv', mod: 'verger', nom: 'V', largeur: 6, longueur: 8, plants: [] }).length > 100, 'verger toujours affiché');
+}
+{ /* schémas de taille */
+  const esp = X.Views.tailleEspeces(); ok(esp.length >= 16, 'schémas de taille : ' + esp.length + ' espèces');
+  for (const id of esp) { ok(X.FRUITS.some(f => f.id === id), 'taille : espèce inconnue ' + id); const h = X.Views.tailleSchemas(id); const n = (h.match(/<svg/g) || []).length; ok(n >= 2 && (h.match(/<svg/g) || []).length === (h.match(/<\/svg>/g) || []).length, 'taille : schémas ' + id + ' (' + n + ')'); }
+  ok(X.Views.ficheBody(X.FRUITS.find(f => f.id === 'pommier'), false).includes('Schémas de taille'), 'fiche arbre : schémas de taille');
+  const mv = { id: 'mv', mod: 'verger', nom: 'V', largeur: 6, longueur: 8, plants: [{ cropId: 'pommier', n: 2 }] }; ok(X.Views.moduleCard({ id: 'gx', nom: 'X' }, mv).includes('taille-schema'), 'verger : bouton schémas de taille');
+}
+{ X.Planning.tab = 'semis'; const sh = X.Views.planningSheet('gp'); ok(/data-act="graine-toggle"/.test(sh) && sh.includes('à commander'), 'graines : cases « j’ai déjà »'); X.Store.get().settings.graines = { tomate: true }; const sh2 = X.Views.planningSheet('gp'); ok(/data-id="tomate" checked/.test(sh2) && sh2.includes('j’en ai'), 'graines : case cochée mémorisée'); X.Store.get().settings.graines = {}; X.Planning.tab = 'taches'; }
+{ const ids = X.Views.tailleGrosPlansIds(); ok(ids.length >= 19, 'gros plans : espèces ' + ids.length); const all = X.Views.tailleGrosPlansAll(); ok(all.length >= 17 && all.every(p => /<svg/.test(X.Schemas.tailleGrosPlan(p)) && !/NaN|undefined/.test(X.Schemas.tailleGrosPlan(p))), 'gros plans : 17 planches valides'); ok(X.Views.tailleSchemas('pommier').includes('Gros plans réalistes') && X.Views.tailleSchemas('vigne').includes('Gros plans'), 'gros plans dans la fiche'); }
 console.log('✓ Tous les tests passent');
 
 

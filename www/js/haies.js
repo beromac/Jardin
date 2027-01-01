@@ -50,7 +50,7 @@
     const specs = cotes.map(c => typeof c === 'string' ? { cote: c, ids, rangs: 1 } : c), bb = Shape.bbox(Shape.poly(g)), out = [];
     for (const sp of specs) for (let r = 1; r <= Math.max(1, Math.min(3, sp.rangs || 1)); r++) {
       const L = Math.round(((sp.cote === 'N' || sp.cote === 'S') ? bb.x1 - bb.x0 : bb.y1 - bb.y0) * 10) / 10;
-      out.push({ id: Store.uid(), mod: 'haie', nom: 'Haie fruitière ' + COTES[sp.cote].toLowerCase() + (sp.rangs > 1 ? ' (rang ' + r + ')' : ''), cote: sp.cote, largeur: 1.0, longueur: L, plants: [], note: '', _ids: sp.ids.slice(r - 1).concat(sp.ids.slice(0, r - 1)) });
+      out.push({ id: Store.uid(), mod: 'haie', nom: 'Haie fruitière ' + COTES[sp.cote].toLowerCase() + (sp.rangs > 1 ? ' (rang ' + r + ')' : ''), cote: sp.cote, largeur: 1.0, longueur: L, plants: [], note: '', fleurs: (sp.fleurs || []).slice(), _ids: sp.ids.slice(r - 1).concat(sp.ids.slice(0, r - 1)) });
     }
     Shape.place(Object.assign(g, { modules: (g.modules || []).concat(out) }));
     for (const m of out) { m.plants = Hydro.fillHedge(m._ids, m.longueur); m.capOver = Hydro.places(m); delete m._ids; }
