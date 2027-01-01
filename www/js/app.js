@@ -221,6 +221,8 @@
     },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
+    'lombri-toggle'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; const op = el.dataset.op, n = b.lombri || 0; b.lombri = op === 'off' ? 0 : op === 'on' ? 1 : op === 'inc' ? Math.min(9, n + 1) : Math.max(0, n - 1); if (!b.lombri) delete b.lombri; Store.save(); render(true); },
+    'lombri-guide'() { openSheet(Views.lombriGuide()); },
     'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
     'print-previsionnel'(el) { openPrint(Views.printPrevisionnel(el.dataset.gid), 'Prévisionnel des semis'); },

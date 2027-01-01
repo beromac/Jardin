@@ -82,3 +82,33 @@ Object.assign(Views, {
     return `<div class="btn-row"><button class="btn primary" data-act="print-previsionnel" data-gid="${e}">🖨️ Imprimer</button><button class="btn" data-act="sheet-close">Fermer</button></div>${tabs}<h1>🌱 Prévisionnel des semis : ${esc(g.nom)}</h1>${Views.previsionnel(g)}`;
   };
 })();
+
+/* Les semis, repiquages et plantations du planning apparaissent aussi dans les rappels (écran « Aujourd'hui » et notifications), avec une case à cocher. */
+(() => {
+  const old = Logic.tachesJardin;
+  Logic.tachesJardin = function (state, from, to, includeDone) {
+    const res = old.call(this, state, from, to, includeDone), have = new Set(res.map(t => t.key));
+    const retard = Logic.addDays(from, -21);
+    for (const g of state.jardins || []) {
+      let items = []; try { items = Planning.items(g, state) || []; } catch (e) { items = []; }
+      for (const it of items) {
+        if (!['germination', 'semis', 'plantation'].includes(it.kind) || have.has(it.key)) continue;
+        if (it.date < retard || it.date > to) continue;
+        if (it.date < from && it.fait) continue;
+        if (it.fait && !includeDone) continue;
+        const det = String(it.detail || ''), k = det.indexOf(' · ');
+        res.push(Object.assign({}, it, { jardin: g.nom, planche: k > 0 ? det.slice(0, k) : '', fait: !!(state.faits || {})[it.key] || !!it.fait })); have.add(it.key);
+      }
+    }
+    res.sort((a, b) => a.date - b.date); return res;
+  };
+})();
+
+/* Jardins créés avec une ancienne version : la « préparation du jardin » est recalculée à la volée à partir de la date de départ. */
+(() => {
+  const old = Planning.items;
+  Planning.items = function (g, state) {
+    const gg = (!g.setup || !g.setup.length) && g.debut ? Object.assign({}, g, { setup: Planning.setup(g, g.debut) }) : g;
+    return old.call(this, gg, state);
+  };
+})();

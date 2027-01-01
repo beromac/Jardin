@@ -17,7 +17,7 @@ const Planning = (() => {
       add(10 + i, `${t.emoji.slice(0, 2)} Construire : ${mo.nom}`, `${mo.largeur} × ${mo.longueur} m${f ? ` · plan détaillé : Perma › ${f.nom}` : ''}.`); });
     add(16 + Math.min(mods.length, 4), '💧 Installer l’arrosage', 'Récupérateur d’eau de pluie, oyas ou goutte-à-goutte selon les planches (voir le bouton Arrosage de chaque planche).');
     add(22, '🛒 Préparer graines et plants', 'Faites le point sur vos graines gardées et commandez ce qui manque (variétés anciennes, non traitées).');
-    mods.filter(mo => (mo.plants || []).length).forEach((mo, i) => { const t = HYDRO_BY[mo.mod];
+    mods.filter(mo => (mo.plants || []).length).forEach((mo, i) => { const t = HYDRO_BY[mo.mod]; if (!t) return;
       add(24 + Math.min(i, 3), `${t.emoji.slice(0, 2)} Mettre en culture : ${mo.nom}`, mo.plants.map(p => { const c = Logic.byId(p.cropId); return c ? `${c.emoji} ${c.nom.split(' (')[0]} ×${p.n}` : ''; }).join(', ')); });
     return out;
   }

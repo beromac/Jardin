@@ -297,3 +297,13 @@ Fiche de chaque arbre ou petit fruit (pommier, poirier, cerisier, pêcher, abric
 
 - **Gros plans réalistes** (17 planches) : rameau avec écorce, bourgeons à bois / à fruits, sécateur, loupes, repères de coupe, pour le pommier, poirier, pêcher, cerisier, prunier, abricotier, vigne (baguette, œil, nœud), framboisier, cassis, groseillier, myrtillier, fraisier, figuier, noisetier, kiwi. Ils s'affichent en tête des schémas de taille de chaque espèce.
 - **Graines** : dans Planning › Semis prévus, une case « j'ai déjà ces graines » par variété ; le reste forme la liste « À commander ».
+
+- **Rappels du jour** : les semis (sous abri et en place) et plantations du planning apparaissent aussi dans l'écran « Aujourd'hui » et dans les notifications, avec une case à cocher (retards de 3 semaines inclus).
+
+## 🪱 Lombricompost
+- Sur chaque carte de planche : « Lombricompost : non / N postes » avec boutons Ajouter / Retirer et + / −, et un bouton « Guide et fabrication ».
+- Guide d'entretien (ce qu'on donne / à éviter, humidité, température, récolte, problèmes, usage) et deux fiches de fabrication avec schéma 3D : **lombricomposteur à bacs gigognes** et **poste de lombricompost enterré dans la planche** (Perma › Fabriquer).
+- Rappels dans « Aujourd'hui » et le planning pour les planches concernées : nourrir les vers, vider le compost mûr (avril, octobre), ombrager (juin), protéger (novembre).
+
+## Planning des anciens jardins
+- La « préparation du jardin » est recalculée à la volée pour les jardins créés avec une ancienne version (date de départ connue).

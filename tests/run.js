@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WWW = path.join(__dirname, '..', 'www');
-const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'previsionnel', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'haie-guide', 'taille-schemas', 'taille-details', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'notices-data5', 'notices-data6', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
+const FILES = ['native', 'data-crops', 'data-crops2', 'data-fleurs', 'data-lentille', 'data-tisanes', 'data-soigner', 'data-fiches', 'data-fruits', 'data-arbres', 'data-multiplication', 'data-relations', 'data-perma', 'data-hydro', 'data-carres', 'data-graines', 'data-conserv', 'data-months', 'data-soins', 'moon', 'store', 'logic', 'irrigation', 'implantation', 'notif', 'print', 'views', 'views-perma', 'schemas', 'schemas-planche', 'schemas-construction', 'schemas-hydro', 'schemas-arbres', 'schemas-multiplication', 'views-carres', 'views-savoir', 'views-jardin', 'shape', 'custom', 'views-arbres', 'views-hydro', 'verger', 'nichoirs', 'planning', 'rotation-auto', 'views-tisanes', 'views-soigner', 'etiquettes', 'botanique-data', 'botanique', 'germination', 'previsionnel', 'engrais-verts', 'fin-culture', 'verger-serres', 'haies', 'haie-guide', 'taille-schemas', 'taille-details', 'webfiche', 'notices', 'notices-data', 'notices-data2', 'notices-data3', 'notices-data4', 'notices-data5', 'notices-data6', 'lombricompost', 'materiel', 'outils', 'auto-jardin', 'nb-compose', 'update', 'web'];
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.error('✗ ' + msg); } };
 
@@ -726,11 +726,26 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
 }
 { X.Planning.tab = 'semis'; const sh = X.Views.planningSheet('gp'); ok(/data-act="graine-toggle"/.test(sh) && sh.includes('à commander'), 'graines : cases « j’ai déjà »'); X.Store.get().settings.graines = { tomate: true }; const sh2 = X.Views.planningSheet('gp'); ok(/data-id="tomate" checked/.test(sh2) && sh2.includes('j’en ai'), 'graines : case cochée mémorisée'); X.Store.get().settings.graines = {}; X.Planning.tab = 'taches'; }
 { const ids = X.Views.tailleGrosPlansIds(); ok(ids.length >= 19, 'gros plans : espèces ' + ids.length); const all = X.Views.tailleGrosPlansAll(); ok(all.length >= 17 && all.every(p => /<svg/.test(X.Schemas.tailleGrosPlan(p)) && !/NaN|undefined/.test(X.Schemas.tailleGrosPlan(p))), 'gros plans : 17 planches valides'); ok(X.Views.tailleSchemas('pommier').includes('Gros plans réalistes') && X.Views.tailleSchemas('vigne').includes('Gros plans'), 'gros plans dans la fiche'); }
+{ const bed2 = { id: 'bq', nom: 'Pq', largeur: 1.2, longueur: 4, type: 'planche', cultures: [{ id: 'q1', cropId: 'tomate', mode: 'plantation', date: '2027-05-10' }, { id: 'q2', cropId: 'carotte', mode: 'semis', date: '2027-04-10' }] };
+  const gq = { id: 'gq', nom: 'Q', forme: 'rect', largeur: 10, longueur: 10, allee: .5, debut: { year: 2027, month: 1 }, planches: [bed2], modules: [] };
+  const tq = X.Logic.tachesJardin({ jardins: [gq], settings: X.Store.get().settings, faits: {} }, new Date(2027, 2, 15, 12), new Date(2027, 3, 15, 12), false);
+  ok(tq.some(t => t.kind === 'germination' && /Tomate/.test(t.title)) && tq.some(t => t.kind === 'semis' && /Carotte/.test(t.title)), 'rappels du jour : semis sous abri et en place (' + tq.length + ')');
+  const kq = tq.find(t => t.kind === 'germination'); const tq2 = X.Logic.tachesJardin({ jardins: [gq], settings: X.Store.get().settings, faits: { [kq.key]: true } }, new Date(2027, 2, 15, 12), new Date(2027, 3, 15, 12), false);
+  ok(!tq2.some(t => t.key === kq.key), 'semis coché : disparaît des rappels'); }
+{ const bo = { id: 'bo', nom: 'Po', largeur: 1.2, longueur: 4, type: 'planche', cultures: [{ id: 'o1', cropId: 'tomate', mode: 'plantation', date: '2027-05-10' }] };
+  const go = { id: 'go', nom: 'Old', forme: 'rect', largeur: 10, longueur: 10, allee: .5, debut: { year: 2027, month: 3 }, planches: [bo], modules: [] };
+  const io = X.Planning.items(go); ok(io.some(t => t.kind === 'creation') && io.some(t => t.kind === 'germination'), 'ancien jardin : préparation et semis recalculés (' + io.length + ')'); }
+{ const bl = { id: 'bl', nom: 'Pl', largeur: 1.2, longueur: 4, type: 'planche', lombri: 2, cultures: [] }; const gl = { id: 'gl', nom: 'JL', largeur: 10, longueur: 10, planches: [bl], modules: [] };
+  const tk = X.Logic.tachesJardin({ jardins: [gl], settings: {}, faits: {} }, new Date(2027, 3, 1), new Date(2027, 3, 30), false);
+  ok(tk.some(t => t.kind === 'lombri' && /Nourrir/.test(t.title)) && tk.some(t => /Vider/.test(t.title)), 'rappels lombricompost');
+  ok(/Lombricompost/.test(X.Views.bedCard(gl, bl, {})) && /2 postes/.test(X.Views.bedCard(gl, bl, {})), 'option lombricompost sur la carte de planche');
+  ok(/Guide|guide/.test(X.Views.lombriGuide()) && X.FAB.find(f => f.id === 'lombri-planche') && X.NOTICES['lombri-bacs'], 'guide et fiches lombricompost');
+  ok(/<svg/.test(X.Schemas.lombriBacs3d()) && /<svg/.test(X.Schemas.lombriPlanche3d()), 'schémas 3D lombricompost'); }
 console.log('✓ Tous les tests passent');
 
 
 /* Notices de montage pas à pas */
-{ const ids = ['carre-sureleve', 'composteur', 'four-solaire', 'hotel-insectes', 'nichoir', 'chassis', 'tipi', 'nichoir-semi-ouvert', 'nichoir-hirondelle', 'gite-chauves-souris', 'abri-herisson', 'gite-coccinelles', 'abri-crapaud', 'baril-200l', 'cuve-ibc-1000l', 'batterie-cuves', 'recup-eau', 'citerne-enterree', 'tunnel-maraicher', 'espalier', 'butte-lasagne', 'pyramide-fraisiers', 'totem-fraisiers', 'lombricompost', 'spirale', 'sechoir-solaire'];
+{ const ids = ['carre-sureleve', 'composteur', 'four-solaire', 'hotel-insectes', 'nichoir', 'chassis', 'tipi', 'nichoir-semi-ouvert', 'nichoir-hirondelle', 'gite-chauves-souris', 'abri-herisson', 'gite-coccinelles', 'abri-crapaud', 'baril-200l', 'cuve-ibc-1000l', 'batterie-cuves', 'recup-eau', 'citerne-enterree', 'tunnel-maraicher', 'espalier', 'butte-lasagne', 'pyramide-fraisiers', 'totem-fraisiers', 'spirale', 'sechoir-solaire'];
   ids.forEach(id => { const n = X.NOTICES[id]; ok(n && n.etapes.length >= 5 && n.pieces.length >= 2 && n.outils.length >= 3, 'notice ' + id);
     const h = X.Notice.html(id); ok((h.match(/class="nstep"/g) || []).length >= n.etapes.length && h.includes('<svg') && !h.includes('NaN') && !h.includes('undefined'), 'rendu notice ' + id);
     ok(X.Views.printFab(id).includes('Notice de montage'), 'impression notice ' + id); });
