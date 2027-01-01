@@ -307,3 +307,4 @@ Fiche de chaque arbre ou petit fruit (pommier, poirier, cerisier, pêcher, abric
 
 ## Planning des anciens jardins
 - La « préparation du jardin » est recalculée à la volée pour les jardins créés avec une ancienne version (date de départ connue).
+- La préparation / construction (délimiter, monter les planches, construire serres et haies, mettre en culture) est désormais toujours recalculée d'après le jardin actuel, et non figée à sa création.

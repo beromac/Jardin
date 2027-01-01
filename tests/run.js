@@ -741,6 +741,9 @@ ok(X.Logic.byId('lentille') && X.Logic.byId('lentille').famille === 'Fabacées',
   ok(/Lombricompost/.test(X.Views.bedCard(gl, bl, {})) && /2 postes/.test(X.Views.bedCard(gl, bl, {})), 'option lombricompost sur la carte de planche');
   ok(/Guide|guide/.test(X.Views.lombriGuide()) && X.FAB.find(f => f.id === 'lombri-planche') && X.NOTICES['lombri-bacs'], 'guide et fiches lombricompost');
   ok(/<svg/.test(X.Schemas.lombriBacs3d()) && /<svg/.test(X.Schemas.lombriPlanche3d()), 'schémas 3D lombricompost'); }
+{ const bo = { id: 'bz', nom: 'P', largeur: 1.2, longueur: 4, type: 'planche', cultures: [] };
+  const go = { id: 'gz', nom: 'G', forme: 'rect', largeur: 10, longueur: 10, allee: .35, debut: { year: 2027, month: 6 }, planches: [bo], modules: [{ id: 'mz', mod: 'haie', nom: 'Haie', largeur: 1, longueur: 5, plants: [] }], setup: [{ key: 'setup|gz|0', date: '2027-06-01', titre: 'Délimiter', detail: '0 éléments' }] };
+  const io = X.Planning.items(go); ok(io.some(t => /2 éléments/.test(t.detail || '')) && io.some(t => /Construire : Haie/.test(t.title)), 'préparation recalculée avec planches et structures actuelles'); }
 console.log('✓ Tous les tests passent');
 
 

@@ -108,7 +108,7 @@ Object.assign(Views, {
 (() => {
   const old = Planning.items;
   Planning.items = function (g, state) {
-    const gg = (!g.setup || !g.setup.length) && g.debut ? Object.assign({}, g, { setup: Planning.setup(g, g.debut) }) : g;
+    const gg = g.debut ? Object.assign({}, g, { setup: Planning.setup(g, g.debut) }) : g; /* toujours recalculé : planches et structures ajoutées après la création du jardin */
     return old.call(this, gg, state);
   };
 })();
