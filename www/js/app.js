@@ -226,7 +226,7 @@
     'lombri-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; delete b.lombriPos; Store.save(); openSheet(Views.lombriEdit(el.dataset.gid, el.dataset.bid)); render(true); },
     'etq-graines'() { openSheet(Views.grainesEtiquettes()); Views.etqToggleMode(); },
     'etq-graine-un'(el) { openPrint(Views.grainesEtiquettesHtml([el.dataset.id], 'carte', 1), 'Étiquette de graines'); },
-    'etq-graines-print'() { const { items, L } = Views.etqCollect(); openPrint(Views.grainesEtiquettesPages(items, L), 'Étiquettes de graines'); },
+    'etq-graines-print'() { try { const { items, L } = Views.etqCollect(); if (!items.length) { toast('Cochez au moins une plante à étiqueter.'); return; } openPrint(Views.grainesEtiquettesPages(items, L), 'Étiquettes de graines'); } catch (e) { alert('Impossible de préparer les étiquettes : ' + (e && e.message || e)); } },
     'lombri-guide'() { openSheet(Views.lombriGuide()); },
     'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
@@ -325,7 +325,7 @@
     'etq-sub'(el) { UI.etqSub = el.dataset.v; render(true); },
     'etq-del'(el) { const st = Store.get(); st.etiquettes = (st.etiquettes || []).filter(e => e.id !== el.dataset.id); Store.save(); render(true); },
     'etq-clear'() { const st = Store.get(); st.etiquettes = []; Store.save(); render(true); },
-    'etq-print'() { openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
+    'etq-print'() { if (!(Store.get().etiquettes || []).length) { toast('Aucune étiquette dans la liste : ajoutez-en d’abord.'); return; } openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
     'etq-all-plants'() {
       const st = Store.get(); st.etiquettes = st.etiquettes || []; const deja = new Set(st.etiquettes.filter(e => e.type === 'plante' && e.bed).map(e => e.bed + '|' + e.crop + '|' + e.date)); let k = 0;
       for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
@@ -445,6 +445,7 @@
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
         if (c) { if (c.cat === 'fruit' || (c.pl.length && !c.sa.length && !c.st.length)) form.mode.value = 'plantation'; else if (!c.pl.length) form.mode.value = 'semis'; }
+        { const gg = Store.get().jardins.find(x => x.id === form.gid.value); if (c && gg && gg.debut) { const dt = Logic.dateDepuis(c, form.mode.value, gg.debut); if (dt) form.date.value = dt; } }
       }
       const hint = $('#plant-hint'); if (hint) hint.innerHTML = Views.plantingHint(form.crop.value, form.mode.value, form.date.value, form.gid.value, form.bid.value);
     }
@@ -562,7 +563,9 @@
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
         g.allee = clampNum(fd.get('allee'), 30, 200, (g.allee || 0.5) * 100) / 100;
         g.nom = String(fd.get('nom')).trim() || g.nom; g.largeur = clampNum(fd.get('largeur'), 1, 500, g.largeur); g.longueur = clampNum(fd.get('longueur'), 1, 500, g.longueur);
-        Store.save(); closeSheet(); render(true); break;
+        let msg = ''; const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || ''));
+        if (dm) { const nd = { year: Number(dm[1]), month: Number(dm[2]) }; if (!g.debut || g.debut.year !== nd.year || g.debut.month !== nd.month || fd.get('dates') === 'recalcul') { const n = Planning.appliquerDepart(g, nd, String(fd.get('dates') || 'recalcul')); msg = n ? ` Départ du jardin : ${MOIS_NOMS[nd.month - 1]} ${nd.year}, ${n} date${n > 1 ? 's' : ''} de culture recalculée${n > 1 ? 's' : ''}.` : ` Départ du jardin : ${MOIS_NOMS[nd.month - 1]} ${nd.year}.`; } }
+        Store.save(); closeSheet(); render(true); if (typeof rescheduleSoon === 'function') rescheduleSoon(); toast('Jardin modifié.' + msg); break;
       }
       case 'culture-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')), p = b && b.cultures.find(x => x.id === fd.get('pid')); if (!p) break;

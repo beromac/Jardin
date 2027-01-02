@@ -336,3 +336,8 @@ Fiche de chaque arbre ou petit fruit (pommier, poirier, cerisier, pêcher, abric
 - Une culture de planche par variété (ajoutez la même plante plusieurs fois avec une variété et des dates différentes) : chacune a son propre segment dans le plan, ses tâches de semis, de plantation et de récolte dans le planning et le prévisionnel, avec la variété dans le titre.
 - Étiquettes de graines : **une étiquette par plante et par variété**, avec un calendrier propre calculé d'après les dates saisies (semis sous abri, en place, plantation, récolte).
 - Haies, vergers, serres : écrivez plusieurs variétés séparées par « / » (ex. « Gala / Boskoop ») : une étiquette par variété, le nombre de plants est réparti. Le planning de ces structures reste celui de l'espèce.
+
+## 📅 Départ du jardin et dates des cultures
+- **Modifier le jardin** : choix du mois de départ, et de ce que deviennent les dates des cultures : recalcul d'après le calendrier de chaque plante à partir du départ (conseillé), décalage du même nombre de mois, ou aucune modification. Le planning, la préparation du jardin et les rappels suivent.
+- À l'ajout d'une culture, la date proposée est le premier créneau de semis ou de plantation permis à partir du départ du jardin (et elle se met à jour quand on change de plante).
+- Étiquettes : messages clairs quand rien n'est coché ou que la liste est vide.

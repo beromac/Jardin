@@ -13086,6 +13086,54 @@ const Notice = (() => {
 
 </script>
   <script>
+/* Départ du jardin : dates de semis et de plantation calculées d'après le mois de départ, modifiables dans « Modifier le jardin »
+   (recalcul de toutes les cultures ou décalage), et date proposée automatiquement à l'ajout d'une culture. */
+(() => {
+  const P2 = n => String(n).padStart(2, '0');
+  /** Première date de semis/plantation de la plante à partir du mois de départ (le 15 du premier mois permis). */
+  Logic.dateDepuis = function (c, mode, debut) {
+    if (!c || !debut) return null;
+    const arr = (mode === 'plantation' ? (c.pl || []) : ((c.st || []).length ? c.st : (c.sa || []))).slice().sort((a, b) => a - b);
+    const d0 = new Date(debut.year, debut.month - 1, 1, 12);
+    if (!arr.length) return Logic.ymd(new Date(debut.year, debut.month - 1, 15, 12));
+    for (const y of [debut.year, debut.year + 1, debut.year + 2]) for (const m of arr) { const d = new Date(y, m - 1, 15, 12); if (d >= d0) return Logic.ymd(d); }
+    return Logic.ymd(d0);
+  };
+  /** Applique un nouveau départ : mode 'recalcul' (dates d'après le calendrier de chaque plante), 'decale' (même décalage en mois) ou 'garde'. */
+  Planning.appliquerDepart = function (g, debut, mode) {
+    const old = g.debut; g.debut = debut; try { Shape.place(g); } catch (e) { /* plan non recalculé */ }
+    g.setup = Planning.setup(g, debut);
+    if (mode === 'garde') return 0;
+    const delta = old ? (debut.year - old.year) * 12 + (debut.month - old.month) : 0; let n = 0;
+    for (const b of g.planches || []) for (const p of b.cultures || []) {
+      const c = Logic.byId(p.cropId); if (!c) continue;
+      if (mode === 'decale' && old) { const d = Logic.parseYmd(p.date); if (!d) continue; const x = new Date(d.getFullYear(), d.getMonth() + delta, Math.min(d.getDate(), 28), 12); p.date = Logic.ymd(x); n++; }
+      else if (mode === 'recalcul') { const dt = Logic.dateDepuis(c, p.mode, debut); if (dt) { p.date = dt; n++; } }
+    }
+    return n;
+  };
+  const opts = g => { const d = new Date(), cur = g.debut ? g.debut.year * 12 + g.debut.month - 1 : d.getFullYear() * 12 + d.getMonth(), o = []; const start = Math.min(cur, d.getFullYear() * 12 + d.getMonth()) - 2; for (let i = 0; i < 40; i++) { const k = start + i, y = Math.floor(k / 12), m = k % 12; o.push(`<option value="${y}-${m + 1}" ${k === cur ? 'selected' : ''}>${MOIS_NOMS[m]} ${y}</option>`); } return o.join(''); };
+  const oldE = Views.gardenEditForm;
+  Views.gardenEditForm = function (gid) {
+    const h = oldE.call(this, gid), g = Store.get().jardins.find(x => x.id === gid); if (!g) return h;
+    const blk = `<label>Départ du jardin (mois des premiers semis et plantations)</label><select name="debut">${g.debut ? '' : '<option value="">— non défini —</option>'}${opts(g)}</select>
+      <label>Dates des cultures si le départ change</label><select name="dates"><option value="recalcul">🔄 Recalculer chaque culture d’après le calendrier à partir du départ (conseillé)</option><option value="decale">↔️ Décaler toutes les dates du même nombre de mois</option><option value="garde">✋ Ne pas toucher aux dates (je les modifie culture par culture)</option></select>
+      <p class="small muted">Le planning des semis, la préparation du jardin et les rappels sont recalculés d’après ces dates. Vous pouvez aussi changer la date d’une seule culture : touchez-la dans la planche.</p>`;
+    return h.replace('<label>Largeur des allées entre planches', blk + '<label>Largeur des allées entre planches');
+  };
+  /* Date proposée à l'ajout d'une culture : premier créneau permis à partir du départ du jardin. */
+  const oldP = Views.plantingForm;
+  Views.plantingForm = function (opts) {
+    const h = oldP.call(this, opts), st = Store.get(), g = st.jardins.find(x => x.id === (opts.gid || opts.currentGid)) || st.jardins[0];
+    if (!g || !g.debut) return h;
+    const c = Logic.byId(opts.crop) || CROPS[0], mm = /name="mode"[^>]*>[\s\S]*?<option value="(semis|plantation)" selected/.exec(h), mode = mm ? mm[1] : ((c.pl || []).length ? 'plantation' : 'semis');
+    const dt = Logic.dateDepuis(c, mode, g.debut); if (!dt) return h;
+    return h.replace(/(<input name="date" type="date" value=")[^"]*(")/, `$1${dt}$2`) + '';
+  };
+})();
+
+</script>
+  <script>
 /* Liste du matériel pour construire le jardin : calculée d'après le plan (planches, carrés, structures, allées),
    éléments identiques regroupés (quantités additionnées, un seul plan par modèle). Quantités indicatives, à arrondir à l'achat. */
 const Materiel = (() => {
@@ -13795,7 +13843,7 @@ const Web = (() => {
     'lombri-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; delete b.lombriPos; Store.save(); openSheet(Views.lombriEdit(el.dataset.gid, el.dataset.bid)); render(true); },
     'etq-graines'() { openSheet(Views.grainesEtiquettes()); Views.etqToggleMode(); },
     'etq-graine-un'(el) { openPrint(Views.grainesEtiquettesHtml([el.dataset.id], 'carte', 1), 'Étiquette de graines'); },
-    'etq-graines-print'() { const { items, L } = Views.etqCollect(); openPrint(Views.grainesEtiquettesPages(items, L), 'Étiquettes de graines'); },
+    'etq-graines-print'() { try { const { items, L } = Views.etqCollect(); if (!items.length) { toast('Cochez au moins une plante à étiqueter.'); return; } openPrint(Views.grainesEtiquettesPages(items, L), 'Étiquettes de graines'); } catch (e) { alert('Impossible de préparer les étiquettes : ' + (e && e.message || e)); } },
     'lombri-guide'() { openSheet(Views.lombriGuide()); },
     'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
@@ -13894,7 +13942,7 @@ const Web = (() => {
     'etq-sub'(el) { UI.etqSub = el.dataset.v; render(true); },
     'etq-del'(el) { const st = Store.get(); st.etiquettes = (st.etiquettes || []).filter(e => e.id !== el.dataset.id); Store.save(); render(true); },
     'etq-clear'() { const st = Store.get(); st.etiquettes = []; Store.save(); render(true); },
-    'etq-print'() { openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
+    'etq-print'() { if (!(Store.get().etiquettes || []).length) { toast('Aucune étiquette dans la liste : ajoutez-en d’abord.'); return; } openPrint(Etq.pages(Store.get().etiquettes || [], UI.etqSize || 'moyenne'), 'Étiquettes'); },
     'etq-all-plants'() {
       const st = Store.get(); st.etiquettes = st.etiquettes || []; const deja = new Set(st.etiquettes.filter(e => e.type === 'plante' && e.bed).map(e => e.bed + '|' + e.crop + '|' + e.date)); let k = 0;
       for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
@@ -14014,6 +14062,7 @@ const Web = (() => {
       if (el.name === 'crop') {
         const c = Logic.byId(el.value);
         if (c) { if (c.cat === 'fruit' || (c.pl.length && !c.sa.length && !c.st.length)) form.mode.value = 'plantation'; else if (!c.pl.length) form.mode.value = 'semis'; }
+        { const gg = Store.get().jardins.find(x => x.id === form.gid.value); if (c && gg && gg.debut) { const dt = Logic.dateDepuis(c, form.mode.value, gg.debut); if (dt) form.date.value = dt; } }
       }
       const hint = $('#plant-hint'); if (hint) hint.innerHTML = Views.plantingHint(form.crop.value, form.mode.value, form.date.value, form.gid.value, form.bid.value);
     }
@@ -14131,7 +14180,9 @@ const Web = (() => {
         const g = st.jardins.find(x => x.id === fd.get('gid')); if (!g) break;
         g.allee = clampNum(fd.get('allee'), 30, 200, (g.allee || 0.5) * 100) / 100;
         g.nom = String(fd.get('nom')).trim() || g.nom; g.largeur = clampNum(fd.get('largeur'), 1, 500, g.largeur); g.longueur = clampNum(fd.get('longueur'), 1, 500, g.longueur);
-        Store.save(); closeSheet(); render(true); break;
+        let msg = ''; const dm = /^(\d{4})-(\d{1,2})$/.exec(String(fd.get('debut') || ''));
+        if (dm) { const nd = { year: Number(dm[1]), month: Number(dm[2]) }; if (!g.debut || g.debut.year !== nd.year || g.debut.month !== nd.month || fd.get('dates') === 'recalcul') { const n = Planning.appliquerDepart(g, nd, String(fd.get('dates') || 'recalcul')); msg = n ? ` Départ du jardin : ${MOIS_NOMS[nd.month - 1]} ${nd.year}, ${n} date${n > 1 ? 's' : ''} de culture recalculée${n > 1 ? 's' : ''}.` : ` Départ du jardin : ${MOIS_NOMS[nd.month - 1]} ${nd.year}.`; } }
+        Store.save(); closeSheet(); render(true); if (typeof rescheduleSoon === 'function') rescheduleSoon(); toast('Jardin modifié.' + msg); break;
       }
       case 'culture-edit': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')), p = b && b.cultures.find(x => x.id === fd.get('pid')); if (!p) break;
