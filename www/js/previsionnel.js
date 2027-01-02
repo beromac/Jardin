@@ -9,7 +9,8 @@ Object.assign(Planning, {
     const seeds = (kind, n, p) => !n ? 0 : kind === 'abri' ? Math.ceil(n * 1.3) : (p && p.dispo === 'volee' ? n : Math.ceil(n * 2));
     const add = (date, kind, c, lieu, n, p, plantDate, mod) => {
       const j = Logic.joursRecolte(c, kind === 'place' ? 'semis' : 'plantation');
-      rows.push({ mod, date, kind, c, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
+      const cc = p && p.variete ? Object.assign({}, c, { nom: c.nom + ' « ' + p.variete + ' »' }) : c;
+      rows.push({ mod, date, kind, c: cc, lieu, n, graines: kind === 'plant' ? 0 : seeds(kind, n, p), recolte: j && c.kg > 0 ? Logic.addDays(plantDate || date, j) : null, plantation: kind === 'abri' ? plantDate : null });
     };
     for (const b of g.planches || []) for (const p of b.cultures || []) {
       const c = Logic.byId(p.cropId); if (!c || !p.date) continue;

@@ -51,14 +51,15 @@ const Planning = (() => {
     const out = [];
     (g.setup || []).forEach(t => out.push({ date: Logic.parseYmd(t.date), kind: 'creation', key: t.key, title: t.titre, detail: t.detail, fait: !!faits[t.key] }));
     for (const b of g.planches || []) for (const p of b.cultures || []) {
-      const c = Logic.byId(p.cropId); if (!c) continue;
+      const c0 = Logic.byId(p.cropId); if (!c0) continue;
+      const c = p.variete ? Object.assign({}, c0, { nom: c0.nom + ' « ' + p.variete + ' »' }) : c0;
       const start = Logic.parseYmd(p.date);
       if (start >= d0 && start <= to) avant(p, c, b, faits, today).forEach(t => out.push(t));
       if (start >= d0 && start <= to) { const k = `${p.id}|start`; out.push({ date: start, kind: p.mode === 'semis' ? 'semis' : 'plantation', key: k, title: `${c.emoji} ${p.mode === 'semis' ? 'Semer' : 'Planter'} : ${c.nom}`, detail: `${b.nom}${p.qte ? ' · ' + p.qte : ''}`, fait: !!faits[k] }); }
       for (const t of Logic.tachesPlanting(p, st.settings, d0, to)) {
         if (t.kind === 'arrosage') continue;
         if (t.kind === 'recolte' && !/r0$/.test(t.key)) continue;
-        out.push({ date: t.date, kind: t.kind, key: t.key, title: t.title, detail: `${b.nom} · ${t.detail}`, fait: !!faits[t.key] });
+        out.push({ date: t.date, kind: t.kind, key: t.key, title: p.variete ? String(t.title).replace(c0.nom, c.nom) : t.title, detail: `${b.nom} · ${t.detail}`, fait: !!faits[t.key] });
       }
     }
     for (const b of g.planches || []) for (const ev of b.engrais || []) {

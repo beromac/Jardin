@@ -308,3 +308,31 @@ Fiche de chaque arbre ou petit fruit (pommier, poirier, cerisier, pêcher, abric
 ## Planning des anciens jardins
 - La « préparation du jardin » est recalculée à la volée pour les jardins créés avec une ancienne version (date de départ connue).
 - La préparation / construction (délimiter, monter les planches, construire serres et haies, mettre en culture) est désormais toujours recalculée d'après le jardin actuel, et non figée à sa création.
+
+## 📐 Plans détaillés (haies, vergers, treilles, planches)
+- Carte de chaque haie, verger ou treille : « Plans détaillés » avec vue de dessus cotée (distances entre arbres, avertissement si trop serrés), coupe transversale (limite de propriété, poteaux, fils, paillage, fleurs, allée), vue de face, coupe du trou de plantation, matériel chiffré et ordre des travaux.
+- Carte de chaque planche ou carré : plan coté (tronçons, nombre de plants, espacements), coupe, vue de face selon la disposition (rang, tipi, palissade, poquet), matériel et ordre des travaux.
+
+## 🩺 Jardin médicinal
+- Nouveau type de culture dans « Nouvelle planche » : une planche médicinale préremplie de plantes faciles, avec dates de semis ou de plantation.
+
+## 🪱 Lombricompost : calcul automatique
+- Nombre de postes conseillé par planche (1 pour 2 à 4 m²) et position calculée d'après vos cultures ; modifiables (📍 Positions, plan avec zones d'action de 1 m, bouton « Recalculer »).
+- Fiches de fabrication enrichies : coupe, perçage du seau, coupe et perçage des bacs.
+
+## 🏷️ Étiquettes de graines
+- Bouton dans Planning › Semis prévus, dans Étiquettes et sur chaque fiche plante : calendrier annuel (abri, en place, plantation, récolte) et infos clés ; choix des plantes, de la taille et du nombre d'exemplaires.
+
+## 🏷️ Étiquettes : variété et mise en page
+- Champ **variété** pour chaque plante (mémorisé) : elle s'affiche sur l'étiquette de graines et préremplit les étiquettes de plantes.
+- **Mise en page** : feuille A4 (colonnes, lignes, marges haut et gauche, espacements, « commencer à l'étiquette n° », pointillés facultatifs) ou **rouleau** (une étiquette par page, largeur et hauteur au choix). Modèles usuels prédéfinis (Avery L7160/L7161/L7163/L7165, formats sans marge, Dymo, Brother, thermique) : vérifiez les valeurs sur la notice de votre marque. Les réglages sont mémorisés.
+
+## 🌿 Variétés et durée de vie des graines
+- Champ **Variété** à l'ajout ou à la modification d'une culture de planche, et pour chaque plante d'une haie, d'un verger ou d'une serre (✏️ Modifier). Les étiquettes de graines (une par variété, séparées par « / ») et les étiquettes de plantes (planches **et** structures) se remplissent automatiquement.
+- Repère de **durée de vie des graines** sur chaque étiquette : jauge de 10 ans (vert = durée sûre, vert clair = jusqu'à), valeur de la fiche ou estimation par famille « (estim.) ».
+- Correction : erreur `CSS.escape` à l'impression des étiquettes.
+
+## 🍅 Plusieurs variétés d'une même plante
+- Une culture de planche par variété (ajoutez la même plante plusieurs fois avec une variété et des dates différentes) : chacune a son propre segment dans le plan, ses tâches de semis, de plantation et de récolte dans le planning et le prévisionnel, avec la variété dans le titre.
+- Étiquettes de graines : **une étiquette par plante et par variété**, avec un calendrier propre calculé d'après les dates saisies (semis sous abri, en place, plantation, récolte).
+- Haies, vergers, serres : écrivez plusieurs variétés séparées par « / » (ex. « Gala / Boskoop ») : une étiquette par variété, le nombre de plants est réparti. Le planning de ces structures reste celui de l'espèce.

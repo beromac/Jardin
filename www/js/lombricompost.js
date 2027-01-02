@@ -91,6 +91,66 @@
   FAB_SCHEMAS['lombri-bacs'] = [['Vue 3D', 'lombriBacs3d']];
   FAB_SCHEMAS['lombri-planche'] = [['Vue 3D', 'lombriPlanche3d']];
 
+  /* ---------- Schémas de construction détaillés ---------- */
+  const H = () => Schemas.h;
+  Schemas.lombriPosteCoupe = function () {
+    const { svg, tx, ln, cH, cV } = H(), g = 90;
+    let s = `<rect x="0" y="${g}" width="340" height="110" fill="#a1887f" fill-opacity=".55"/><rect x="0" y="${g}" width="340" height="5" fill="#6d4c41" fill-opacity=".6"/>`;
+    s += `<rect x="120" y="${g - 30}" width="100" height="135" fill="#cfd8dc" fill-opacity=".85" stroke="#455a64" stroke-width="2"/>`;
+    for (let y = g + 20; y < g + 100; y += 14) for (const x of [120, 220]) s += `<circle cx="${x}" cy="${y}" r="3" fill="#a1887f" stroke="#455a64"/>`;
+    for (let x = 135; x <= 205; x += 17) s += `<circle cx="${x}" cy="${g + 105}" r="3" fill="#a1887f" stroke="#455a64"/>`;
+    s += `<rect x="122" y="${g + 72}" width="96" height="31" fill="#8d6e63" fill-opacity=".55"/><rect x="122" y="${g + 42}" width="96" height="30" fill="#4e342e" fill-opacity=".65"/><rect x="122" y="${g + 16}" width="96" height="26" fill="#d4b06a" fill-opacity=".8"/><rect x="122" y="${g - 6}" width="96" height="22" fill="#fff" fill-opacity=".0"/>`;
+    s += `<rect x="114" y="${g - 38}" width="112" height="8" fill="#8d6e63" stroke="#4e342e"/><rect x="156" y="${g - 50}" width="28" height="12" fill="#9e9e9e" stroke="#555"/>`;
+    s += `<text x="170" y="${g + 32}" font-size="12" text-anchor="middle">🪱</text><text x="150" y="${g + 58}" font-size="12">🪱</text><text x="185" y="${g + 88}" font-size="12">🪱</text>`;
+    s += tx(238, g - 26, 'Couvercle + pierre', { s: 8.5, c: '#455a64' }) + tx(238, g - 6, 'Paillage autour', { s: 8.5, c: '#8d6e63' });
+    s += tx(238, g + 26, 'Carton + feuilles (5 cm)', { s: 8.5, c: '#8d6e63' }) + tx(238, g + 52, 'Épluchures enfouies', { s: 8.5, c: '#4e342e' }) + tx(238, g + 84, 'Compost mûr des vers', { s: 8.5, c: '#4e342e' });
+    s += tx(238, g + 108, 'Trous Ø 10 mm', { s: 8.5, c: '#1565c0' }) + ln(236, g + 105, 223, g + 100, '#1565c0', 1);
+    s += cV(104, g - 30, g, '10 cm dépassent', '#1565c0', true) + cV(104, g, g + 105, '25 cm enterrés', '#1565c0', true) + cH(120, 220, g + 124, 'Ø 25 à 30 cm');
+    s += tx(170, 14, 'Poste de lombricompost : coupe', { a: 'middle', s: 10, b: 1 }) + tx(170, 27, 'Les vers sortent par les trous et nourrissent le sol sur ≈ 1 m de rayon', { a: 'middle', s: 8, c: '#555' });
+    return svg(340, 226, 'Coupe du poste de lombricompost enterré', s);
+  };
+  Schemas.lombriPercage = function () {
+    const { svg, tx, ln, cH, cV } = H(), x0 = 30, y0 = 40, w = 280, hh = 90, cols = 14, rows = 5;
+    let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>`;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) s += `<circle cx="${x0 + 10 + c * ((w - 20) / (cols - 1)) + (r % 2 ? 0 : 0)}" cy="${y0 + 10 + r * ((hh - 20) / (rows - 1))}" r="3.4" fill="#fff" stroke="#455a64"/>`;
+    s += ln(x0, y0 + 2, x0 + w, y0 + 2, '#c62828', 1, '4 3') + tx(x0 + 2, y0 - 4, 'haut du seau : rien (10 cm non percés)', { s: 7.5, c: '#c62828' });
+    s += cH(x0 + 10, x0 + 10 + (w - 20) / (cols - 1), y0 + hh + 16, '≈ 5 cm') + cV(x0 - 8, y0 + 10, y0 + 10 + (hh - 20) / (rows - 1), '5 cm') + cH(x0, x0 + w, y0 + hh + 34, 'tour du seau ≈ 80 à 95 cm (déroulé)');
+    s += tx(170, 14, 'Perçage du seau (paroi déroulée à plat)', { a: 'middle', s: 10, b: 1 });
+    s += tx(10, y0 + hh + 52, 'Forêt de 10 mm · une rangée tous les 5 cm sur la moitié basse · percer aussi le fond (6 à 8 trous).', { s: 7.8, c: '#555' });
+    s += tx(10, y0 + hh + 63, 'Limer les bavures. Un seau alimentaire propre (jamais de produits chimiques) suffit.', { s: 7.8, c: '#555' });
+    return svg(340, y0 + hh + 72, 'Plan de perçage du seau', s);
+  };
+  Schemas.lombriBacsCoupe = function () {
+    const { svg, tx, ln, cH, cV } = H(), x0 = 60, w = 140, g = 200;
+    let s = `<rect x="0" y="${g}" width="340" height="16" fill="#a1887f" fill-opacity=".5"/>`;
+    const y1 = g - 8 - 36, y2 = y1 - 40, y3 = y2 - 40;
+    [[x0 + 4, g - 8], [x0 + w - 10, g - 8]].forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="6" height="8" fill="#8d6e63" stroke="#4e342e"/>`; });
+    s += `<rect x="${x0}" y="${y1}" width="${w}" height="36" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6"/><rect x="${x0 + 2}" y="${y1 + 20}" width="${w - 4}" height="14" fill="#1565c0" fill-opacity=".35"/>`;
+    s += `<rect x="${x0 + 3}" y="${y2}" width="${w - 6}" height="42" fill="#b0bec5" stroke="#455a64" stroke-width="1.6"/><rect x="${x0 + 6}" y="${y2 + 10}" width="${w - 12}" height="30" fill="#4e342e" fill-opacity=".6"/>`;
+    s += `<rect x="${x0 + 6}" y="${y3}" width="${w - 12}" height="42" fill="#b0bec5" stroke="#455a64" stroke-width="1.6"/><rect x="${x0 + 9}" y="${y3 + 8}" width="${w - 18}" height="32" fill="#d4b06a" fill-opacity=".7"/>`;
+    for (let x = x0 + 12; x < x0 + w - 8; x += 14) s += `<circle cx="${x}" cy="${y2 + 42}" r="2.4" fill="#fff" stroke="#455a64"/><circle cx="${x}" cy="${y3 + 42}" r="2.4" fill="#fff" stroke="#455a64"/>`;
+    s += `<text x="${x0 + 40}" y="${y3 + 30}" font-size="11">🪱</text><text x="${x0 + 90}" y="${y2 + 30}" font-size="11">🪱</text>`;
+    s += `<rect x="${x0 - 4}" y="${y3 - 8}" width="${w + 8}" height="8" fill="#8d6e63" stroke="#4e342e"/>`;
+    s += `<rect x="${x0 + w}" y="${y1 + 24}" width="20" height="6" fill="#455a64"/><rect x="${x0 + w + 14}" y="${y1 + 30}" width="7" height="10" fill="#1565c0" fill-opacity=".6"/>`;
+    s += tx(x0 + w + 10, y3 - 2, 'Couvercle', { s: 8.3, c: '#4e342e' }) + tx(x0 + w + 10, y3 + 24, 'Bac 3 : déchets frais', { s: 8.3, c: '#37474f' }) + tx(x0 + w + 10, y3 + 35, '(les vers y montent)', { s: 7.6, c: '#555' });
+    s += tx(x0 + w + 10, y2 + 24, 'Bac 2 : vers + compost', { s: 8.3, c: '#37474f' }) + tx(x0 + w + 10, y1 + 16, 'Bac 1 : jus (étanche)', { s: 8.3, c: '#37474f' }) + tx(x0 + w + 26, y1 + 44, 'Robinet', { s: 8.3, c: '#1565c0' });
+    s += cV(x0 - 12, y3, g - 8, '3 × 25 cm', '#1565c0', true) + cH(x0, x0 + w, g + 13, '60 cm');
+    s += tx(170, 14, 'Lombricomposteur à bacs : coupe', { a: 'middle', s: 10, b: 1 }) + tx(170, 27, 'Le jus traverse les trous de 6 mm puis sort au robinet', { a: 'middle', s: 7.8, c: '#555' });
+    return svg(340, 226, 'Coupe du lombricomposteur à bacs', s);
+  };
+  Schemas.lombriBacsPercage = function () {
+    const { svg, tx, ln, cH, cV } = H(), x0 = 30, y0 = 36, w = 240, hh = 130;
+    let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>`;
+    for (let x = x0 + 12; x < x0 + w - 6; x += 20) for (let y = y0 + 12; y < y0 + hh - 6; y += 20) s += `<circle cx="${x}" cy="${y}" r="3" fill="#fff" stroke="#455a64"/>`;
+    s += cH(x0 + 12, x0 + 32, y0 + hh + 16, '5 cm').replace('5 cm', '5 cm') + cH(x0, x0 + w, y0 + hh + 32, '60 cm') + cV(x0 + w + 12, y0, y0 + hh, '40 cm', '#1565c0', false);
+    s += tx(170, 14, 'Perçage du fond des bacs 2 et 3 (vue de dessous)', { a: 'middle', s: 10, b: 1 });
+    s += tx(10, y0 + hh + 50, 'Trous de 6 mm tous les 5 cm (≈ 100 trous) · + 8 trous d’aération de 6 mm sous le rebord.', { s: 7.8, c: '#555' });
+    s += tx(10, y0 + hh + 61, 'Le bac du bas reste étanche : il recueille le jus.', { s: 7.8, c: '#555' });
+    return svg(340, y0 + hh + 70, 'Plan de perçage des bacs', s);
+  };
+  FAB_SCHEMAS['lombri-bacs'] = [['Vue 3D', 'lombriBacs3d'], ['Coupe et circulation du jus', 'lombriBacsCoupe'], ['Perçage des bacs', 'lombriBacsPercage']];
+  FAB_SCHEMAS['lombri-planche'] = [['Vue 3D', 'lombriPlanche3d'], ['Coupe dans la planche', 'lombriPosteCoupe'], ['Perçage du seau', 'lombriPercage']];
+
   /* ---------- Guide d'entretien ---------- */
   const li = a => '<ul class="tip-list small">' + a.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
   Views.lombriGuide = function () {
@@ -106,12 +166,57 @@
       <div class="btn-row"><button class="btn" data-act="sheet-close">Fermer</button></div>`;
   };
 
+  /* ---------- Calcul automatique : nombre et position des postes ---------- */
+  const GOURMANDES = ['tomate', 'courge', 'courgette', 'chou-pomme', 'brocoli', 'chou-fleur', 'chou-kale', 'poireau', 'celeri-rave', 'mais-doux', 'aubergine', 'poivron', 'concombre', 'rhubarbe', 'potiron'];
+  const r2 = x => Math.round(x * 100) / 100;
+  const Lombri = {
+    nombre(b) { const W = +b.largeur || 1.2, L = +b.longueur || 4, aire = W * L; if (aire < 1.2) return 0; return Math.max(1, Math.min(Math.round(aire / 3), Math.floor(L / 1.6) || 1, 9)); },
+    auto(b, n) {
+      n = n == null ? this.nombre(b) : n; if (!n) return [];
+      const W = +b.largeur || 1.2, L = +b.longueur || 4, segs = (Layout.compute(b).segs) || [], out = [];
+      const cost = x => { let c = 0; for (const sg of segs) { if (x >= sg.a0 && x <= sg.a0 + sg.len) { if (sg.sp.d === 'volee' || (sg.sp.p || 30) <= 12) c += 3; if (GOURMANDES.includes(sg.c.id)) c -= 0.5; if (sg.sp.d === 'tipi' || sg.sp.d === 'palissade') c += 1; } if (Math.abs(x - sg.a0) < 0.12 || Math.abs(x - (sg.a0 + sg.len)) < 0.12) c -= 0.4; } return c; };
+      for (let i = 0; i < n; i++) {
+        const ideal = (i + .5) * L / n; let best = ideal, bc = 1e9;
+        for (let d = -0.8; d <= 0.8; d += 0.05) { const x = ideal + d; if (x < 0.3 || x > L - 0.3) continue; const c = cost(x) + Math.abs(d) * 1.2; if (c < bc) { bc = c; best = x; } }
+        out.push({ along: r2(best), across: r2(W / 2 + (W >= 1.6 && i % 2 ? W * 0.18 : 0)) });
+      }
+      return out;
+    },
+    pos(b) { const n = b.lombri || 0; return Array.isArray(b.lombriPos) && b.lombriPos.length === n ? b.lombriPos : this.auto(b, n); }
+  };
+  Logic.Lombri = Lombri;
+
+  Schemas.lombriPlan = function (g, b) {
+    const { svg, tx, cH, cV } = Schemas.h;
+    const W = +b.largeur || 1.2, L = +b.longueur || 4, k = Math.min(270 / L, 110 / W), ox = 36, oy = 58, segs = Layout.compute(b).segs || [], P = Lombri.pos(b);
+    let s = `<rect x="${ox}" y="${oy}" width="${L * k}" height="${W * k}" fill="#d7b98c" fill-opacity=".6" stroke="#6d4c41" stroke-width="1.5"/>`;
+    segs.forEach((sg, i) => { s += `<rect x="${ox + sg.a0 * k}" y="${oy}" width="${sg.len * k}" height="${W * k}" fill="${['#a5d6a7', '#ffe082', '#ce93d8', '#90caf9', '#ffab91'][i % 5]}" fill-opacity=".3" stroke="#777" stroke-dasharray="3 2"/><text x="${ox + (sg.a0 + sg.len / 2) * k}" y="${oy + 11}" font-size="10" text-anchor="middle">${sg.c.emoji}</text>`; });
+    P.forEach((p, i) => { const cx = ox + p.along * k, cy = oy + p.across * k; s += `<circle cx="${cx}" cy="${cy}" r="${1 * k}" fill="#8e24aa" fill-opacity=".10" stroke="#8e24aa" stroke-dasharray="4 3" clip-path="url(#lc)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(6, 0.15 * k)}" fill="#6a1b9a"/><text x="${cx}" y="${cy + 3.5}" font-size="9" fill="#fff" text-anchor="middle">${i + 1}</text>` + cH(ox + (i ? P[i - 1].along : 0) * k, cx, oy + W * k + 16 + (i % 2) * 14, r2(p.along - (i ? P[i - 1].along : 0)) + ' m'); });
+    s = s.replace('<rect', `<defs><clipPath id="lc"><rect x="${ox}" y="${oy}" width="${L * k}" height="${W * k}"/></clipPath></defs><rect`);
+    s += cH(ox, ox + L * k, oy - 6, 'longueur ' + L + ' m') + cV(ox + L * k + 8, oy, oy + W * k, W + ' m', '#1565c0', false);
+    s += tx(170, 14, `${b.nom} : position des postes de lombricompost`, { a: 'middle', s: 10, b: 1 });
+    s += tx(10, 28, 'Violet plein = poste · pointillé = zone d’action (rayon 1 m) · cotes : distance au poste précédent', { s: 7.5, c: '#555' });
+    return svg(340, oy + W * k + 62, 'Position des postes de lombricompost dans la planche', s);
+  };
+
+  Views.lombriEdit = function (gid, bid) {
+    const g = Store.get().jardins.find(x => x.id === gid), b = g && (g.planches || []).find(x => x.id === bid); if (!b) return '';
+    const P = Lombri.pos(b), L = +b.longueur || 4, W = +b.largeur || 1.2, cust = Array.isArray(b.lombriPos) && b.lombriPos.length === (b.lombri || 0);
+    return `<h2>🪱 Lombricompost : ${esc(b.nom)}</h2>
+      <p class="small">${P.length} poste${P.length > 1 ? 's' : ''} pour ${r2(L * W)} m² (1 poste pour 2 à 4 m²). ${cust ? 'Positions modifiées par vous.' : 'Positions calculées automatiquement d’après vos cultures : entre deux zones et près des plantes gourmandes, jamais au milieu des semis fins.'}</p>
+      <figure class="schema">${Schemas.lombriPlan(g, b)}</figure>
+      <form data-form="lombri"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="bid" value="${esc(bid)}">
+      ${P.map((p, i) => `<div class="small"><b>Poste ${i + 1}</b> · distance depuis le début (m) <input name="a${i}" type="number" step="0.05" min="0" max="${L}" value="${p.along}" style="width:5em"> · depuis le bord gauche (cm) <input name="c${i}" type="number" step="5" min="0" max="${Math.round(W * 100)}" value="${Math.round(p.across * 100)}" style="width:5em"></div>`).join('')}
+      <div class="btn-row"><button class="btn primary" type="submit">Enregistrer les positions</button><button class="btn" type="button" data-act="lombri-auto" data-gid="${esc(gid)}" data-bid="${esc(bid)}">🔄 Recalculer automatiquement</button><button class="btn" type="button" data-act="sheet-close">Fermer</button></div></form>`;
+  };
+
   /* ---------- Option sur la carte de planche ---------- */
   const oldCard = Views.bedCard;
   Views.bedCard = function (g, b, UI) {
     const h = oldCard.call(this, g, b, UI); const gid = esc(g.id), bid = esc(b.id), n = b.lombri || 0;
-    const blk = `<div class="small" style="margin-top:6px">🪱 <b>Lombricompost</b> : ${n ? `${n} poste${n > 1 ? 's' : ''} dans cette planche` : 'non'}
-      <button class="btn small" data-act="lombri-toggle" data-gid="${gid}" data-bid="${bid}" data-op="${n ? 'off' : 'on'}">${n ? 'Retirer' : 'Ajouter'}</button>${n ? `<button class="btn small" data-act="lombri-toggle" data-gid="${gid}" data-bid="${bid}" data-op="dec" aria-label="Moins">−</button><button class="btn small" data-act="lombri-toggle" data-gid="${gid}" data-bid="${bid}" data-op="inc" aria-label="Plus">+</button>` : ''}
+    const auto = Lombri.nombre(b), btn = (op, t, a) => `<button class="btn small" data-act="lombri-toggle" data-gid="${gid}" data-bid="${bid}" data-op="${op}"${a || ''}>${t}</button>`;
+    const blk = `<div class="small" style="margin-top:6px">🪱 <b>Lombricompost</b> : ${n ? `${n} poste${n > 1 ? 's' : ''} (${Array.isArray(b.lombriPos) ? 'positions modifiées' : 'calcul automatique'}) · à ${Lombri.pos(b).map(p => r2(p.along).toString().replace('.', ',')).join(' · ')} m du début` : `non${auto ? ` (conseillé : ${auto} poste${auto > 1 ? 's' : ''} pour cette planche)` : ' (planche trop petite : préférez un composteur à part)'}`}
+      ${n ? btn('off', 'Retirer') + btn('dec', '−') + btn('inc', '+') + `<button class="btn small" data-act="lombri-edit" data-gid="${gid}" data-bid="${bid}">📍 Positions</button>` : (auto ? btn('on', `Ajouter (${auto})`) : '')}
       <button class="btn small" data-act="lombri-guide">📖 Guide et fabrication</button></div>`;
     const i = h.lastIndexOf('</div>');
     return i < 0 ? h + blk : h.slice(0, i) + blk + h.slice(i);

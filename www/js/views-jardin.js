@@ -80,7 +80,7 @@ Object.assign(Views, {
     if (lay.segs.length || lay.bords.length) {
       h += '<ul class="list">' + lay.segs.concat(lay.bords).map(sg => {
         const p = sg.p, c = sg.c;
-        return `<li class="item" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
+        return `<li class="item" data-act="culture-edit" data-gid="${gid}" data-bid="${bid}" data-pid="${esc(p.id)}"><div class="emoji">${c.emoji}</div><div class="grow"><div class="title">${esc(c.nom)}${p.variete ? " « " + esc(p.variete) + " »" : ""}${p.qte ? ' · ' + esc(p.qte) : ''}</div>
           <div class="sub"><b>${esc(Views.segText(sg))}</b></div>
           <div class="sub">${esc(DISPOS[sg.sp.d].nom)} · ${esc(Views.spacingText(sg))}${(sg.sp.d === 'bordure' || sg.sp.d === 'inter') ? '' : ` · zone de ${num(Math.round(sg.len * 100) / 100)} m`}</div>
           <div class="sub">${p.mode === 'semis' ? 'Semé' : 'Planté'} le ${esc(Logic.fmtShort(Logic.parseYmd(p.date)))}${Views.harvestText(sg, p) ? ' · ' + esc(Views.harvestText(sg, p)) : ''}</div>${p.note ? `<div class="sub">${esc(p.note)}</div>` : ''}</div>
@@ -133,7 +133,7 @@ Object.assign(Views, {
     const sp = Layout.spec(p), lay = Layout.compute(b, Layout.yearOf(p)), sg = lay.segs.concat(lay.bords).find(x => x.p.id === pid);
     const opt = Object.entries(DISPOS).map(([k, d]) => `<option value="${k}" ${sp.d === k ? 'selected' : ''}>${d.emoji} ${esc(d.nom)}${k === sp.defaut.d ? ' (conseillé)' : ''}</option>`).join('');
     const D = DISPOS[sp.d];
-    return `<h1>${c.emoji} ${esc(c.nom)}</h1><p class="muted small">Planche « ${esc(b.nom)} » · ${num(b.largeur)} × ${num(b.longueur)} m${sg ? ` · ${esc(Views.segText(sg))}` : ''}</p>
+    return `<h1>${c.emoji} ${esc(c.nom)}${p.variete ? " « " + esc(p.variete) + " »" : ""}</h1><p class="muted small">Planche « ${esc(b.nom)} » · ${num(b.largeur)} × ${num(b.longueur)} m${sg ? ` · ${esc(Views.segText(sg))}` : ''}</p>
       <form data-form="culture-edit"><input type="hidden" name="gid" value="${esc(gid)}"><input type="hidden" name="bid" value="${esc(bid)}"><input type="hidden" name="pid" value="${esc(pid)}">
       <label>Disposition sur la planche</label><select name="dispo">${opt}</select>
       <p class="small muted">${esc(D.desc)}</p>
@@ -143,6 +143,7 @@ Object.assign(Views, {
       <p class="small muted">Vous choisissez le nombre de plants selon vos goûts : la zone de la plante est recalculée et la planche allongée si besoin.</p>`}
       ${(sp.d === 'bordure' || sp.d === 'inter') ? '' : `<label>Longueur de la zone (m), vide = partage automatique</label><input name="lg" type="number" min="0.2" max="${esc(b.longueur)}" step="0.1" value="${p.lg ? esc(p.lg) : ''}" placeholder="auto">`}
       <label>${c.cat === 'fruit' ? 'Plantation' : 'Semis ou plantation'}</label><div class="row2"><select name="mode"><option value="semis" ${p.mode === 'semis' ? 'selected' : ''}>Semé</option><option value="plantation" ${p.mode !== 'semis' ? 'selected' : ''}>Planté</option></select><input name="date" type="date" value="${esc(p.date)}" required></div>
+      <label>Variété (facultatif)</label><input name="variete" value="${esc(p.variete || '')}" placeholder="ex. Coeur de bœuf, Charlotte…" maxlength="40">
       <label>Quantité (facultatif)</label><input name="qte" value="${esc(p.qte || '')}" maxlength="40">
       <label>Note</label><input name="note" value="${esc(p.note || '')}" maxlength="200">
       <label class="check"><input type="checkbox" name="reset"> Rétablir la disposition et les espacements conseillés</label>

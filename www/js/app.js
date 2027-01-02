@@ -221,7 +221,12 @@
     },
     'print-materiel'(el) { openPrint(Views.printMateriel(el.dataset.gid), 'Matériel du jardin'); },
     'print-planning-rv'(el) { openPrint(Views.printPlanningRV(el.dataset.gid), 'Planning recto-verso'); },
-    'lombri-toggle'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; const op = el.dataset.op, n = b.lombri || 0; b.lombri = op === 'off' ? 0 : op === 'on' ? 1 : op === 'inc' ? Math.min(9, n + 1) : Math.max(0, n - 1); if (!b.lombri) delete b.lombri; Store.save(); render(true); },
+    'lombri-toggle'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; const op = el.dataset.op, n = b.lombri || 0, a = Logic.Lombri.nombre(b); b.lombri = op === 'off' ? 0 : op === 'on' ? Math.max(1, a) : op === 'inc' ? Math.min(9, n + 1) : Math.max(0, n - 1); if (!b.lombri) delete b.lombri; delete b.lombriPos; Store.save(); render(true); },
+    'lombri-edit'(el) { openSheet(Views.lombriEdit(el.dataset.gid, el.dataset.bid)); },
+    'lombri-auto'(el) { const g = Store.get().jardins.find(x => x.id === el.dataset.gid), b = g && (g.planches || []).find(x => x.id === el.dataset.bid); if (!b) return; delete b.lombriPos; Store.save(); openSheet(Views.lombriEdit(el.dataset.gid, el.dataset.bid)); render(true); },
+    'etq-graines'() { openSheet(Views.grainesEtiquettes()); Views.etqToggleMode(); },
+    'etq-graine-un'(el) { openPrint(Views.grainesEtiquettesHtml([el.dataset.id], 'carte', 1), 'Étiquette de graines'); },
+    'etq-graines-print'() { const { items, L } = Views.etqCollect(); openPrint(Views.grainesEtiquettesPages(items, L), 'Étiquettes de graines'); },
     'lombri-guide'() { openSheet(Views.lombriGuide()); },
     'taille-schema'(el) { openSheet(Views.tailleSheet(el.dataset.id)); },
     'plan-tab'(el) { Planning.tab = el.dataset.tab === 'semis' ? 'semis' : 'taches'; openSheet(Views.planningSheet(el.dataset.gid)); },
@@ -326,7 +331,12 @@
       for (const g of st.jardins) for (const b of g.planches || []) for (const p of b.cultures || []) {
         const c = Logic.byId(p.cropId), key = b.id + '|' + p.cropId + '|' + p.date; if (!c || deja.has(key)) continue; deja.add(key);
         const j = isFruit(c) ? 0 : Logic.joursRecolte(c, p.mode); const d = Logic.parseYmd(p.date);
-        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, bed: b.id, lieu: (st.jardins.length > 1 ? g.nom + ' · ' : '') + b.nom, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
+        st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, bed: b.id, variete: p.variete || ((st.settings || {}).varietes || {})[c.id] || '', lieu: (st.jardins.length > 1 ? g.nom + ' · ' : '') + b.nom, titre: c.nom.split(' (')[0], emoji: c.emoji, date: p.date, mode: p.mode, recolte: j && d ? Etq.ymd(Logic.addDays(d, j)) : '', copies: 1, note: '' }); k++;
+      }
+      for (const g of st.jardins) for (const m of g.modules || []) for (const p of m.plants || []) {
+        const c = Logic.byId(p.cropId), key = m.id + '|' + p.cropId + '|'; if (!c || deja.has(key)) continue; deja.add(key);
+        const vl = String(p.variete || ((st.settings || {}).varietes || {})[c.id] || '').split(/\s*[\/;]\s*/).map(x => x.trim()).filter(Boolean);
+        (vl.length ? vl : ['']).forEach(v => { st.etiquettes.push({ id: Store.uid(), type: 'plante', crop: c.id, bed: m.id, variete: v, lieu: (st.jardins.length > 1 ? g.nom + ' · ' : '') + m.nom, titre: c.nom.split(' (')[0], emoji: c.emoji, date: '', mode: 'plantation', recolte: '', copies: Math.max(1, Math.min(10, Math.ceil((Number(p.n) || 1) / (vl.length || 1)))), note: '' }); k++; });
       }
       Store.save(); render(true); toast(k ? k + ' étiquette' + (k > 1 ? 's' : '') + ' ajoutée' + (k > 1 ? 's' : '') + ' (une par plante et par planche ou carré).' : 'Rien de nouveau à ajouter : toutes les cultures ont déjà leur étiquette (ou aucune culture dans vos jardins).');
     },
@@ -396,10 +406,12 @@
   });
 
   document.addEventListener('change', e => {
+    if (e.target.matches && e.target.matches('[data-act="etq-preset"]')) { Views.etqApplyPreset(e.target.value); return; }
+    if (e.target.matches && e.target.matches('[data-act="etq-mode"]')) { Views.etqToggleMode(); return; }
     if (e.target.matches && e.target.matches('[data-act="bed-type"]')) {
-      const o = e.target.selectedOptions[0], f = e.target.form, d = f.querySelector('#bed-dims'), st = ['planche', 'carre'].includes(e.target.value);
+      const o = e.target.selectedOptions[0], f = e.target.form, d = f.querySelector('#bed-dims'), st = ['planche', 'carre', 'medicinal'].includes(e.target.value);
       if (d) d.style.display = st ? '' : 'none';
-      if (st) { f.largeur.value = o.dataset.w; f.longueur.value = o.dataset.l; f.largeur.readOnly = f.longueur.readOnly = e.target.value === 'carre'; if (/^(Planche|Carré) \d*$/.test(f.nom.value)) f.nom.value = e.target.value === 'carre' ? 'Carré 1' : 'Planche 1'; }
+      if (st) { f.largeur.value = o.dataset.w; f.longueur.value = o.dataset.l; f.largeur.readOnly = f.longueur.readOnly = e.target.value === 'carre'; if (/^(Planche|Carré|Planche médicinale) ?\d*$/.test(f.nom.value)) f.nom.value = e.target.value === 'carre' ? 'Carré 1' : e.target.value === 'medicinal' ? 'Planche médicinale' : 'Planche 1'; }
       return;
     }
     const el = e.target;
@@ -489,9 +501,15 @@
         const ty = fd.get('type') || 'planche';
         if (ty === 'autre') { closeSheet(); openSheet(Views.moduleChooser(g.id)); break; }
         if (ty !== 'planche' && ty !== 'carre') { (g.modules = g.modules || []).push(...Hydro.make([ty], [])); Store.save(); closeSheet(); render(true); toast(HYDRO_BY[ty].nom + ' ajouté(e) et placé(e) dans le terrain.'); break; }
+        if (ty === 'medicinal') { g.planches.push(Logic.medicinalBed(String(fd.get('nom')).trim() || 'Planche médicinale', clampNum(fd.get('largeur'), 0.3, 100, 1.2), clampNum(fd.get('longueur'), 0.3, 200, 4))); Store.save(); closeSheet(); render(true); toast('Planche médicinale ajoutée : modifiez les plantes avec ✏️.'); break; }
         const car = ty === 'carre';
         g.planches.push({ id: Store.uid(), nom: String(fd.get('nom')).trim() || (car ? 'Carré' : 'Planche'), type: ty, largeur: car ? 1.2 : clampNum(fd.get('largeur'), 0.3, 100, 1.2), longueur: car ? 1.2 : clampNum(fd.get('longueur'), 0.3, 200, 5), note: '', cultures: [] });
         Store.save(); closeSheet(); render(true); break;
+      }
+      case 'lombri': {
+        const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && (g.planches || []).find(x => x.id === fd.get('bid')); if (!b) break;
+        const W = +b.largeur || 1.2, L = +b.longueur || 4; b.lombriPos = Array.from({ length: b.lombri || 0 }, (_, i) => ({ along: clampNum(fd.get('a' + i), 0, L, L / 2), across: clampNum(fd.get('c' + i), 0, W * 100, W * 50) / 100 }));
+        Store.save(); closeSheet(); render(true); toast('Positions enregistrées.'); break;
       }
       case 'mod': {
         const g = st.jardins.find(x => x.id === fd.get('gid')), m = g && (g.modules || []).find(x => x.id === fd.get('mid')); if (!m) break;
@@ -504,6 +522,7 @@
           const ac = String(fd.get('addc') || ''); if (ac && Logic.byId(ac)) { const n = Math.round(clampNum(fd.get('addn'), 1, 500, 4)); const e = np.find(p => p.cropId === ac); if (e) e.n += n; else np.push({ cropId: ac, n }); }
           m.plants = np; if (m.capOver) m.capOver = Math.max(m.capOver, Hydro.places(m));
         }
+        if ([...fd.keys()].some(k => k.startsWith('v_'))) (m.plants || []).forEach(p => { const v = String(fd.get('v_' + p.cropId) || '').trim(); if (v) p.variete = v; else delete p.variete; });
         const cap = m.capOver || t.cap, tot = Hydro.places(m); Shape.place(g); Store.save(); closeSheet(); render(true);
         toast(t.cap && cap && tot > cap ? `Attention : ${tot} plants pour ${cap} places.` : 'Modifié.'); break;
       }
@@ -549,7 +568,7 @@
         const g = st.jardins.find(x => x.id === fd.get('gid')), b = g && g.planches.find(x => x.id === fd.get('bid')), p = b && b.cultures.find(x => x.id === fd.get('pid')); if (!p) break;
         const date = String(fd.get('date'));
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Date invalide.'); break; }
-        p.date = date; p.mode = fd.get('mode') === 'semis' ? 'semis' : 'plantation'; p.qte = String(fd.get('qte') || '').trim(); p.note = String(fd.get('note') || '').trim();
+        p.date = date; p.mode = fd.get('mode') === 'semis' ? 'semis' : 'plantation'; p.qte = String(fd.get('qte') || '').trim(); p.note = String(fd.get('note') || '').trim(); p.variete = String(fd.get('variete') || '').trim(); if (!p.variete) delete p.variete;
         if (fd.get('reset') === 'on') { delete p.dispo; delete p.espP; delete p.espR; delete p.lg; }
         else {
           const d = String(fd.get('dispo')); if (DISPOS[d]) p.dispo = d;
@@ -579,7 +598,7 @@
         const g = st.jardins.find(x => x.id === fd.get('gid')); const b = g && g.planches.find(x => x.id === fd.get('bid')); const c = Logic.byId(fd.get('crop'));
         const date = String(fd.get('date'));
         if (!g || !b || !c || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Formulaire incomplet.'); break; }
-        b.cultures.push({ id: Store.uid(), cropId: c.id, mode: c.cat === 'fruit' ? 'plantation' : String(fd.get('mode')), date, qte: String(fd.get('qte') || '').trim(), note: String(fd.get('note') || '').trim() });
+        b.cultures.push({ id: Store.uid(), cropId: c.id, mode: c.cat === 'fruit' ? 'plantation' : String(fd.get('mode')), date, qte: String(fd.get('qte') || '').trim(), variete: String(fd.get('variete') || '').trim(), note: String(fd.get('note') || '').trim() });
         UI.gardenId = g.id; Store.save(); closeSheet(); UI.tab = 'garden'; render(); rescheduleSoon(); toast('Culture ajoutée. Vous recevrez les alertes associées.'); break;
       }
       case 'settings': {
